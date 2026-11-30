@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0E0F13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FCIS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>FCIS Announcements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -207,7 +213,21 @@
   .finals-teaser .tx { flex: 1; min-width: 0; }
   .finals-teaser b { display: block; font-size: 15px; color: #FDE3B8; }
   .finals-teaser .tx span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .finals-teaser .new-pill { background: #FAC775; color: #2A1F12; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
+  .finals-teaser .new-pill { background: #FAC775; color: #2A1F12; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }  /* Reminders */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .opt { padding: 8px 13px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--muted); }
+  .opt.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .info-box { background: var(--bg); border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.6; color: #C5C8D0; margin-bottom: 16px; }
+  .info-box ol { margin: 6px 0 0; padding-left: 20px; }
+  .muted-p { color: var(--muted); font-size: 14px; margin: -6px 0 18px; line-height: 1.5; }
+  .dim { opacity: .4; pointer-events: none; }
+  .remind-card { display: flex; align-items: center; gap: 12px; background: #1D1A38; color: #C9C4FF; border-radius: var(--radius); padding: 12px 14px; margin-top: 16px; width: 100%; text-align: left; }
+  .remind-card .ic { width: 38px; height: 38px; border-radius: 12px; background: rgba(143,136,240,.18); display: grid; place-items: center; flex-shrink: 0; }
+  .remind-card .ic svg { width: 20px; height: 20px; }
+  .remind-card b { display: block; font-size: 14px; color: #E4E1FF; }
+  .remind-card span.s { font-size: 12px; }
+  .remind-card .x { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
+  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
 </style>
 </head>
 <body>
@@ -463,6 +483,114 @@ const notOpenYet = e => e.type === 'assignment' && e.opensAt && new Date(e.opens
 const whenLine = e => notOpenYet(e) ? `Opens ${fmtDate(e.opensAt)} · due ${whenShort(e.due)}` : (e.type === 'assignment' ? 'Due ' : '') + whenShort(e.due);
 const fullDate = iso => new Date(iso).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
 
+/* ---------- Reminders (push notifications) ---------- */
+const ALARM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M7 4 4 6.5"/><path d="M17 4l3 2.5"/></svg>';
+const REMIND_OPTIONS = [[10080, '1 week before'], [1440, '1 day before'], [180, '3 hours before'], [60, '1 hour before'], [30, '30 minutes before'], [15, '15 minutes before']];
+const TYPE_PLURAL = { quiz: 'Quizzes', assignment: 'Assignments', exam: 'Exams' };
+const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let remindPrefs = store.load('ch_remind', { on: false, offsets: [1440, 60], types: ['quiz', 'assignment', 'exam'], notifyNew: true });
+let remindHintClosed = false;
+let swReg = null;
+
+async function getSW() {
+  if (!swReg) swReg = await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  return swReg;
+}
+const b64ToBytes = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushSubscribe() {
+  const reg = await getSW();
+  return (await reg.pushManager.getSubscription())
+    || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.vapidPublicKey) });
+}
+async function savePrefsToServer(sub, prefs) {
+  const j = sub.toJSON();
+  const { error } = await sb.rpc('save_push_subscription', {
+    p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth,
+    p_offsets: prefs.offsets, p_types: prefs.types, p_notify_new: prefs.notifyNew,
+  });
+  if (error) throw error;
+}
+async function pushUnsubscribe() {
+  const reg = await getSW();
+  const sub = await reg.pushManager.getSubscription();
+  if (!sub) return;
+  if (sb) await sb.rpc('delete_push_subscription', { p_endpoint: sub.endpoint });
+  await sub.unsubscribe();
+}
+
+function openReminders() {
+  const draft = JSON.parse(JSON.stringify(remindPrefs));
+  const canPushLive = LIVE && sb && CFG.vapidPublicKey;
+  let blocker = '';
+  if (isIOS && !isStandalone) blocker = `On iPhone, reminders only work from the home-screen app:
+      <ol><li>Tap the <b>Share</b> button in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open <b>FCIS</b> from your home screen and come back here</li></ol>`;
+  else if (!pushSupported) blocker = "This browser can't show notifications. Try Chrome, Edge, Firefox or Samsung Internet.";
+  else if (Notification.permission === 'denied') blocker = 'Notifications are blocked for this site. Allow them in your browser or phone settings for this site, then open this again.';
+
+  const draw = () => {
+    const root = showModal(`
+      <h2>Reminders</h2>
+      <p class="muted-p">Get a notification with sound on this device before deadlines, even when the site is closed.</p>
+      ${blocker ? `<div class="info-box">${blocker}</div>` : `
+        <div class="toggle-row"><span>Reminders on this device</span><button class="switch ${draft.on ? 'on' : ''}" id="rOn" role="switch" aria-checked="${draft.on}" aria-label="Reminders on this device"></button></div>
+        <div class="${draft.on ? '' : 'dim'}">
+          <label class="lbl">Remind me</label>
+          <div class="chips">${REMIND_OPTIONS.map(([m, l]) => `<button class="opt ${draft.offsets.includes(m) ? 'on' : ''}" data-off="${m}">${l}</button>`).join('')}</div>
+          <label class="lbl">For</label>
+          <div class="chips">${Object.keys(TYPE_PLURAL).map(t => `<button class="opt ${draft.types.includes(t) ? 'on' : ''}" data-type="${t}">${TYPE_PLURAL[t]}</button>`).join('')}</div>
+          <div class="toggle-row"><span>Also notify me about new notices</span><button class="switch ${draft.notifyNew ? 'on' : ''}" id="rNew" role="switch" aria-checked="${draft.notifyNew}" aria-label="New notices"></button></div>
+        </div>
+        ${!canPushLive ? '<p class="ph-hint" style="margin:0 0 14px">Demo mode: only the test notification works until the database is connected.</p>' : ''}`}
+      <div class="err" id="rErr" hidden style="margin:0 0 12px"></div>
+      <div class="actions">
+        ${!blocker && draft.on ? '<button class="btn" id="rTest">Send a test</button>' : ''}
+        <span class="sp"></span><button class="btn" id="cancel">${blocker ? 'Close' : 'Cancel'}</button>
+        ${!blocker ? '<button class="btn primary" id="rSave">Save</button>' : ''}
+      </div>`);
+    const $ = id => root.querySelector(id);
+    const err = msg => { $('#rErr').textContent = msg; $('#rErr').hidden = false; };
+    $('#cancel').onclick = closeModal;
+    if (blocker) return;
+    const toggleIn = (arr, v) => arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v);
+    $('#rOn').onclick = () => { draft.on = !draft.on; draw(); };
+    $('#rNew').onclick = () => { draft.notifyNew = !draft.notifyNew; draw(); };
+    root.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { toggleIn(draft.offsets, +b.dataset.off); draw(); });
+    root.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { toggleIn(draft.types, b.dataset.type); draw(); });
+    const test = $('#rTest');
+    if (test) test.onclick = async () => {
+      if ((await Notification.requestPermission()) !== 'granted') return err('Allow notifications first, then try again.');
+      const reg = await getSW();
+      reg.showNotification('Calculus quiz in 1 hour', { body: 'Test reminder · this is how reminders will look', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'test', vibrate: [200, 100, 200] });
+    };
+    $('#rSave').onclick = async () => {
+      const btn = $('#rSave');
+      if (draft.on) {
+        if (!draft.offsets.length) return err('Pick at least one time to be reminded.');
+        if (!draft.types.length && !draft.notifyNew) return err('Pick at least one thing to be reminded about.');
+        // Ask for permission right away (phones only allow this straight after a tap).
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') return err("Notifications weren't allowed. Allow them for this site in your settings, then try again.");
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          if (canPushLive) { const sub = await pushSubscribe(); await savePrefsToServer(sub, draft); }
+          else await getSW();
+        } catch (e) { console.error(e); btn.disabled = false; btn.textContent = 'Save'; return err("Couldn't turn on reminders. Check your internet connection and try again."); }
+        remindPrefs = draft; store.save('ch_remind', remindPrefs);
+        closeModal(); render(); toast('Reminders on');
+      } else {
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try { await pushUnsubscribe(); } catch (e) { console.error(e); }
+        remindPrefs = { ...draft, on: false }; store.save('ch_remind', remindPrefs);
+        closeModal(); render(); toast('Reminders off');
+      }
+    };
+  };
+  draw();
+}
+
 /* ---------- Photos ---------- */
 function photosHTML(list) {
   if (!list?.length) return '';
@@ -528,6 +656,7 @@ function header(title) {
   return `<div class="top"><div class="logo">FCIS <span>Announcements</span></div>
     <div class="top-right">
       <button class="admin-chip ${state.admin ? 'on' : ''}" id="adminBtn"><i class="ti ti-${state.admin ? 'shield-check' : 'lock'}"></i><span class="lbl">${state.admin ? 'Admin' : 'Admin login'}</span></button>
+      <button class="icon-btn bell-btn" id="remindBtn" aria-label="Reminders">${ALARM_SVG}</button>
       <button class="icon-btn bell-btn" data-go="notices" aria-label="Notices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>${u ? `<span class="dot-badge">${u}</span>` : ''}</button>
     </div></div>
     ${state.admin ? '<div class="admin-banner"><i class="ti ti-shield-check"></i>Admin mode. Tap any deadline or notice to edit it, or use the + button to post.</div>' : ''}
@@ -554,6 +683,10 @@ function viewHome() {
   return header() + hero + `
     <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i>${esc(s.code)}</button>`).join('')}</div>
     ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>Final exam timetable is up</b><span>${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
+    ${!remindPrefs.on && !store.load('ch_remind_hint_closed', false) && !remindHintClosed ? `<button class="remind-card" id="remindCard">
+        <span class="ic">${ALARM_SVG}</span>
+        <span><b>Get reminders on your phone</b><span class="s">Before quizzes, assignments and exams. You choose when.</span></span>
+        <span class="x" id="remindHintX" aria-label="Hide">×</span></button>` : ''}
     ${latest ? `<div class="section">Latest notice <button class="link" data-go="notices">All notices</button></div>${noticeCard(latest)}` : ''}
     <div class="section">Later this week <button class="link" data-go="calendar">Calendar</button></div>
     <div class="panel">${thisWeek.length ? thisWeek.map(e => eventRow(e)).join('') : '<div class="empty">Nothing else this week.</div>'}</div>
@@ -983,6 +1116,8 @@ document.addEventListener('click', e => {
   if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
   if (t.closest('#adminBtn')) return state.admin ? openAdminMenu() : openLogin();
   const ph = t.closest('[data-photo]'); if (ph) return openViewer(ph.dataset.photo);
+  if (t.closest('#remindHintX')) { remindHintClosed = true; store.save('ch_remind_hint_closed', true); return render(); }
+  if (t.closest('#remindBtn') || t.closest('#remindCard')) return openReminders();
   if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
   if (t.closest('#newFinal') && state.admin) return openFinalsComposer();
   const fe = t.closest('[data-final]'); if (fe && state.admin) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
@@ -1019,6 +1154,10 @@ document.addEventListener('keydown', e => {
   const who = await api.checkAdmin().catch(() => null);
   state.admin = !!who; state.adminEmail = who || '';
   render();
+  // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
+  if (pushSupported && remindPrefs.on && Notification.permission === 'granted' && LIVE && sb && CFG.vapidPublicKey) {
+    pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
+  }
   if (!sb) return;
   // Live updates: when an admin posts or edits, everyone's page refreshes by itself.
   let timer;
