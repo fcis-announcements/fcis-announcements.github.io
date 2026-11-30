@@ -209,13 +209,13 @@ const DEFAULT_SUBJECTS = [
 function at(days, h = 23, m = 59) { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.toISOString(); }
 const EVENTS = [
   { id: 'e1', subjectId: 's2', type: 'quiz', title: 'Quiz 3: derivatives', details: 'Room B204, chapters 3.1 to 3.4', due: at(1, 10, 0) },
-  { id: 'e2', subjectId: 's3', type: 'assignment', title: 'Argumentative essay draft', details: 'Submit on the portal, 800 words', due: at(3) },
+  { id: 'e2', subjectId: 's3', type: 'assignment', title: 'Argumentative essay draft', details: 'Submit on the portal, 800 words', due: at(3), opensAt: at(-4, 0, 0) },
   { id: 'e3', subjectId: 's5', type: 'quiz', title: 'Quiz: hardware basics', details: 'On Moodle, 20 minutes', due: at(4, 18, 0) },
   { id: 'e4', subjectId: 's4', type: 'assignment', title: 'Lab report: projectile motion', details: 'Groups of 3', due: at(5) },
   { id: 'e5', subjectId: 's6', type: 'exam', title: 'Statistics midterm', details: 'Bring a calculator. Formula sheet provided', due: at(9, 9, 0) },
   { id: 'e6', subjectId: 's1', type: 'assignment', title: 'Reading reflection, chapter 4', details: '1 page', due: at(12) },
   { id: 'e7', subjectId: 's6', type: 'quiz', title: 'Quiz: probability rules', details: 'In class, 15 minutes', due: at(16, 11, 0) },
-  { id: 'e8', subjectId: 's3', type: 'assignment', title: 'Final essay', details: '2000 words, MLA format', due: at(20) },
+  { id: 'e8', subjectId: 's3', type: 'assignment', title: 'Final essay', details: '2000 words, MLA format', due: at(20), opensAt: at(6, 0, 0) },
   { id: 'e9', subjectId: 's5', type: 'assignment', title: 'Project: build a web page', details: 'Upload a zip to Moodle', due: at(26) },
   { id: 'e10', subjectId: 's2', type: 'exam', title: 'Calculus final exam', details: 'Main hall, 2 hours, chapters 1 to 6', due: at(34, 9, 0) },
   { id: 'e11', subjectId: 's1', type: 'exam', title: 'Psychology final exam', details: 'Multiple choice and short answers', due: at(40, 13, 0) },
@@ -249,7 +249,7 @@ let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminE
   month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
 
 const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
-const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due });
+const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null });
 const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted });
 
 // Runs a Supabase write and fails loudly if nothing changed (that means the security rules said no).
@@ -276,7 +276,7 @@ const liveApi = {
     : write(sb.from('subjects').update({ name: x.name, code: x.code, color: x.color }).eq('id', x.id)),
   deleteSubject: id => write(sb.from('subjects').delete().eq('id', id)),
   saveEvent(x) {
-    const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due };
+    const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null };
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
@@ -371,6 +371,11 @@ function countdownHTML(iso) {
                : `${h}<small>h</small>${p(m)}<small>m</small>${p(s)}<small>s</small>`;
 }
 
+// Assignments that haven't opened yet say when they open.
+const notOpenYet = e => e.type === 'assignment' && e.opensAt && new Date(e.opensAt) > Date.now();
+const whenLine = e => notOpenYet(e) ? `Opens ${fmtDate(e.opensAt)} · due ${whenShort(e.due)}` : (e.type === 'assignment' ? 'Due ' : '') + whenShort(e.due);
+const fullDate = iso => new Date(iso).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
+
 /* ---------- Pieces ---------- */
 function eventRow(e, showSubject = true) {
   const s = subj(e.subjectId), c = col(s), past = new Date(e.due) < Date.now();
@@ -379,7 +384,7 @@ function eventRow(e, showSubject = true) {
     <div class="badge" style="background:${c}26;color:${c}">${esc(s.code)}</div>
     <div class="body">
       <div class="t">${esc(e.title)}</div>
-      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · ' + esc(s.name) : ''} · ${whenShort(e.due)}</div>
+      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · ' + esc(s.name) : ''} · ${whenLine(e)}</div>
     </div>
     <div class="left ${hot ? 'hot' : ''}">${leftLabel(e.due)}</div>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
@@ -424,7 +429,7 @@ function viewHome() {
       <div class="kicker">Next up · ${esc(s.name)}</div>
       <div class="ttl">${esc(next.title)}</div>
       <div class="cd" id="cd" data-due="${next.due}">${countdownHTML(next.due)}</div>
-      <div class="sub">${whenShort(next.due)} · ${esc(next.details)}</div></div>`;
+      <div class="sub">${whenLine(next)}${next.details ? ' · ' + esc(next.details) : ''}</div></div>`;
   } else hero = `<div class="hero empty">Nothing due. Enjoy the break.</div>`;
 
   return header() + hero + `
@@ -655,6 +660,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     text: item ? (item.details ?? item.body ?? '') : '',
     date: due ? toDateInput(due) : toDateInput(tomorrow),
     time: due ? toTimeInput(due) : '23:59',
+    openDate: item?.opensAt ? toDateInput(new Date(item.opensAt)) : toDateInput(new Date()),
     pinned: !!item?.pinned,
   };
   const placeholders = { quiz: 'Quiz 4: integrals', assignment: 'Lab report: friction', exam: 'Midterm exam', notice: 'Class cancelled on Thursday' };
@@ -671,8 +677,14 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       <label class="lbl" for="ft">Title</label>
       <input class="field" id="ft" value="${esc(draft.title)}" placeholder="${placeholders[draft.kind]}" maxlength="80">
       <div class="err" id="errT" hidden>Enter a title.</div>
-      ${ev ? `<div class="half">
-        <div><label class="lbl" for="fd">${draft.kind === 'assignment' ? 'Due date' : 'Date'}</label><input class="field" id="fd" type="date" value="${draft.date}"></div>
+      ${draft.kind === 'assignment' ? `<div class="half">
+        <div><label class="lbl" for="fo">Start date</label><input class="field" id="fo" type="date" value="${draft.openDate}"></div>
+        <div><label class="lbl" for="fd">Due date</label><input class="field" id="fd" type="date" value="${draft.date}"></div></div>
+        <div class="half">
+        <div><label class="lbl" for="fh">Due time</label><input class="field" id="fh" type="time" value="${draft.time}"></div><div></div></div>
+        <div class="err" id="errD" hidden>Pick a date and time.</div>`
+      : ev ? `<div class="half">
+        <div><label class="lbl" for="fd">Date</label><input class="field" id="fd" type="date" value="${draft.date}"></div>
         <div><label class="lbl" for="fh">Time</label><input class="field" id="fh" type="time" value="${draft.time}"></div></div>
         <div class="err" id="errD" hidden>Pick a date and time.</div>` : ''}
       <label class="lbl" for="fx">${ev ? 'Details (optional)' : 'Message'}</label>
@@ -690,6 +702,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     $('#ft').oninput = e => { draft.title = e.target.value; $('#errT').hidden = true; };
     $('#fx').oninput = e => { draft.text = e.target.value; $('#errX').hidden = true; };
     if (ev) { $('#fd').oninput = e => { draft.date = e.target.value; $('#errD').hidden = true; }; $('#fh').oninput = e => { draft.time = e.target.value; $('#errD').hidden = true; }; }
+    if (draft.kind === 'assignment') $('#fo').oninput = e => { draft.openDate = e.target.value; $('#errD').hidden = true; };
     if (!ev) $('#pin').onclick = () => { draft.pinned = !draft.pinned; $('#pin').classList.toggle('on', draft.pinned); };
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
       draft.kind = b.dataset.kind;
@@ -703,7 +716,9 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       draft.title = draft.title.trim(); draft.text = draft.text.trim();
       let ok = true;
       if (!draft.title) { $('#errT').hidden = false; ok = false; }
-      if (ev && (!draft.date || !draft.time)) { $('#errD').hidden = false; ok = false; }
+      if (ev && (!draft.date || !draft.time)) { $('#errD').textContent = 'Pick a date and time.'; $('#errD').hidden = false; ok = false; }
+      else if (draft.kind === 'assignment' && !draft.openDate) { $('#errD').textContent = 'Pick a start date.'; $('#errD').hidden = false; ok = false; }
+      else if (draft.kind === 'assignment' && new Date(`${draft.openDate}T00:00`) > new Date(`${draft.date}T${draft.time}`)) { $('#errD').textContent = 'The start date has to be on or before the due date.'; $('#errD').hidden = false; ok = false; }
       if (!ev && !draft.text) { $('#errX').hidden = false; ok = false; }
       if (ev && !draft.subjectId) { $('#errSave').textContent = 'Pick a subject.'; $('#errSave').hidden = false; ok = false; }
       if (!ok) return;
@@ -715,7 +730,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         let id = item?.id || null;
         // Switching between a deadline and a notice moves it to the other table.
         if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
-        if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString() });
+        if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
+          opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null });
         else await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined });
       } catch (err) { console.error(err); return failSave(btn, label, err); }
       closeModal(); await refresh(); toast(editing ? 'Changes saved' : 'Posted');
@@ -742,7 +758,8 @@ function openDetail(e) {
       <h3>${esc(e.title)}</h3>
       ${past ? '<div style="font-weight:600">This has passed</div>' : `<div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>`}
     </div>
-    <div class="kv"><span>When</span><span>${new Date(e.due).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(e.due)}</span></div>
+    ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>Starts</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : ' (open now)'}</span></div>` : ''}
+    <div class="kv"><span>${e.type === 'assignment' ? 'Due' : 'When'}</span><span>${fullDate(e.due)} at ${fmtTime(e.due)}</span></div>
     <div class="kv"><span>Subject</span><span>${esc(s.name)}</span></div>
     ${e.details ? `<div class="kv"><span>Details</span><span>${esc(e.details)}</span></div>` : ''}
     <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">Close</button></div>`);
