@@ -178,7 +178,36 @@
   .kv { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .kv:last-of-type { border-bottom: none; }
   .kv span:first-child { color: var(--muted); width: 70px; flex-shrink: 0; }
-  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
+  /* Photos */
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .photos.one { grid-template-columns: 1fr; }
+  .photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; cursor: zoom-in; background: var(--card-2); }
+  .photos.one img { aspect-ratio: auto; max-height: 340px; }
+  .ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .ph { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg); }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; }
+  .ph.add { border: 1.5px dashed var(--line); color: var(--muted); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; text-align: center; }
+  .ph.add b { font-size: 24px; font-weight: 400; line-height: 1; }
+  .ph-hint { font-size: 12px; color: var(--faint); margin: -10px 0 16px; }
+  .viewer { position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 30; overflow: auto; padding: 16px 12px 90px; }
+  .viewer img { display: block; width: 100%; max-width: 1400px; margin: 0 auto; border-radius: 8px; background: #fff; }
+  .viewer-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; justify-content: center; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+
+  /* Finals */
+  .final { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; position: relative; }
+  .final .ft { font-size: 17px; font-weight: 700; margin: 0 0 2px; padding-right: 36px; }
+  .final .fm { font-size: 12px; color: var(--muted); }
+  .final .fn { font-size: 14px; color: #C5C8D0; margin: 8px 0 0; line-height: 1.5; white-space: pre-wrap; }
+  .final .photos { grid-template-columns: 1fr; }
+  .final .photos img { aspect-ratio: auto; max-height: none; object-fit: contain; background: #fff; }
+  .final .edit-btn { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: var(--card-2); display: grid; place-items: center; font-size: 16px; }
+  .finals-teaser { display: flex; align-items: center; gap: 12px; background: #2A1F12; color: #FAC775; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; width: 100%; text-align: left; }
+  .finals-teaser .ic { width: 40px; height: 40px; border-radius: 12px; background: rgba(250,199,117,.15); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+  .finals-teaser .tx { flex: 1; min-width: 0; }
+  .finals-teaser b { display: block; font-size: 15px; color: #FDE3B8; }
+  .finals-teaser .tx span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .finals-teaser .new-pill { background: #FAC775; color: #2A1F12; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
 </style>
 </head>
 <body>
@@ -242,7 +271,7 @@ const CFG = window.FCIS_CONFIG || {};
 const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 const sb = LIVE && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
 
-let subjects = [], events = [], notices = [];
+let subjects = [], events = [], notices = [], finals = [];
 let lastSeenNotices = store.load('ch_seen', 0);
 const now0 = new Date();
 let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminEmail: '', loading: true, loadError: false,
@@ -250,7 +279,41 @@ let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminE
 
 const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
 const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null });
-const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted });
+const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [] });
+const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted });
+
+// A photo is stored as a file path in the "photos" bucket (or, in demo mode, as the image data itself).
+const photoUrl = p => /^(data|blob):/.test(p) || !sb ? p : sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+
+// Shrinks a photo before upload: longest side max 2000px (tables stay readable), JPEG ~80% quality.
+async function compressImage(file, maxSide = 2000, quality = 0.8) {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('unreadable')); i.src = src; });
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', quality));
+    if (!blob) throw new Error('unreadable');
+    return blob;
+  } finally { URL.revokeObjectURL(src); }
+}
+// Uploads new photos from a draft list ({path} = already uploaded, {file} = new). Returns all paths in order.
+async function uploadDraftPhotos(list, uploaded) {
+  const paths = [];
+  for (const p of list) {
+    if (p.path) { paths.push(p.path); continue; }
+    let blob;
+    try { blob = await compressImage(p.file); }
+    catch { const e = new Error('bad photo'); e.badPhoto = true; throw e; }
+    const path = await api.uploadPhoto(blob);
+    uploaded.push(path); paths.push(path);
+  }
+  return paths;
+}
 
 // Runs a Supabase write and fails loudly if nothing changed (that means the security rules said no).
 async function write(q) {
@@ -263,14 +326,27 @@ async function write(q) {
 const liveApi = {
   async loadAll() {
     if (!sb) throw new Error('Supabase library failed to load');
-    const [s, e, n] = await Promise.all([
+    const [s, e, n, f] = await Promise.all([
       sb.from('subjects').select('*').order('position').order('created_at'),
       sb.from('events').select('*').order('due'),
       sb.from('notices').select('*').order('posted', { ascending: false }),
+      sb.from('finals').select('*').order('posted', { ascending: false }),
     ]);
     const err = s.error || e.error || n.error; if (err) throw err;
     subjects = s.data.map(fromSubject); events = e.data.map(fromEvent); notices = n.data.map(fromNotice);
+    finals = f.error ? [] : f.data.map(fromFinal); // finals table may not exist yet on older setups
   },
+  saveFinal(x) {
+    const row = { title: x.title, note: x.note, photos: x.photos };
+    return x.id ? write(sb.from('finals').update(row).eq('id', x.id)) : write(sb.from('finals').insert(row));
+  },
+  async uploadPhoto(blob) {
+    const path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.jpg`;
+    const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (error) throw error;
+    return path;
+  },
+  async removePhotos(paths) { if (paths?.length) await sb.storage.from('photos').remove(paths); },
   saveSubject: (x, isNew) => isNew
     ? write(sb.from('subjects').insert({ name: x.name, code: x.code, color: x.color, position: subjects.length + 1 }))
     : write(sb.from('subjects').update({ name: x.name, code: x.code, color: x.color }).eq('id', x.id)),
@@ -281,6 +357,7 @@ const liveApi = {
   },
   saveNotice(x) {
     const row = { subject_id: x.subjectId || null, title: x.title, body: x.body, pinned: x.pinned };
+    if (x.photos?.length || x.id) row.photos = x.photos || []; // only send when used, so older databases keep working
     if (x.posted) row.posted = x.posted;
     return x.id ? write(sb.from('notices').update(row).eq('id', x.id)) : write(sb.from('notices').insert(row));
   },
@@ -297,17 +374,26 @@ const liveApi = {
 };
 
 const demoApi = {
-  persist() { store.save('ch_subjects_v2', subjects); store.save('ch_events_v1', events); store.save('ch_notices_v1', notices); },
+  persist() { store.save('ch_subjects_v2', subjects); store.save('ch_events_v1', events); store.save('ch_notices_v1', notices); store.save('ch_finals_v1', finals); },
   async loadAll() {
     if (this.loaded) return; // after the first load, the in-memory copy is the source of truth
     subjects = store.load('ch_subjects_v2', DEFAULT_SUBJECTS); events = store.load('ch_events_v1', EVENTS); notices = store.load('ch_notices_v1', NOTICES);
+    finals = store.load('ch_finals_v1', []);
     this.loaded = true;
   },
+  async saveFinal(x) { const id = x.id || 'f' + Date.now(); finals = finals.filter(f => f.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
+  uploadPhoto: blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }),
+  async removePhotos() {},
   async saveSubject(x, isNew) { subjects = isNew ? [...subjects, { ...x, id: 's' + Date.now() }] : subjects.map(s => s.id === x.id ? { ...x } : s); this.persist(); },
   async deleteSubject(id) { subjects = subjects.filter(s => s.id !== id); events = events.filter(e => e.subjectId !== id); notices = notices.filter(n => n.subjectId !== id); this.persist(); },
   async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, id }); this.persist(); },
   async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
-  async deleteItem(table, id) { if (table === 'events') events = events.filter(e => e.id !== id); else notices = notices.filter(n => n.id !== id); this.persist(); },
+  async deleteItem(table, id) {
+    if (table === 'events') events = events.filter(e => e.id !== id);
+    else if (table === 'finals') finals = finals.filter(f => f.id !== id);
+    else notices = notices.filter(n => n.id !== id);
+    this.persist();
+  },
   // Demo only: NOT secure. Real accounts are used once config.js is filled in.
   who: store.load('ch_admin', false) || null,
   async signIn(email, password) { if (password !== 'admin') throw new Error('Invalid login credentials'); this.who = email || 'demo'; store.save('ch_admin', this.who); },
@@ -316,7 +402,8 @@ const demoApi = {
 };
 
 const api = LIVE ? liveApi : demoApi;
-const friendlyError = err => err?.notAllowed ? "You're not allowed to do that. Log out and log in again."
+const friendlyError = err => err?.badPhoto ? "One of the photos couldn't be read. Try a JPG or PNG photo."
+  : err?.notAllowed ? "You're not allowed to do that. Log out and log in again."
   : "Couldn't save. Check your internet connection and try again.";
 
 async function refresh() {
@@ -376,6 +463,37 @@ const notOpenYet = e => e.type === 'assignment' && e.opensAt && new Date(e.opens
 const whenLine = e => notOpenYet(e) ? `Opens ${fmtDate(e.opensAt)} · due ${whenShort(e.due)}` : (e.type === 'assignment' ? 'Due ' : '') + whenShort(e.due);
 const fullDate = iso => new Date(iso).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
 
+/* ---------- Photos ---------- */
+function photosHTML(list) {
+  if (!list?.length) return '';
+  return `<div class="photos ${list.length === 1 ? 'one' : ''}">${list.map(p => { const u = esc(photoUrl(p)); return `<img src="${u}" alt="Photo" loading="lazy" data-photo="${u}">`; }).join('')}</div>`;
+}
+function photoPickerHTML(photos, max, label) {
+  return `<label class="lbl">${label}</label>
+    <div class="ph-grid">
+      ${photos.map((p, i) => `<div class="ph"><img src="${esc(p.preview || photoUrl(p.path))}" alt=""><button type="button" class="ph-x" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
+      ${photos.length < max ? `<label class="ph add"><input type="file" accept="image/*" multiple hidden id="phIn"><b>+</b>Add photo</label>` : ''}
+    </div>
+    <p class="ph-hint">Up to ${max} photos. They're shrunk automatically before uploading.</p>`;
+}
+function bindPhotoPicker(root, photos, max, redraw) {
+  const input = root.querySelector('#phIn');
+  if (input) input.onchange = () => {
+    [...input.files].filter(f => f.type.startsWith('image/') || !f.type).slice(0, max - photos.length)
+      .forEach(f => photos.push({ file: f, preview: URL.createObjectURL(f) }));
+    redraw();
+  };
+  root.querySelectorAll('[data-rm]').forEach(b => b.onclick = e => { e.preventDefault(); photos.splice(+b.dataset.rm, 1); redraw(); });
+}
+function openViewer(url) {
+  const root = document.getElementById('modalRoot');
+  const canOpen = !/^(data|blob):/.test(url);
+  root.innerHTML = `<div class="viewer" id="viewer" role="dialog" aria-label="Photo">
+    <img src="${esc(url)}" alt="Photo">
+    <div class="viewer-bar">${canOpen ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open full size</a>` : ''}<button class="btn primary" id="vclose">Close</button></div></div>`;
+  root.querySelector('#vclose').onclick = closeModal;
+}
+
 /* ---------- Pieces ---------- */
 function eventRow(e, showSubject = true) {
   const s = subj(e.subjectId), c = col(s), past = new Date(e.due) < Date.now();
@@ -402,6 +520,7 @@ function noticeCard(n) {
     </div>
     <p class="nt">${esc(n.title)}</p>
     <p class="nb">${esc(n.body)}</p>
+    ${photosHTML(n.photos)}
   </div>`;
 }
 function header(title) {
@@ -434,8 +553,9 @@ function viewHome() {
 
   return header() + hero + `
     <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i>${esc(s.code)}</button>`).join('')}</div>
+    ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>Final exam timetable is up</b><span>${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
     ${latest ? `<div class="section">Latest notice <button class="link" data-go="notices">All notices</button></div>${noticeCard(latest)}` : ''}
-    <div class="section">Later this week</div>
+    <div class="section">Later this week <button class="link" data-go="calendar">Calendar</button></div>
     <div class="panel">${thisWeek.length ? thisWeek.map(e => eventRow(e)).join('') : '<div class="empty">Nothing else this week.</div>'}</div>
     ${bigDates.length ? `<div class="section">Big dates ahead <button class="link" data-go="calendar">Open calendar</button></div>
     <div class="panel">${bigDates.map(e => eventRow(e)).join('')}</div>` : ''}`;
@@ -477,6 +597,25 @@ function viewCalendar() {
 function viewNotices() {
   const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.posted) - new Date(a.posted));
   return header('Notices') + (list.length ? list.map(noticeCard).join('') : '<div class="empty">No notices yet.</div>');
+}
+
+const importantList = () => [...finals].sort((a, b) => new Date(b.posted) - new Date(a.posted));
+function viewFinals() {
+  const list = importantList();
+  const exams = upcoming().filter(e => e.type === 'exam');
+  return `<button class="btn" data-go="home" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>Back</button>
+    <h1 class="page">Finals</h1>
+    ${state.admin ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>Upload exam timetable</button>` : ''}
+    ${list.length ? list.map(f => `<div class="final">
+        ${state.admin ? `<button class="edit-btn" data-final="${f.id}" aria-label="Edit"><i class="ti ti-pencil"></i></button>` : ''}
+        <p class="ft">${esc(f.title)}</p>
+        <div class="fm">Posted ${timeAgo(f.posted).toLowerCase()} · tap a photo to zoom</div>
+        ${f.note ? `<p class="fn">${esc(f.note)}</p>` : ''}
+        ${photosHTML(f.photos)}
+      </div>`).join('')
+    : `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">The final exam timetable will show up here as soon as it's posted.</div>`}
+    <div class="section">Upcoming exams</div>
+    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : '<div class="empty">No exams scheduled yet.</div>'}</div>`;
 }
 
 function viewSubjects() {
@@ -522,13 +661,15 @@ function render() {
     return;
   }
   app.innerHTML = state.subjectId ? viewSubject()
+    : state.tab === 'finals' ? viewFinals()
     : state.tab === 'calendar' ? viewCalendar()
     : state.tab === 'notices' ? viewNotices()
     : state.tab === 'subjects' ? viewSubjects() : viewHome();
   const u = unreadCount();
-  const tabs = [['home', 'home', 'Home'], ['calendar', 'calendar', 'Calendar'], ['notices', 'bell', 'Notices'], ['subjects', 'layout-grid', 'Subjects']];
+  const tabs = [['home', 'home', 'Home'], ['notices', 'bell', 'Notices']];
+  const onPage = !state.subjectId;
   document.getElementById('tabs').innerHTML = tabs.map(([k, ic, l]) =>
-    `<button class="${state.tab === k && !state.subjectId ? 'on' : ''}" data-go="${k}"><i class="ti ti-${ic}"></i>${l}${k === 'notices' && u ? `<span class="dot-badge">${u}</span>` : ''}</button>`).join('');
+    `<button class="${state.tab === k && onPage ? 'on' : ''}" data-go="${k}"><i class="ti ti-${ic}"></i>${l}${k === 'notices' && u ? `<span class="dot-badge">${u}</span>` : ''}</button>`).join('');
   let fab = document.getElementById('fab');
   if (state.admin && !fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; fab.innerHTML = '<i class="ti ti-plus"></i>Post'; document.body.appendChild(fab); }
   if (!state.admin && fab) fab.remove();
@@ -641,6 +782,7 @@ function openAdminMenu() {
     <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? 'Logged in as ' + esc(state.adminEmail) : 'Demo mode: changes are saved only on this device.'}</p>
     <div style="display:grid;gap:8px">
       <button class="btn" data-compose="quiz" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-plus"></i>Post a deadline or notice</button>
+      <button class="btn" id="newFinal" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-upload"></i>Upload final exam timetable</button>
       <button class="btn" data-go="subjects" data-editing="1" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-layout-grid"></i>Manage subjects</button>
       <button class="btn danger" id="logout" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-logout"></i>Log out</button>
     </div>`);
@@ -662,6 +804,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     time: due ? toTimeInput(due) : '23:59',
     openDate: item?.opensAt ? toDateInput(new Date(item.opensAt)) : toDateInput(new Date()),
     pinned: !!item?.pinned,
+    photos: (item?.photos || []).map(path => ({ path })),
   };
   const placeholders = { quiz: 'Quiz 4: integrals', assignment: 'Lab report: friction', exam: 'Midterm exam', notice: 'Class cancelled on Thursday' };
   const draw = () => {
@@ -690,6 +833,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       <label class="lbl" for="fx">${ev ? 'Details (optional)' : 'Message'}</label>
       <textarea class="field" id="fx" placeholder="${ev ? 'Room, chapters, how to submit…' : 'Write the announcement for the class'}">${esc(draft.text)}</textarea>
       <div class="err" id="errX" hidden>Write a message.</div>
+      ${!ev ? photoPickerHTML(draft.photos, 4, 'Photos (optional)') : ''}
       ${!ev ? `<div class="toggle-row"><span>Pin to the top</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="Pin to the top"></button></div>` : ''}
       <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
       <div class="actions">
@@ -704,6 +848,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     if (ev) { $('#fd').oninput = e => { draft.date = e.target.value; $('#errD').hidden = true; }; $('#fh').oninput = e => { draft.time = e.target.value; $('#errD').hidden = true; }; }
     if (draft.kind === 'assignment') $('#fo').oninput = e => { draft.openDate = e.target.value; $('#errD').hidden = true; };
     if (!ev) $('#pin').onclick = () => { draft.pinned = !draft.pinned; $('#pin').classList.toggle('on', draft.pinned); };
+    if (!ev) bindPhotoPicker(root, draft.photos, 4, draw);
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
       draft.kind = b.dataset.kind;
       if (isEvent(draft.kind) && !draft.subjectId) draft.subjectId = subjects[0]?.id || '';
@@ -723,7 +868,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       if (ev && !draft.subjectId) { $('#errSave').textContent = 'Pick a subject.'; $('#errSave').hidden = false; ok = false; }
       if (!ok) return;
       const btn = $('#save'), label = btn.textContent;
-      busy(btn, editing ? 'Saving…' : 'Posting…');
+      busy(btn, !ev && draft.photos.some(p => p.file) ? 'Uploading photos…' : editing ? 'Saving…' : 'Posting…');
+      const uploaded = [];
       try {
         const oldTable = item ? (item.type ? 'events' : 'notices') : null;
         const newTable = ev ? 'events' : 'notices';
@@ -732,8 +878,14 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
         if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
           opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null });
-        else await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined });
-      } catch (err) { console.error(err); return failSave(btn, label, err); }
+        else {
+          const photos = await uploadDraftPhotos(draft.photos, uploaded);
+          await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos });
+        }
+      } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return failSave(btn, label, err); }
+      // Delete photo files that were removed from the post.
+      const kept = ev ? [] : draft.photos.filter(p => p.path).map(p => p.path);
+      api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
       closeModal(); await refresh(); toast(editing ? 'Changes saved' : 'Posted');
     };
     if (editing) $('#del').onclick = async () => {
@@ -742,11 +894,69 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       busy(btn, 'Deleting…');
       try { await api.deleteItem(item.type ? 'events' : 'notices', item.id); }
       catch (err) { console.error(err); return failSave(btn, label, err); }
+      api.removePhotos(item.photos || []).catch(() => {});
       closeModal(); await refresh(); toast('Deleted');
     };
   };
   draw();
   document.querySelector('#ft')?.focus();
+}
+
+/* ---------- Finals: upload or edit an exam timetable ---------- */
+function openFinalsComposer(item = null) {
+  const editing = !!item;
+  const draft = { title: item?.title || '', note: item?.note || '', photos: (item?.photos || []).map(path => ({ path })) };
+  const draw = () => {
+    const root = showModal(`
+      <h2>${editing ? 'Edit timetable' : 'Upload exam timetable'}</h2>
+      <label class="lbl" for="ft">Title</label>
+      <input class="field" id="ft" value="${esc(draft.title)}" placeholder="Final exams timetable, first term" maxlength="80">
+      <div class="err" id="errT" hidden>Enter a title.</div>
+      ${photoPickerHTML(draft.photos, 8, 'Photos of the timetable')}
+      <div class="err" id="errP" hidden style="margin:-10px 0 14px">Add at least one photo.</div>
+      <label class="lbl" for="fx">Notes (optional)</label>
+      <textarea class="field" id="fx" placeholder="Exams start at 9:00. Bring your student ID.">${esc(draft.note)}</textarea>
+      <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
+      <div class="actions">
+        ${editing ? '<button class="btn danger" id="del"><i class="ti ti-trash"></i>Delete</button>' : ''}
+        <span class="sp"></span><button class="btn" id="cancel">Cancel</button>
+        <button class="btn primary" id="save">${editing ? 'Save changes' : 'Post'}</button>
+      </div>`);
+    const $ = id => root.querySelector(id);
+    $('#ft').oninput = e => { draft.title = e.target.value; $('#errT').hidden = true; };
+    $('#fx').oninput = e => { draft.note = e.target.value; };
+    bindPhotoPicker(root, draft.photos, 8, draw);
+    $('#cancel').onclick = closeModal;
+    const busy = (btn, label) => { root.querySelectorAll('.actions .btn').forEach(b => b.disabled = !!label); if (label) btn.textContent = label; };
+    const fail = (btn, label, err) => { busy(btn, null); btn.textContent = label; $('#errSave').textContent = friendlyError(err); $('#errSave').hidden = false; };
+    $('#save').onclick = async () => {
+      draft.title = draft.title.trim(); draft.note = draft.note.trim();
+      let ok = true;
+      if (!draft.title) { $('#errT').hidden = false; ok = false; }
+      if (!draft.photos.length) { $('#errP').hidden = false; ok = false; }
+      if (!ok) return;
+      const btn = $('#save'), label = btn.textContent;
+      busy(btn, draft.photos.some(p => p.file) ? 'Uploading photos…' : 'Saving…');
+      const uploaded = [];
+      try {
+        const photos = await uploadDraftPhotos(draft.photos, uploaded);
+        await api.saveFinal({ id: item?.id || null, title: draft.title, note: draft.note, photos, posted: item?.posted });
+      } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return fail(btn, label, err); }
+      const kept = draft.photos.filter(p => p.path).map(p => p.path);
+      api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
+      closeModal(); await refresh(); toast(editing ? 'Changes saved' : 'Timetable posted');
+    };
+    if (editing) $('#del').onclick = async () => {
+      if (!confirm(`Delete "${item.title}"? Students won't see it anymore.`)) return;
+      const btn = $('#del'), label = btn.textContent;
+      busy(btn, 'Deleting…');
+      try { await api.deleteItem('finals', item.id); }
+      catch (err) { console.error(err); return fail(btn, label, err); }
+      api.removePhotos(item.photos || []).catch(() => {});
+      closeModal(); await refresh(); toast('Deleted');
+    };
+  };
+  draw();
 }
 
 /* ---------- Student detail view ---------- */
@@ -772,7 +982,10 @@ document.addEventListener('click', e => {
   const go = t.closest('[data-go]');
   if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
   if (t.closest('#adminBtn')) return state.admin ? openAdminMenu() : openLogin();
-  if (t.closest('#fab')) return openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
+  const ph = t.closest('[data-photo]'); if (ph) return openViewer(ph.dataset.photo);
+  if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
+  if (t.closest('#newFinal') && state.admin) return openFinalsComposer();
+  const fe = t.closest('[data-final]'); if (fe && state.admin) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
   const cp = t.closest('[data-compose]'); if (cp && state.admin) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
   const ev = t.closest('[data-event]');
   if (ev) { const item = events.find(x => x.id === ev.dataset.event); return state.admin ? openComposer(null, item) : openDetail(item); }
@@ -814,6 +1027,7 @@ document.addEventListener('keydown', e => {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'subjects' }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'notices' }, soon)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'finals' }, soon)
     .subscribe();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(); });
   sb.auth.onAuthStateChange(evt => {
