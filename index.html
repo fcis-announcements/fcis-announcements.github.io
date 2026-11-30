@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0E0F13">
+<title>FCIS Announcements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #0E0F13;
+    --card: #17191F;
+    --card-2: #1F222A;
+    --line: #262932;
+    --text: #F1EFE8;
+    --muted: #8A8F9C;
+    --faint: #5C6170;
+    --danger: #FF6B6B;
+    --accent: #8F88F0;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; padding: 0; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 18px 110px; }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .logo { white-space: nowrap; }
+  .logo span { font-weight: 500; color: var(--muted); }
+  .bell-btn { color: #fff; }
+  .bell-btn svg { width: 22px; height: 22px; }
+  @media (max-width: 430px) {
+    .logo { font-size: 17px; }
+    .admin-chip .lbl { display: none; }
+    .admin-chip { width: 40px; padding: 0; justify-content: center; }
+  }
+  .icon-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 20px; }
+  .dot-badge { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  h1.page { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 16px; }
+  .section { font-size: 13px; color: var(--muted); font-weight: 500; margin: 26px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .link { color: var(--accent); font-size: 13px; font-weight: 500; }
+
+  /* Countdown hero */
+  .hero { border-radius: 24px; padding: 20px; color: #fff; position: relative; overflow: hidden; }
+  .hero .kicker { font-size: 11px; font-weight: 600; letter-spacing: .06em; opacity: .9; text-transform: uppercase; }
+  .hero .ttl { font-size: 22px; font-weight: 700; margin: 6px 0 14px; line-height: 1.2; }
+  .hero .cd { font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .hero .cd small { font-size: 20px; font-weight: 700; margin-right: 6px; }
+  .hero .sub { font-size: 13px; opacity: .9; margin-top: 8px; }
+  .hero .type { position: absolute; top: 18px; right: 18px; background: rgba(0,0,0,.22); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .hero.empty { background: var(--card); color: var(--muted); text-align: center; padding: 30px; }
+
+  /* Pills */
+  .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 16px; scrollbar-width: none; }
+  .pill { flex-shrink: 0; font-size: 13px; padding: 8px 13px; border-radius: 999px; background: var(--card); display: inline-flex; align-items: center; gap: 7px; }
+  .pill i.d { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Event rows */
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: none; }
+  .badge { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; letter-spacing: .02em; }
+  .row .body { flex: 1; min-width: 0; }
+  .row .t { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .m { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .left { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .row .left.hot { color: var(--danger); }
+  .row.past { opacity: .45; }
+  .type-tag { font-weight: 600; }
+  .panel { background: var(--card); border-radius: var(--radius); padding: 4px 16px; }
+  .empty { color: var(--muted); text-align: center; padding: 22px 10px; font-size: 14px; }
+
+  /* Notice cards */
+  .notice { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; position: relative; }
+  .notice.pinned { border: 1px solid #3A3560; }
+  .notice .head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .notice .chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .notice .nt { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .notice .nb { font-size: 14px; color: #C5C8D0; margin: 0; line-height: 1.5; }
+  .notice .new { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-left: auto; }
+
+  /* Calendar */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-head .mon { font-size: 18px; font-weight: 700; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); font-size: 18px; display: grid; place-items: center; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal .dow { text-align: center; font-size: 11px; color: var(--faint); font-weight: 600; padding: 4px 0; }
+  .cell { height: 54px; border-radius: 12px; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 14px; font-weight: 500; position: relative; }
+  .cell.blank { background: transparent; }
+  .cell.past { color: var(--faint); }
+  .cell.today { outline: 1.5px solid var(--accent); }
+  .cell.sel { background: var(--text); color: var(--bg); }
+  .cell .dots { display: flex; gap: 3px; height: 6px; }
+  .cell .dots i { width: 6px; height: 6px; border-radius: 50%; }
+  .cell.exam-day::after { content: ''; position: absolute; top: 5px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--danger); }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Subjects */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .subject { text-align: left; border-radius: var(--radius); padding: 16px; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: transform .12s; }
+  .subject:hover { transform: translateY(-2px); }
+  .subject .code { font-size: 22px; font-weight: 800; }
+  .subject .name { font-size: 14px; font-weight: 600; }
+  .subject .note { font-size: 12px; opacity: .75; margin-top: 2px; }
+  .subject .pen { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 15px; }
+  .subject.add { border: 1.5px dashed var(--line); color: var(--muted); align-items: center; justify-content: center; gap: 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 999px; background: var(--card); font-size: 14px; font-weight: 500; }
+  .btn.primary { background: var(--text); color: var(--bg); }
+  .btn.danger { color: var(--danger); }
+
+  /* Subject detail banner */
+  .banner { border-radius: 24px; padding: 22px; color: #fff; margin-bottom: 8px; }
+  .banner .code { font-size: 13px; font-weight: 700; opacity: .85; letter-spacing: .05em; }
+  .banner h1 { margin: 4px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .banner p { margin: 0; font-size: 13px; opacity: .9; }
+  .banner .acts { display: flex; gap: 8px; margin-top: 16px; }
+  .banner .btn { background: rgba(0,0,0,.22); color: #fff; }
+
+  /* Bottom nav */
+  nav.tabs { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: calc(100% - 28px); max-width: 420px; background: rgba(23,25,31,.92); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 22px; display: flex; padding: 6px; z-index: 5; }
+  nav.tabs button { flex: 1; padding: 8px 0 6px; border-radius: 16px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 500; position: relative; }
+  nav.tabs button i { font-size: 22px; }
+  nav.tabs button.on { background: var(--card-2); color: var(--text); }
+  nav.tabs .dot-badge { top: 2px; right: calc(50% - 22px); }
+
+  /* Modal */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: end center; z-index: 10; }
+  @media (min-width: 600px) { .overlay { place-items: center; padding: 16px; } }
+  .modal { background: var(--card); width: 100%; max-width: 460px; border-radius: 24px 24px 0 0; padding: 22px; max-height: 92vh; overflow: auto; }
+  @media (min-width: 600px) { .modal { border-radius: 24px; } }
+  .modal h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+  .preview { border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; color: #fff; display: flex; align-items: center; gap: 12px; }
+  .preview .code { font-size: 18px; font-weight: 800; }
+  .lbl { display: block; font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 8px; }
+  .field { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 15px; margin-bottom: 16px; }
+  .field:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .two { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; }
+  .swatch.on { outline: 2px solid var(--text); outline-offset: 3px; }
+  .err { color: var(--danger); font-size: 13px; margin: -10px 0 14px; }
+  .actions { display: flex; gap: 8px; }
+  .actions .sp { flex: 1; }
+
+  /* Admin */
+  :root { color-scheme: dark; }
+  .admin-chip { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); font-size: 13px; font-weight: 600; }
+  .admin-chip.on { background: #2A2550; color: #C9C4FF; }
+  .top-right { display: flex; gap: 8px; align-items: center; }
+  .fab { position: fixed; right: max(18px, calc(50% - 300px)); bottom: 96px; height: 54px; padding: 0 20px 0 16px; border-radius: 27px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; z-index: 6; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .fab i { font-size: 22px; }
+  .row.click, .notice.click { cursor: pointer; }
+  .row.click:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+  .edit-ico { color: var(--faint); font-size: 16px; margin-left: 4px; }
+  .notice .edit-ico { position: absolute; right: 14px; bottom: 12px; }
+  .admin-banner { background: #1D1A38; color: #C9C4FF; border-radius: 14px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 14px; margin-bottom: 18px; }
+  .seg button { padding: 9px 0; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--card-2); color: var(--text); }
+  select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  textarea.field { resize: vertical; min-height: 84px; line-height: 1.5; }
+  .half { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 14px; }
+  .switch { width: 44px; height: 26px; border-radius: 13px; background: var(--line); position: relative; transition: background .15s; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { left: 21px; }
+  .detail-top { border-radius: 18px; padding: 18px; color: #fff; margin-bottom: 16px; }
+  .detail-top .k { font-size: 11px; font-weight: 700; letter-spacing: .06em; opacity: .9; }
+  .detail-top h3 { margin: 6px 0 10px; font-size: 21px; font-weight: 700; }
+  .detail-top .cd { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .detail-top .cd small { font-size: 14px; margin-right: 4px; }
+  .kv { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .kv:last-of-type { border-bottom: none; }
+  .kv span:first-child { color: var(--muted); width: 70px; flex-shrink: 0; }
+  .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="modalRoot"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------- Data ---------- */
+const COLORS = {
+  violet: '#7F77DD', coral: '#D85A30', teal: '#1D9E75', blue: '#378ADD',
+  pink: '#D4537E', green: '#5E9420', amber: '#C27B14', slate: '#6B7280',
+};
+const TYPES = { quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam' };
+
+const DEFAULT_SUBJECTS = [
+  { id: 's1', name: 'Psychology', code: 'PSY', color: 'violet' },
+  { id: 's2', name: 'Calculus', code: 'CAL', color: 'coral' },
+  { id: 's3', name: 'English', code: 'ENG', color: 'teal' },
+  { id: 's4', name: 'Physics', code: 'PHY', color: 'blue' },
+  { id: 's5', name: 'Intro to computers', code: 'CMP', color: 'green' },
+  { id: 's6', name: 'Probability and statistics', code: 'STA', color: 'amber' },
+];
+
+// Sample data, dated relative to today so the demo always looks current.
+function at(days, h = 23, m = 59) { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.toISOString(); }
+const EVENTS = [
+  { id: 'e1', subjectId: 's2', type: 'quiz', title: 'Quiz 3: derivatives', details: 'Room B204, chapters 3.1 to 3.4', due: at(1, 10, 0) },
+  { id: 'e2', subjectId: 's3', type: 'assignment', title: 'Argumentative essay draft', details: 'Submit on the portal, 800 words', due: at(3) },
+  { id: 'e3', subjectId: 's5', type: 'quiz', title: 'Quiz: hardware basics', details: 'On Moodle, 20 minutes', due: at(4, 18, 0) },
+  { id: 'e4', subjectId: 's4', type: 'assignment', title: 'Lab report: projectile motion', details: 'Groups of 3', due: at(5) },
+  { id: 'e5', subjectId: 's6', type: 'exam', title: 'Statistics midterm', details: 'Bring a calculator. Formula sheet provided', due: at(9, 9, 0) },
+  { id: 'e6', subjectId: 's1', type: 'assignment', title: 'Reading reflection, chapter 4', details: '1 page', due: at(12) },
+  { id: 'e7', subjectId: 's6', type: 'quiz', title: 'Quiz: probability rules', details: 'In class, 15 minutes', due: at(16, 11, 0) },
+  { id: 'e8', subjectId: 's3', type: 'assignment', title: 'Final essay', details: '2000 words, MLA format', due: at(20) },
+  { id: 'e9', subjectId: 's5', type: 'assignment', title: 'Project: build a web page', details: 'Upload a zip to Moodle', due: at(26) },
+  { id: 'e10', subjectId: 's2', type: 'exam', title: 'Calculus final exam', details: 'Main hall, 2 hours, chapters 1 to 6', due: at(34, 9, 0) },
+  { id: 'e11', subjectId: 's1', type: 'exam', title: 'Psychology final exam', details: 'Multiple choice and short answers', due: at(40, 13, 0) },
+  { id: 'e12', subjectId: 's4', type: 'exam', title: 'Physics final exam', details: 'Formula sheet allowed', due: at(45, 9, 0) },
+  { id: 'e13', subjectId: 's2', type: 'assignment', title: 'Problem set 2', details: 'Already submitted', due: at(-3) },
+];
+function ago(days) { return new Date(Date.now() - days * 86400000).toISOString(); }
+const NOTICES = [
+  { id: 'n1', subjectId: null, pinned: true, title: 'Final exam timetable coming next week', body: 'The department will publish the official final exam schedule. Dates in the calendar will be updated as soon as it is out.', posted: ago(0.15) },
+  { id: 'n2', subjectId: 's1', title: 'Wednesday lecture moved to Hall C', body: 'Only for this week. Same time, 12:00.', posted: ago(0.5) },
+  { id: 'n3', subjectId: null, title: 'Student ID cards are ready', body: 'Pick them up at the registrar office, Sunday to Thursday, 9:00 to 14:00.', posted: ago(1.6) },
+  { id: 'n4', subjectId: 's5', title: 'Bring your laptops on Thursday', body: 'The lab computers are under maintenance.', posted: ago(2.3) },
+  { id: 'n5', subjectId: null, title: 'No classes on the 18th', body: 'Public holiday. Classes resume the next day.', posted: ago(4) },
+];
+
+const store = {
+  load(k, f) { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } },
+  save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+/* ---------- Data layer ----------
+   LIVE mode: config.js has Supabase details -> shared database + real admin accounts.
+   DEMO mode: config.js is empty -> sample data saved only in this browser. */
+const CFG = window.FCIS_CONFIG || {};
+const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const sb = LIVE && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+
+let subjects = [], events = [], notices = [];
+let lastSeenNotices = store.load('ch_seen', 0);
+const now0 = new Date();
+let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminEmail: '', loading: true, loadError: false,
+  month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
+
+const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
+const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due });
+const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted });
+
+// Runs a Supabase write and fails loudly if nothing changed (that means the security rules said no).
+async function write(q) {
+  const { data, error } = await q.select();
+  if (error) throw error;
+  if (!data || !data.length) { const e = new Error('Not allowed'); e.notAllowed = true; throw e; }
+  return data;
+}
+
+const liveApi = {
+  async loadAll() {
+    if (!sb) throw new Error('Supabase library failed to load');
+    const [s, e, n] = await Promise.all([
+      sb.from('subjects').select('*').order('position').order('created_at'),
+      sb.from('events').select('*').order('due'),
+      sb.from('notices').select('*').order('posted', { ascending: false }),
+    ]);
+    const err = s.error || e.error || n.error; if (err) throw err;
+    subjects = s.data.map(fromSubject); events = e.data.map(fromEvent); notices = n.data.map(fromNotice);
+  },
+  saveSubject: (x, isNew) => isNew
+    ? write(sb.from('subjects').insert({ name: x.name, code: x.code, color: x.color, position: subjects.length + 1 }))
+    : write(sb.from('subjects').update({ name: x.name, code: x.code, color: x.color }).eq('id', x.id)),
+  deleteSubject: id => write(sb.from('subjects').delete().eq('id', id)),
+  saveEvent(x) {
+    const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due };
+    return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
+  },
+  saveNotice(x) {
+    const row = { subject_id: x.subjectId || null, title: x.title, body: x.body, pinned: x.pinned };
+    if (x.posted) row.posted = x.posted;
+    return x.id ? write(sb.from('notices').update(row).eq('id', x.id)) : write(sb.from('notices').insert(row));
+  },
+  deleteItem: (table, id) => write(sb.from(table).delete().eq('id', id)),
+  async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
+  async signOut() { await sb.auth.signOut(); },
+  async checkAdmin() {
+    if (!sb) return null;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return null;
+    const { data, error } = await sb.rpc('is_admin');
+    return !error && data ? session.user.email : null;
+  },
+};
+
+const demoApi = {
+  persist() { store.save('ch_subjects_v2', subjects); store.save('ch_events_v1', events); store.save('ch_notices_v1', notices); },
+  async loadAll() {
+    if (this.loaded) return; // after the first load, the in-memory copy is the source of truth
+    subjects = store.load('ch_subjects_v2', DEFAULT_SUBJECTS); events = store.load('ch_events_v1', EVENTS); notices = store.load('ch_notices_v1', NOTICES);
+    this.loaded = true;
+  },
+  async saveSubject(x, isNew) { subjects = isNew ? [...subjects, { ...x, id: 's' + Date.now() }] : subjects.map(s => s.id === x.id ? { ...x } : s); this.persist(); },
+  async deleteSubject(id) { subjects = subjects.filter(s => s.id !== id); events = events.filter(e => e.subjectId !== id); notices = notices.filter(n => n.subjectId !== id); this.persist(); },
+  async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, id }); this.persist(); },
+  async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
+  async deleteItem(table, id) { if (table === 'events') events = events.filter(e => e.id !== id); else notices = notices.filter(n => n.id !== id); this.persist(); },
+  // Demo only: NOT secure. Real accounts are used once config.js is filled in.
+  who: store.load('ch_admin', false) || null,
+  async signIn(email, password) { if (password !== 'admin') throw new Error('Invalid login credentials'); this.who = email || 'demo'; store.save('ch_admin', this.who); },
+  async signOut() { this.who = null; store.save('ch_admin', false); },
+  async checkAdmin() { return this.who; },
+};
+
+const api = LIVE ? liveApi : demoApi;
+const friendlyError = err => err?.notAllowed ? "You're not allowed to do that. Log out and log in again."
+  : "Couldn't save. Check your internet connection and try again.";
+
+async function refresh() {
+  try { await api.loadAll(); state.loadError = false; }
+  catch (e) { console.error(e); state.loadError = true; }
+  state.loading = false;
+  render();
+}
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const subj = id => subjects.find(s => s.id === id);
+const col = s => COLORS[s?.color] || COLORS.slate;
+function dayKey(d) { d = new Date(d); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function dayDiff(iso) { const a = new Date(); a.setHours(0,0,0,0); const b = new Date(iso); b.setHours(0,0,0,0); return Math.round((b - a) / 86400000); }
+const fmtTime = iso => new Date(iso).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtDate = iso => new Date(iso).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' });
+function whenShort(iso) {
+  const d = dayDiff(iso);
+  if (d < 0) return fmtDate(iso);
+  if (d === 0) return 'Today ' + fmtTime(iso);
+  if (d === 1) return 'Tomorrow ' + fmtTime(iso);
+  if (d < 7) return new Date(iso).toLocaleDateString('en', { weekday: 'long' }) + ' ' + fmtTime(iso);
+  return fmtDate(iso);
+}
+function leftLabel(iso) {
+  const ms = new Date(iso) - Date.now();
+  if (ms < 0) return 'Done';
+  const h = ms / 3600000;
+  if (h < 24) return Math.floor(h) + 'h';
+  const d = dayDiff(iso);
+  return d < 14 ? d + 'd' : Math.round(d / 7) + 'w';
+}
+function timeAgo(iso) {
+  const m = (Date.now() - new Date(iso)) / 60000;
+  if (m < 60) return Math.max(1, Math.round(m)) + 'm ago';
+  if (m < 1440) return Math.round(m / 60) + 'h ago';
+  const d = Math.round(m / 1440); return d === 1 ? 'Yesterday' : d + ' days ago';
+}
+const liveEvents = () => events.filter(e => subj(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
+const upcoming = () => liveEvents().filter(e => new Date(e.due) > Date.now());
+const liveNotices = () => notices.filter(n => !n.subjectId || subj(n.subjectId));
+const unreadCount = () => liveNotices().filter(n => new Date(n.posted).getTime() > lastSeenNotices).length;
+
+function countdownHTML(iso) {
+  let s = Math.max(0, Math.floor((new Date(iso) - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  const p = n => String(n).padStart(2, '0');
+  return d > 0 ? `${d}<small>d</small>${h}<small>h</small>${p(m)}<small>m</small>`
+               : `${h}<small>h</small>${p(m)}<small>m</small>${p(s)}<small>s</small>`;
+}
+
+/* ---------- Pieces ---------- */
+function eventRow(e, showSubject = true) {
+  const s = subj(e.subjectId), c = col(s), past = new Date(e.due) < Date.now();
+  const hot = !past && (new Date(e.due) - Date.now()) < 86400000 * 2;
+  return `<div class="row click ${past ? 'past' : ''}" data-event="${e.id}" role="button" tabindex="0">
+    <div class="badge" style="background:${c}26;color:${c}">${esc(s.code)}</div>
+    <div class="body">
+      <div class="t">${esc(e.title)}</div>
+      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · ' + esc(s.name) : ''} · ${whenShort(e.due)}</div>
+    </div>
+    <div class="left ${hot ? 'hot' : ''}">${leftLabel(e.due)}</div>
+    ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
+  </div>`;
+}
+function noticeCard(n) {
+  const s = n.subjectId ? subj(n.subjectId) : null, c = s ? col(s) : '#8F88F0';
+  const isNew = new Date(n.posted).getTime() > lastSeenNotices;
+  return `<div class="notice ${n.pinned ? 'pinned' : ''} ${state.admin ? 'click' : ''}" ${state.admin ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
+    ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
+    <div class="head">
+      <span class="chip" style="background:${c}26;color:${c}">${s ? esc(s.code) : 'GENERAL'}</span>
+      ${n.pinned ? '<span>Pinned</span> · ' : ''}<span>${timeAgo(n.posted)}</span>
+      ${isNew ? '<span class="new" aria-label="New"></span>' : ''}
+    </div>
+    <p class="nt">${esc(n.title)}</p>
+    <p class="nb">${esc(n.body)}</p>
+  </div>`;
+}
+function header(title) {
+  const u = unreadCount();
+  return `<div class="top"><div class="logo">FCIS <span>Announcements</span></div>
+    <div class="top-right">
+      <button class="admin-chip ${state.admin ? 'on' : ''}" id="adminBtn"><i class="ti ti-${state.admin ? 'shield-check' : 'lock'}"></i><span class="lbl">${state.admin ? 'Admin' : 'Admin login'}</span></button>
+      <button class="icon-btn bell-btn" data-go="notices" aria-label="Notices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>${u ? `<span class="dot-badge">${u}</span>` : ''}</button>
+    </div></div>
+    ${state.admin ? '<div class="admin-banner"><i class="ti ti-shield-check"></i>Admin mode. Tap any deadline or notice to edit it, or use the + button to post.</div>' : ''}
+    ${title ? `<h1 class="page">${title}</h1>` : ''}`;
+}
+
+/* ---------- Views ---------- */
+function viewHome() {
+  const up = upcoming(), next = up[0];
+  const thisWeek = up.slice(1).filter(e => dayDiff(e.due) <= 7);
+  const bigDates = up.filter(e => e.type === 'exam' && dayDiff(e.due) > 7).slice(0, 3);
+  const latest = liveNotices().sort((a, b) => new Date(b.posted) - new Date(a.posted))[0];
+  let hero;
+  if (next) {
+    const s = subj(next.subjectId);
+    hero = `<div class="hero" data-event="${next.id}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer">
+      <div class="type">${TYPES[next.type]}</div>
+      <div class="kicker">Next up · ${esc(s.name)}</div>
+      <div class="ttl">${esc(next.title)}</div>
+      <div class="cd" id="cd" data-due="${next.due}">${countdownHTML(next.due)}</div>
+      <div class="sub">${whenShort(next.due)} · ${esc(next.details)}</div></div>`;
+  } else hero = `<div class="hero empty">Nothing due. Enjoy the break.</div>`;
+
+  return header() + hero + `
+    <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i>${esc(s.code)}</button>`).join('')}</div>
+    ${latest ? `<div class="section">Latest notice <button class="link" data-go="notices">All notices</button></div>${noticeCard(latest)}` : ''}
+    <div class="section">Later this week</div>
+    <div class="panel">${thisWeek.length ? thisWeek.map(e => eventRow(e)).join('') : '<div class="empty">Nothing else this week.</div>'}</div>
+    ${bigDates.length ? `<div class="section">Big dates ahead <button class="link" data-go="calendar">Open calendar</button></div>
+    <div class="panel">${bigDates.map(e => eventRow(e)).join('')}</div>` : ''}`;
+}
+
+function viewCalendar() {
+  const m = state.month, y = m.getFullYear(), mo = m.getMonth();
+  const first = new Date(y, mo, 1), offset = (first.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
+  const byDay = {};
+  liveEvents().forEach(e => (byDay[dayKey(e.due)] ||= []).push(e));
+  const todayK = dayKey(new Date());
+  let cells = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < offset; i++) cells += '<div class="cell blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const date = new Date(y, mo, d), k = dayKey(date), evs = byDay[k] || [];
+    const isPast = date < new Date(new Date().setHours(0,0,0,0));
+    const cls = ['cell', isPast ? 'past' : '', k === todayK ? 'today' : '', k === state.selDay ? 'sel' : '', evs.some(e => e.type === 'exam') ? 'exam-day' : ''].join(' ');
+    cells += `<button class="${cls}" data-day="${k}"><span>${d}</span><span class="dots">${evs.slice(0, 3).map(e => `<i style="background:${col(subj(e.subjectId))}"></i>`).join('')}</span></button>`;
+  }
+  const [sy, sm, sd] = state.selDay.split('-').map(Number);
+  const selDate = new Date(sy, sm, sd);
+  const selEvents = byDay[state.selDay] || [];
+  const monthEvents = liveEvents().filter(e => { const d = new Date(e.due); return d.getFullYear() === y && d.getMonth() === mo && d > Date.now(); });
+  const exams = upcoming().filter(e => e.type === 'exam');
+
+  return header('Calendar') + `
+    <div class="cal-head"><div class="mon">${m.toLocaleDateString('en', { month: 'long', year: 'numeric' })}</div>
+      <div class="cal-nav"><button data-month="-1" aria-label="Previous month">‹</button><button data-month="0" aria-label="This month" style="width:auto;padding:0 12px;border-radius:999px;font-size:13px">Today</button><button data-month="1" aria-label="Next month">›</button></div></div>
+    <div class="cal">${cells}</div>
+    <div class="legend"><span><i style="width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block"></i>Something due, colored by subject</span><span><i style="width:6px;height:6px;border-radius:50%;background:var(--danger);display:inline-block"></i>Exam day</span></div>
+    <div class="section">${selDate.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+    <div class="panel">${selEvents.length ? selEvents.map(e => eventRow(e)).join('') : '<div class="empty">Nothing on this day.</div>'}</div>
+    <div class="section">Rest of ${m.toLocaleDateString('en', { month: 'long' })}</div>
+    <div class="panel">${monthEvents.length ? monthEvents.map(e => eventRow(e)).join('') : '<div class="empty">Nothing else this month.</div>'}</div>
+    <div class="section">All upcoming exams</div>
+    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : '<div class="empty">No exams scheduled.</div>'}</div>`;
+}
+
+function viewNotices() {
+  const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.posted) - new Date(a.posted));
+  return header('Notices') + (list.length ? list.map(noticeCard).join('') : '<div class="empty">No notices yet.</div>');
+}
+
+function viewSubjects() {
+  return header() + `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h1 class="page" style="margin:0">Subjects</h1>
+      ${state.admin ? `<button class="btn ${state.editing ? 'primary' : ''}" id="editToggle"><i class="ti ti-${state.editing ? 'check' : 'pencil'}"></i>${state.editing ? 'Done' : 'Edit subjects'}</button>` : ''}</div>
+    ${state.editing ? '<p style="color:var(--muted);font-size:13px;margin:-6px 0 14px">Tap a subject to rename it, change its color, or delete it.</p>' : ''}
+    <div class="grid">${subjects.map(s => {
+      const nx = upcoming().find(e => e.subjectId === s.id);
+      return `<button class="subject" data-subject="${s.id}" style="background:${col(s)};color:#fff">
+        ${state.editing ? '<span class="pen"><i class="ti ti-pencil"></i></span>' : ''}
+        <div class="code">${esc(s.code)}</div>
+        <div><div class="name">${esc(s.name)}</div><div class="note">${nx ? TYPES[nx.type] + ' in ' + leftLabel(nx.due) : 'Nothing due'}</div></div></button>`;
+    }).join('')}
+    ${state.editing ? '<button class="subject add" id="addSubject"><i class="ti ti-plus" style="font-size:24px"></i>Add subject</button>' : ''}</div>`;
+}
+
+function viewSubject() {
+  const s = subj(state.subjectId); if (!s) { state.subjectId = null; return viewHome(); }
+  const evs = liveEvents().filter(e => e.subjectId === s.id);
+  const up = evs.filter(e => new Date(e.due) > Date.now()), past = evs.filter(e => new Date(e.due) <= Date.now()).reverse();
+  const notes = liveNotices().filter(n => n.subjectId === s.id).sort((a, b) => new Date(b.posted) - new Date(a.posted));
+  return `<button class="btn" id="back" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="banner" style="background:${col(s)}">
+      <div class="code">${esc(s.code)}</div><h1>${esc(s.name)}</h1>
+      <p>${up.length} upcoming · ${notes.length} ${notes.length === 1 ? 'notice' : 'notices'}</p>
+      ${state.admin ? `<div class="acts"><button class="btn" id="editThis"><i class="ti ti-pencil"></i>Edit subject</button><button class="btn" data-compose="quiz" data-for="${s.id}"><i class="ti ti-plus"></i>Post for ${esc(s.code)}</button></div>` : ''}</div>
+    <div class="section">Upcoming</div>
+    <div class="panel">${up.length ? up.map(e => eventRow(e, false)).join('') : '<div class="empty">Nothing due for this subject.</div>'}</div>
+    ${notes.length ? `<div class="section">Notices</div>${notes.map(noticeCard).join('')}` : ''}
+    ${past.length ? `<div class="section">Past</div><div class="panel">${past.map(e => eventRow(e, false)).join('')}</div>` : ''}`;
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const app = document.getElementById('app');
+  if (state.loading || (state.loadError && !subjects.length)) {
+    app.innerHTML = header() + (state.loading
+      ? '<div class="empty" style="padding:60px 10px">Loading announcements…</div>'
+      : `<div class="empty" style="padding:50px 10px">Couldn't load announcements. Check your internet connection.<br><br><button class="btn" id="retry">Try again</button></div>`);
+    document.getElementById('tabs').innerHTML = '';
+    return;
+  }
+  app.innerHTML = state.subjectId ? viewSubject()
+    : state.tab === 'calendar' ? viewCalendar()
+    : state.tab === 'notices' ? viewNotices()
+    : state.tab === 'subjects' ? viewSubjects() : viewHome();
+  const u = unreadCount();
+  const tabs = [['home', 'home', 'Home'], ['calendar', 'calendar', 'Calendar'], ['notices', 'bell', 'Notices'], ['subjects', 'layout-grid', 'Subjects']];
+  document.getElementById('tabs').innerHTML = tabs.map(([k, ic, l]) =>
+    `<button class="${state.tab === k && !state.subjectId ? 'on' : ''}" data-go="${k}"><i class="ti ti-${ic}"></i>${l}${k === 'notices' && u ? `<span class="dot-badge">${u}</span>` : ''}</button>`).join('');
+  let fab = document.getElementById('fab');
+  if (state.admin && !fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; fab.innerHTML = '<i class="ti ti-plus"></i>Post'; document.body.appendChild(fab); }
+  if (!state.admin && fab) fab.remove();
+  // Opening the notices tab marks them read (the dots stay visible until you leave).
+  if (state.tab === 'notices' && !state.subjectId && u) { lastSeenNotices = Date.now(); store.save('ch_seen', lastSeenNotices); }
+}
+setInterval(() => document.querySelectorAll('.cd[data-due]').forEach(el => { el.innerHTML = countdownHTML(el.dataset.due); }), 1000);
+
+/* ---------- Subject editor ---------- */
+function openEditor(subject) {
+  const isNew = !subject;
+  const draft = subject ? { ...subject } : { id: 's' + Date.now(), name: '', code: '', color: 'pink' };
+  const root = document.getElementById('modalRoot');
+  const close = () => { root.innerHTML = ''; };
+  const draw = () => {
+    root.innerHTML = `<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-label="Edit subject">
+      <h2>${isNew ? 'Add subject' : 'Edit subject'}</h2>
+      <div class="preview" id="pv" style="background:${COLORS[draft.color]}"><span class="code" id="pvCode">${esc(draft.code) || 'ABC'}</span><span id="pvName">${esc(draft.name) || 'Subject name'}</span></div>
+      <div class="two">
+        <div><label class="lbl" for="nm">Name</label><input class="field" id="nm" value="${esc(draft.name)}" placeholder="Organic chemistry" maxlength="40"></div>
+        <div><label class="lbl" for="cd2">Short code</label><input class="field" id="cd2" value="${esc(draft.code)}" placeholder="CHM" maxlength="4"></div>
+      </div>
+      <div class="err" id="err" hidden></div>
+      <label class="lbl">Color</label>
+      <div class="swatches">${Object.entries(COLORS).map(([k, v]) => `<button class="swatch ${draft.color === k ? 'on' : ''}" data-color="${k}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>
+      <div class="actions">${isNew ? '' : '<button class="btn danger" id="del"><i class="ti ti-trash"></i>Delete</button>'}<span class="sp"></span>
+        <button class="btn" id="cancel">Cancel</button><button class="btn primary" id="save">${isNew ? 'Add' : 'Save'}</button></div>
+    </div></div>`;
+    const nm = root.querySelector('#nm'), cd = root.querySelector('#cd2'), err = root.querySelector('#err');
+    nm.oninput = () => { draft.name = nm.value; root.querySelector('#pvName').textContent = nm.value || 'Subject name'; err.hidden = true; };
+    cd.oninput = () => { draft.code = cd.value.toUpperCase(); cd.value = draft.code; root.querySelector('#pvCode').textContent = draft.code || 'ABC'; err.hidden = true; };
+    root.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { draft.color = b.dataset.color; draw(); });
+    root.querySelector('#cancel').onclick = close;
+    root.querySelector('#overlay').onclick = e => { if (e.target.id === 'overlay') close(); };
+    const save = root.querySelector('#save');
+    save.onclick = async () => {
+      draft.name = draft.name.trim(); draft.code = draft.code.trim();
+      if (!draft.name) { err.textContent = 'Enter a subject name.'; err.hidden = false; nm.focus(); return; }
+      if (!draft.code) draft.code = draft.name.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase() || 'SUB';
+      save.disabled = true; save.textContent = 'Saving…';
+      try { await api.saveSubject(draft, isNew); }
+      catch (e) { console.error(e); save.disabled = false; save.textContent = isNew ? 'Add' : 'Save'; err.textContent = friendlyError(e); err.hidden = false; return; }
+      close(); await refresh(); toast(isNew ? 'Subject added' : 'Subject saved');
+    };
+    const del = root.querySelector('#del');
+    if (del) del.onclick = async () => {
+      if (!confirm(`Delete "${subject.name}"? All its deadlines and notices will be deleted too. This can't be undone.`)) return;
+      del.disabled = true; del.textContent = 'Deleting…';
+      try { await api.deleteSubject(subject.id); }
+      catch (e) { console.error(e); del.disabled = false; del.textContent = 'Delete'; err.textContent = friendlyError(e); err.hidden = false; return; }
+      state.subjectId = null; close(); await refresh(); toast('Subject deleted');
+    };
+  };
+  draw();
+  root.querySelector('#nm').focus();
+}
+
+/* ---------- Shared modal + toast ---------- */
+function showModal(html) {
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="overlay" id="overlay"><div class="modal" role="dialog">${html}</div></div>`;
+  root.querySelector('#overlay').onclick = e => { if (e.target.id === 'overlay') closeModal(); };
+  return root;
+}
+function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+}
+const pad = n => String(n).padStart(2, '0');
+const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toTimeInput = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/* ---------- Admin login ---------- */
+function openLogin() {
+  const root = showModal(`
+    <h2>Admin login</h2>
+    <p style="color:var(--muted);font-size:14px;margin:-6px 0 18px;line-height:1.5">Only class reps can post and edit. Students don't need to log in.</p>
+    <label class="lbl" for="em">Email</label>
+    <input class="field" id="em" type="email" placeholder="rep@example.com" autocomplete="username">
+    <label class="lbl" for="pw">Password</label>
+    <input class="field" id="pw" type="password" placeholder="Your admin password" autocomplete="current-password">
+    <div class="err" id="err" hidden></div>
+    ${LIVE ? '' : `<p style="color:var(--faint);font-size:12px;margin:-6px 0 18px;line-height:1.5">Demo mode: any email works with the password "admin". Real accounts are used once the database is connected.</p>`}
+    <div class="actions"><span class="sp"></span><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="go">Log in</button></div>`);
+  const em = root.querySelector('#em'), pw = root.querySelector('#pw'), err = root.querySelector('#err'), btn = root.querySelector('#go');
+  const fail = msg => { err.textContent = msg; err.hidden = false; btn.disabled = false; btn.textContent = 'Log in'; };
+  const go = async () => {
+    if (!em.value.trim() || !pw.value) return fail('Enter your email and password.');
+    btn.disabled = true; btn.textContent = 'Logging in…';
+    try { await api.signIn(em.value.trim(), pw.value); }
+    catch (e) { return fail(/invalid/i.test(e.message) ? "That email or password isn't right." : "Couldn't log in. Check your internet connection."); }
+    const who = await api.checkAdmin().catch(() => null);
+    if (!who) { await api.signOut(); return fail("This account isn't an admin. Ask another admin to add you."); }
+    state.admin = true; state.adminEmail = who; closeModal(); render(); toast('Logged in as admin');
+  };
+  em.oninput = pw.oninput = () => { err.hidden = true; };
+  pw.onkeydown = em.onkeydown = e => { if (e.key === 'Enter') go(); };
+  btn.onclick = go;
+  root.querySelector('#cancel').onclick = closeModal;
+  em.focus();
+}
+async function logout() {
+  await api.signOut().catch(() => {});
+  state.admin = false; state.adminEmail = ''; state.editing = false; closeModal(); render(); toast('Logged out');
+}
+function openAdminMenu() {
+  const root = showModal(`
+    <h2>Admin</h2>
+    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? 'Logged in as ' + esc(state.adminEmail) : 'Demo mode: changes are saved only on this device.'}</p>
+    <div style="display:grid;gap:8px">
+      <button class="btn" data-compose="quiz" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-plus"></i>Post a deadline or notice</button>
+      <button class="btn" data-go="subjects" data-editing="1" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-layout-grid"></i>Manage subjects</button>
+      <button class="btn danger" id="logout" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-logout"></i>Log out</button>
+    </div>`);
+  root.querySelector('#logout').onclick = logout;
+}
+
+/* ---------- Composer: post or edit a deadline / notice ---------- */
+function openComposer(kind = 'quiz', item = null, forSubject = null) {
+  const isEvent = k => k !== 'notice';
+  const editing = !!item;
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const due = item?.due ? new Date(item.due) : null;
+  const draft = {
+    kind: item ? (item.type || 'notice') : kind,
+    subjectId: item ? (item.subjectId || '') : (forSubject || (kind === 'notice' ? '' : subjects[0]?.id || '')),
+    title: item?.title || '',
+    text: item ? (item.details ?? item.body ?? '') : '',
+    date: due ? toDateInput(due) : toDateInput(tomorrow),
+    time: due ? toTimeInput(due) : '23:59',
+    pinned: !!item?.pinned,
+  };
+  const placeholders = { quiz: 'Quiz 4: integrals', assignment: 'Lab report: friction', exam: 'Midterm exam', notice: 'Class cancelled on Thursday' };
+  const draw = () => {
+    const ev = isEvent(draft.kind);
+    const root = showModal(`
+      <h2>${editing ? 'Edit' : 'New'} ${draft.kind === 'notice' ? 'notice' : 'deadline'}</h2>
+      <div class="seg">${['quiz', 'assignment', 'exam', 'notice'].map(k => `<button class="${draft.kind === k ? 'on' : ''}" data-kind="${k}">${k === 'notice' ? 'Notice' : TYPES[k]}</button>`).join('')}</div>
+      <label class="lbl" for="fs">Subject</label>
+      <select class="field" id="fs">
+        ${!ev ? `<option value="" ${draft.subjectId === '' ? 'selected' : ''}>General (whole class)</option>` : ''}
+        ${subjects.map(s => `<option value="${s.id}" ${draft.subjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+      </select>
+      <label class="lbl" for="ft">Title</label>
+      <input class="field" id="ft" value="${esc(draft.title)}" placeholder="${placeholders[draft.kind]}" maxlength="80">
+      <div class="err" id="errT" hidden>Enter a title.</div>
+      ${ev ? `<div class="half">
+        <div><label class="lbl" for="fd">${draft.kind === 'assignment' ? 'Due date' : 'Date'}</label><input class="field" id="fd" type="date" value="${draft.date}"></div>
+        <div><label class="lbl" for="fh">Time</label><input class="field" id="fh" type="time" value="${draft.time}"></div></div>
+        <div class="err" id="errD" hidden>Pick a date and time.</div>` : ''}
+      <label class="lbl" for="fx">${ev ? 'Details (optional)' : 'Message'}</label>
+      <textarea class="field" id="fx" placeholder="${ev ? 'Room, chapters, how to submit…' : 'Write the announcement for the class'}">${esc(draft.text)}</textarea>
+      <div class="err" id="errX" hidden>Write a message.</div>
+      ${!ev ? `<div class="toggle-row"><span>Pin to the top</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="Pin to the top"></button></div>` : ''}
+      <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
+      <div class="actions">
+        ${editing ? '<button class="btn danger" id="del"><i class="ti ti-trash"></i>Delete</button>' : ''}
+        <span class="sp"></span><button class="btn" id="cancel">Cancel</button>
+        <button class="btn primary" id="save">${editing ? 'Save changes' : 'Post'}</button>
+      </div>`);
+    const $ = id => root.querySelector(id);
+    $('#fs').onchange = e => { draft.subjectId = e.target.value; };
+    $('#ft').oninput = e => { draft.title = e.target.value; $('#errT').hidden = true; };
+    $('#fx').oninput = e => { draft.text = e.target.value; $('#errX').hidden = true; };
+    if (ev) { $('#fd').oninput = e => { draft.date = e.target.value; $('#errD').hidden = true; }; $('#fh').oninput = e => { draft.time = e.target.value; $('#errD').hidden = true; }; }
+    if (!ev) $('#pin').onclick = () => { draft.pinned = !draft.pinned; $('#pin').classList.toggle('on', draft.pinned); };
+    root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
+      draft.kind = b.dataset.kind;
+      if (isEvent(draft.kind) && !draft.subjectId) draft.subjectId = subjects[0]?.id || '';
+      draw();
+    });
+    $('#cancel').onclick = closeModal;
+    const busy = (btn, label) => { root.querySelectorAll('.actions .btn').forEach(b => b.disabled = !!label); if (label) btn.textContent = label; };
+    const failSave = (btn, label, err) => { busy(btn, null); btn.textContent = label; $('#errSave').textContent = friendlyError(err); $('#errSave').hidden = false; };
+    $('#save').onclick = async () => {
+      draft.title = draft.title.trim(); draft.text = draft.text.trim();
+      let ok = true;
+      if (!draft.title) { $('#errT').hidden = false; ok = false; }
+      if (ev && (!draft.date || !draft.time)) { $('#errD').hidden = false; ok = false; }
+      if (!ev && !draft.text) { $('#errX').hidden = false; ok = false; }
+      if (ev && !draft.subjectId) { $('#errSave').textContent = 'Pick a subject.'; $('#errSave').hidden = false; ok = false; }
+      if (!ok) return;
+      const btn = $('#save'), label = btn.textContent;
+      busy(btn, editing ? 'Saving…' : 'Posting…');
+      try {
+        const oldTable = item ? (item.type ? 'events' : 'notices') : null;
+        const newTable = ev ? 'events' : 'notices';
+        let id = item?.id || null;
+        // Switching between a deadline and a notice moves it to the other table.
+        if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
+        if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString() });
+        else await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined });
+      } catch (err) { console.error(err); return failSave(btn, label, err); }
+      closeModal(); await refresh(); toast(editing ? 'Changes saved' : 'Posted');
+    };
+    if (editing) $('#del').onclick = async () => {
+      if (!confirm(`Delete "${item.title}"? Students won't see it anymore.`)) return;
+      const btn = $('#del'), label = btn.textContent;
+      busy(btn, 'Deleting…');
+      try { await api.deleteItem(item.type ? 'events' : 'notices', item.id); }
+      catch (err) { console.error(err); return failSave(btn, label, err); }
+      closeModal(); await refresh(); toast('Deleted');
+    };
+  };
+  draw();
+  document.querySelector('#ft')?.focus();
+}
+
+/* ---------- Student detail view ---------- */
+function openDetail(e) {
+  const s = subj(e.subjectId), past = new Date(e.due) < Date.now();
+  const root = showModal(`
+    <div class="detail-top" style="background:${col(s)}">
+      <div class="k">${TYPES[e.type].toUpperCase()} · ${esc(s.name).toUpperCase()}</div>
+      <h3>${esc(e.title)}</h3>
+      ${past ? '<div style="font-weight:600">This has passed</div>' : `<div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>`}
+    </div>
+    <div class="kv"><span>When</span><span>${new Date(e.due).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(e.due)}</span></div>
+    <div class="kv"><span>Subject</span><span>${esc(s.name)}</span></div>
+    ${e.details ? `<div class="kv"><span>Details</span><span>${esc(e.details)}</span></div>` : ''}
+    <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">Close</button></div>`);
+  root.querySelector('#cancel').onclick = closeModal;
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const go = t.closest('[data-go]');
+  if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
+  if (t.closest('#adminBtn')) return state.admin ? openAdminMenu() : openLogin();
+  if (t.closest('#fab')) return openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
+  const cp = t.closest('[data-compose]'); if (cp && state.admin) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
+  const ev = t.closest('[data-event]');
+  if (ev) { const item = events.find(x => x.id === ev.dataset.event); return state.admin ? openComposer(null, item) : openDetail(item); }
+  const nt = t.closest('[data-notice]');
+  if (nt && state.admin) return openComposer(null, notices.find(x => x.id === nt.dataset.notice));
+  const sb = t.closest('[data-subject]');
+  if (sb) { if (state.editing) return openEditor(subj(sb.dataset.subject)); state.subjectId = sb.dataset.subject; scrollTo(0, 0); return render(); }
+  const day = t.closest('[data-day]'); if (day) { state.selDay = day.dataset.day; return render(); }
+  const mo = t.closest('[data-month]');
+  if (mo) {
+    const n = +mo.dataset.month, now = new Date();
+    state.month = n === 0 ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(state.month.getFullYear(), state.month.getMonth() + n, 1);
+    if (n === 0) state.selDay = dayKey(now);
+    return render();
+  }
+  if (t.closest('#retry')) { state.loading = true; render(); return refresh(); }
+  if (t.closest('#back')) { state.subjectId = null; return render(); }
+  if (t.closest('#editThis')) return openEditor(subj(state.subjectId));
+  if (t.closest('#editToggle')) { state.editing = !state.editing; return render(); }
+  if (t.closest('#addSubject')) return openEditor(null);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && e.target.matches?.('[role="button"]')) e.target.click();
+});
+
+/* ---------- Start ---------- */
+(async function start() {
+  render();
+  await refresh();
+  const who = await api.checkAdmin().catch(() => null);
+  state.admin = !!who; state.adminEmail = who || '';
+  render();
+  if (!sb) return;
+  // Live updates: when an admin posts or edits, everyone's page refreshes by itself.
+  let timer;
+  const soon = () => { clearTimeout(timer); timer = setTimeout(refresh, 400); };
+  sb.channel('fcis-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'subjects' }, soon)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, soon)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'notices' }, soon)
+    .subscribe();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(); });
+  sb.auth.onAuthStateChange(evt => {
+    if (evt === 'SIGNED_OUT' && state.admin) { state.admin = false; state.adminEmail = ''; state.editing = false; render(); }
+  });
+})();
+</script>
+</body>
+</html>
