@@ -83,8 +83,14 @@
   .row .body { flex: 1; min-width: 0; }
   .row .t { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .m { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row .left { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-  .row .left.hot { color: var(--danger); }
+  .row .left { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; padding: 6px 8px; border-radius: 12px; background: var(--card-2); white-space: nowrap; flex-shrink: 0; }
+  .row .left b { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .row .left span { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+  .row .left.hot { background: rgba(255,107,107,.15); }
+  .row .left.hot b, .row .left.hot span { color: var(--danger); }
+  .row.featured .left { background: rgba(0,0,0,.25); }
+  .row .m .when { color: #D9DCE3; font-weight: 600; font-size: 13px; }
+  .row.past .left b { font-size: 16px; }
   .row.past { opacity: .45; }
   .type-tag { font-weight: 600; }
   .panel { background: var(--card); border-radius: var(--radius); padding: 4px 16px; }
@@ -683,7 +689,8 @@ const subj = id => subjects.find(s => s.id === id);
 const col = s => COLORS[s?.color] || COLORS.slate;
 function dayKey(d) { d = new Date(d); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
 function dayDiff(iso) { const a = new Date(); a.setHours(0,0,0,0); const b = new Date(iso); b.setHours(0,0,0,0); return Math.round((b - a) / 86400000); }
-const fmtTime = iso => new Date(iso).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', hour12: false });
+// 12-hour time with AM/PM (ص/م in Arabic), e.g. "6:00 AM"
+const fmtTime = iso => new Date(iso).toLocaleTimeString(LOC(), { hour: 'numeric', minute: '2-digit', hour12: true });
 const fmtDate = iso => new Date(iso).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' });
 function whenShort(iso) {
   const d = dayDiff(iso);
@@ -700,6 +707,19 @@ function leftLabel(iso) {
   if (h < 24) return Math.floor(h) + tr('uH');
   const d = dayDiff(iso);
   return d < 14 ? d + tr('uD') : Math.round(d / 7) + tr('uW');
+}
+// Big "time left" box on each row: a number on top, its unit underneath (e.g. "3 / days", "5 / hours").
+const unitWord = (kind, n) => {
+  if (lang !== 'ar') return { min: 'min', h: n === 1 ? 'hour' : 'hours', d: n === 1 ? 'day' : 'days', w: n === 1 ? 'week' : 'weeks' }[kind];
+  const ar = { min: ['دقيقة', 'دقيقتين', 'دقائق'], h: ['ساعة', 'ساعتين', 'ساعات'], d: ['يوم', 'يومين', 'أيام'], w: ['أسبوع', 'أسبوعين', 'أسابيع'] }[kind];
+  return n === 1 ? ar[0] : n === 2 ? ar[1] : n <= 10 ? ar[2] : ar[0];
+};
+function leftBox(iso) {
+  const ms = new Date(iso) - Date.now();
+  if (ms < 0) return `<b>✓</b><span>${tr('ended')}</span>`;
+  const mins = Math.floor(ms / 60000), h = Math.floor(ms / 3600000), d = dayDiff(iso);
+  const [n, kind] = mins < 60 ? [Math.max(1, mins), 'min'] : h < 24 ? [h, 'h'] : d < 14 ? [d, 'd'] : [Math.round(d / 7), 'w'];
+  return `<b>${n}</b><span>${unitWord(kind, n)}</span>`;
 }
 function timeAgo(iso) {
   const m = (Date.now() - new Date(iso)) / 60000;
@@ -935,9 +955,9 @@ function eventRow(e, showSubject = true, featured = false) {
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
       <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span></div>
-      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · ${whenLine(e)}</div>
+      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
-    <div class="left ${hot ? 'hot' : ''}">${leftLabel(e.due)}</div>
+    <div class="left ${hot ? 'hot' : ''}">${leftBox(e.due)}</div>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
   </div>`;
 }
