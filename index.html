@@ -57,6 +57,12 @@
   .hero .cd { font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .hero .cd small { font-size: 20px; font-weight: 700; margin-right: 6px; }
   .hero .sub { font-size: 13px; opacity: .9; margin-top: 8px; }
+  .hero-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; background: rgba(0,0,0,.22); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .row.featured { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .row.featured:first-child { border-radius: 18px 18px 0 0; }
+  .row.featured:last-child { border-radius: 0 0 18px 18px; }
+  .row.featured:only-child { border-radius: 18px; }
+  .up-tag { display: inline-block; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; margin-right: 8px; vertical-align: 2px; }
   .hero .type { position: absolute; top: 18px; right: 18px; background: rgba(0,0,0,.22); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
   .hero.empty { background: var(--card); color: var(--muted); text-align: center; padding: 30px; }
 
@@ -642,13 +648,14 @@ function openViewer(url) {
 }
 
 /* ---------- Pieces ---------- */
-function eventRow(e, showSubject = true) {
+function eventRow(e, showSubject = true, featured = false) {
   const s = subj(e.subjectId), c = col(s), past = new Date(e.due) < Date.now();
   const hot = !past && (new Date(e.due) - Date.now()) < 86400000 * 2;
-  return `<div class="row click ${past ? 'past' : ''}" data-event="${e.id}" role="button" tabindex="0">
+  return `<div class="row click ${past ? 'past' : ''} ${featured ? 'featured' : ''}" data-event="${e.id}" role="button" tabindex="0"
+      ${featured ? `style="background:${c}1F;box-shadow:inset 3px 0 0 ${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}">${esc(s.code)}</div>
     <div class="body">
-      <div class="t">${esc(e.title)}</div>
+      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">Up next</span>` : ''}${esc(e.title)}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · ' + esc(s.name) : ''} · ${whenLine(e)}</div>
     </div>
     <div class="left ${hot ? 'hot' : ''}">${leftLabel(e.due)}</div>
@@ -682,10 +689,19 @@ function header(title) {
     ${title ? `<h1 class="page">${title}</h1>` : ''}`;
 }
 
+// Button on the big card: "Open link" / "Open 2 links" / "View details", instead of squeezing the text in.
+function heroMore(e) {
+  if (!e.details) return '';
+  const n = (e.details.match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
+  const label = n ? `Open ${n === 1 ? 'link' : n + ' links'} and details` : 'View details';
+  return `<span class="hero-more"><i class="ti ti-${n ? 'link' : 'file-text'}" aria-hidden="true"></i>${label} ›</span>`;
+}
+
 /* ---------- Views ---------- */
 function viewHome() {
   const up = upcoming(), next = up[0];
-  const thisWeek = up.slice(1).filter(e => dayDiff(e.due) <= 7);
+  // The item in the big card is also listed here (highlighted), so the list is complete.
+  const thisWeek = up.filter((e, i) => i === 0 || dayDiff(e.due) <= 7);
   const bigDates = up.filter(e => e.type === 'exam' && dayDiff(e.due) > 7).slice(0, 3);
   const latest = liveNotices().sort((a, b) => new Date(b.posted) - new Date(a.posted))[0];
   let hero;
@@ -693,10 +709,11 @@ function viewHome() {
     const s = subj(next.subjectId);
     hero = `<div class="hero" data-event="${next.id}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer">
       <div class="type">${TYPES[next.type]}</div>
-      <div class="kicker">Next up · ${esc(s.name)}</div>
+      <div class="kicker">${next.type === 'assignment' ? 'Last day to submit' : 'Next up'} · ${esc(s.name)}</div>
       <div class="ttl">${esc(next.title)}</div>
       <div class="cd" id="cd" data-due="${next.due}">${countdownHTML(next.due)}</div>
-      <div class="sub">${whenLine(next)}${next.details ? ' · ' + esc(next.details) : ''}</div></div>`;
+      <div class="sub">${next.type === 'assignment' ? 'Submit by ' + whenShort(next.due) : whenLine(next)}</div>
+      ${heroMore(next)}</div>`;
   } else hero = `<div class="hero empty">Nothing due. Enjoy the break.</div>`;
 
   return header() + hero + `
@@ -707,8 +724,8 @@ function viewHome() {
         <span><b>Get reminders on your phone</b><span class="s">Before quizzes, assignments and exams. You choose when.</span></span>
         <span class="x" id="remindHintX" aria-label="Hide">×</span></button>` : ''}
     ${latest ? `<div class="section">Latest notice <button class="link" data-go="notices">All notices</button></div>${noticeCard(latest)}` : ''}
-    <div class="section">Later this week <button class="link" data-go="calendar">Calendar</button></div>
-    <div class="panel">${thisWeek.length ? thisWeek.map(e => eventRow(e)).join('') : '<div class="empty">Nothing else this week.</div>'}</div>
+    <div class="section">This week <button class="link" data-go="calendar">Calendar</button></div>
+    <div class="panel">${thisWeek.length ? thisWeek.map((e, i) => eventRow(e, true, i === 0)).join('') : '<div class="empty">Nothing due this week.</div>'}</div>
     ${bigDates.length ? `<div class="section">Big dates ahead <button class="link" data-go="calendar">Open calendar</button></div>
     <div class="panel">${bigDates.map(e => eventRow(e)).join('')}</div>` : ''}`;
 }
