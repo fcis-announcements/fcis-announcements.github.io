@@ -252,6 +252,47 @@
   .remind-card span.s { font-size: 12px; }
   .remind-card .x { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
+
+  /* Language switch */
+  .lang-btn { color: #fff; }
+  .lang-btn svg { width: 22px; height: 22px; display: block; }
+  .row.featured { box-shadow: inset 3px 0 0 var(--c); }
+  /* Title line: tag + title; a long title is cut at its own end, whatever its language */
+  .row .t { display: flex; align-items: center; gap: 8px; }
+  .row .t .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .t .up-tag { flex-shrink: 0; margin: 0 !important; }
+
+  /* ---------- Arabic: right-to-left adjustments (only where the layout needs it) ---------- */
+  [dir="rtl"] body { font-family: 'IBM Plex Sans Arabic', Inter, system-ui, sans-serif; }
+  [dir="rtl"] body * { letter-spacing: 0 !important; }            /* spacing breaks Arabic letters apart */
+  [dir="rtl"] .lang-btn, [dir="rtl"] .logo { font-family: Inter, sans-serif; }
+  [dir="rtl"] .row.featured { box-shadow: inset -3px 0 0 var(--c); }
+  [dir="rtl"] .dot-badge { right: auto; left: -2px; }
+  [dir="rtl"] nav.tabs .dot-badge { right: auto; left: calc(50% - 22px); }
+  [dir="rtl"] .hero .type { right: auto; left: 18px; }
+  [dir="rtl"] .hero .cd small { margin-right: 0; margin-left: 6px; }
+  [dir="rtl"] .detail-top .cd small { margin-right: 0; margin-left: 4px; }
+  [dir="rtl"] .up-tag { margin-right: 0; margin-left: 8px; }
+  [dir="rtl"] .notice .thumb .more { right: auto; left: 4px; }
+  [dir="rtl"] .notice .new { margin-left: 0; margin-right: auto; }
+  [dir="rtl"] .notice .edit-ico { right: auto; left: 14px; }
+  [dir="rtl"] .edit-ico { margin-left: 0; margin-right: 4px; }
+  [dir="rtl"] .cell.exam-day::after { right: auto; left: 6px; }
+  [dir="rtl"] .subject, [dir="rtl"] .finals-teaser, [dir="rtl"] .remind-card { text-align: right; }
+  [dir="rtl"] .subject .pen { right: auto; left: 12px; }
+  [dir="rtl"] .fab { right: auto; left: max(18px, calc(50% - 300px)); padding: 0 16px 0 20px; }
+  [dir="rtl"] select.field { background-position: 13px 50%, 18px 50%; }
+  [dir="rtl"] .switch::after { left: auto; right: 3px; transition: right .15s; }
+  [dir="rtl"] .switch.on::after { left: auto; right: 21px; }
+  [dir="rtl"] .ph-x { right: auto; left: 4px; }
+  [dir="rtl"] .final .ft { padding-right: 0; padding-left: 36px; }
+  [dir="rtl"] .final .edit-btn { right: auto; left: 12px; }
+  [dir="rtl"] .info-box ol { padding-left: 0; padding-right: 20px; }
+  [dir="rtl"] .remind-card .x { margin-left: 0; margin-right: auto; }
+  [dir="rtl"] .kv span:first-child { width: 80px; }
+  [dir="rtl"] .ti-arrow-left, [dir="rtl"] .ti-chevron-right { display: inline-block; transform: scaleX(-1); }
+  /* Links, emails and dates/time inputs always read left-to-right */
+  [dir="rtl"] input[type="date"], [dir="rtl"] input[type="time"] { direction: ltr; text-align: right; }
 </style>
 </head>
 <body>
@@ -267,7 +308,8 @@ const COLORS = {
   violet: '#7F77DD', coral: '#D85A30', teal: '#1D9E75', blue: '#378ADD',
   pink: '#D4537E', green: '#5E9420', amber: '#C27B14', slate: '#6B7280',
 };
-const TYPES = { quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam' };
+// Type names follow the chosen language (tr() is defined further down).
+const TYPES = { get quiz() { return tr('quiz'); }, get assignment() { return tr('assignment'); }, get exam() { return tr('exam'); } };
 
 const DEFAULT_SUBJECTS = [
   { id: 's1', name: 'Psychology', code: 'PSY', color: 'violet' },
@@ -446,9 +488,7 @@ const demoApi = {
 };
 
 const api = LIVE ? liveApi : demoApi;
-const friendlyError = err => err?.badPhoto ? "One of the photos couldn't be read. Try a JPG or PNG photo."
-  : err?.notAllowed ? "You're not allowed to do that. Log out and log in again."
-  : "Couldn't save. Check your internet connection and try again.";
+const friendlyError = err => err?.badPhoto ? tr('errPhoto') : err?.notAllowed ? tr('errNotAllowed') : tr('errSave');
 
 async function refresh() {
   try { await api.loadAll(); state.loadError = false; }
@@ -457,35 +497,186 @@ async function refresh() {
   render();
 }
 
+/* ---------- Language (English / Arabic) ----------
+   Only the website's own words are translated. Anything admins type (subject names, codes,
+   titles, details, notices) is shown exactly as written. */
+let lang = store.load('ch_lang', 'en') === 'ar' ? 'ar' : 'en';
+const STR = {
+  en: {
+    appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'عربي', switchLang: 'التبديل إلى العربية',
+    admin: 'Admin', adminLogin: 'Admin login', reminders: 'Reminders', notices: 'Notices', home: 'Home',
+    adminBanner: 'Admin mode. Tap any deadline or notice to edit it, or use the + button to post.',
+    quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam', notice: 'Notice',
+    quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Exams',
+    lastDay: 'Last day to submit', nextUp: 'Next up', submitBy: d => `Submit by ${d}`,
+    nothingDueHero: 'Nothing due. Enjoy the break.',
+    heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
+    finalsUp: 'Final exam timetable is up',
+    remindCardTitle: 'Get reminders on your phone', remindCardSub: 'Before quizzes, assignments and exams. You choose when.', hide: 'Hide',
+    latestNotice: 'Latest notice', allNotices: 'All notices', thisWeek: 'This week', calendar: 'Calendar',
+    nothingThisWeek: 'Nothing due this week.', bigDates: 'Big dates ahead', openCalendar: 'Open calendar', upNext: 'Up next',
+    general: 'GENERAL', pinned: 'Pinned', isNew: 'New', photo: 'Photo',
+    prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'This month', today: 'Today', tomorrow: 'Tomorrow',
+    legendDue: 'Something due, colored by subject', legendExam: 'Exam day', nothingDay: 'Nothing on this day.',
+    restOf: m => `Rest of ${m}`, nothingMonth: 'Nothing else this month.', allExams: 'All upcoming exams', noExams: 'No exams scheduled.',
+    noNotices: 'No notices yet.', back: 'Back', finalsTitle: 'Finals', uploadTimetable: 'Upload exam timetable', edit: 'Edit',
+    postedAgo: s => `Posted ${s}`, tapZoom: 'tap a photo to zoom',
+    finalsEmpty: "The final exam timetable will show up here as soon as it's posted.",
+    upcomingExams: 'Upcoming exams', noExamsYet: 'No exams scheduled yet.',
+    subjects: 'Subjects', done: 'Done', editSubjects: 'Edit subjects', subjectsHint: 'Tap a subject to rename it, change its color, or delete it.',
+    typeIn: (ty, left) => `${ty} in ${left}`, nothingDueShort: 'Nothing due', addSubject: 'Add subject',
+    subjectCounts: (u, n) => `${u} upcoming · ${n} ${n === 1 ? 'notice' : 'notices'}`, editSubject: 'Edit subject', postFor: c => `Post for ${c}`,
+    upcoming: 'Upcoming', nothingForSubject: 'Nothing due for this subject.', past: 'Past',
+    loading: 'Loading announcements…', loadFail: "Couldn't load announcements. Check your internet connection.", tryAgain: 'Try again', post: 'Post',
+    ended: 'Done', uH: 'h', uD: 'd', uW: 'w', uM: 'm', uS: 's',
+    minAgo: n => `${n}m ago`, hrAgo: n => `${n}h ago`, yesterday: 'Yesterday', daysAgo: n => `${n} days ago`,
+    opensDue: (a, b) => `Opens ${a} · due ${b}`, duePrefix: 'Due ',
+    passed: 'This has passed', starts: 'Starts', openNow: ' (open now)', due: 'Due', when: 'When', subject: 'Subject', details: 'Details',
+    dateAt: (d, t) => `${d} at ${t}`, close: 'Close', openFull: 'Open full size',
+    addPhoto: 'Add photo', removePhoto: 'Remove photo', photosHint: m => `Up to ${m} photos. They're shrunk automatically before uploading.`,
+    remIntro: 'Get a notification with sound on this device before deadlines, even when the site is closed.',
+    remIOS: 'On iPhone, reminders only work from the home-screen app:<ol><li>Tap the <b>Share</b> button in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open <b>FCIS</b> from your home screen and come back here</li></ol>',
+    remNoSupport: "This browser can't show notifications. Try Chrome, Edge, Firefox or Samsung Internet.",
+    remDenied: 'Notifications are blocked for this site. Allow them in your browser or phone settings for this site, then open this again.',
+    remOnDevice: 'Reminders on this device', remindMe: 'Remind me', remFor: 'For', remNew: 'Also notify me about new notices',
+    off10080: '1 week before', off1440: '1 day before', off180: '3 hours before', off60: '1 hour before', off30: '30 minutes before', off15: '15 minutes before',
+    remDemo: 'Demo mode: only the test notification works until the database is connected.',
+    sendTest: 'Send a test', cancel: 'Cancel', save: 'Save', saving: 'Saving…',
+    remAllowFirst: 'Allow notifications first, then try again.', testTitle: 'Calculus quiz in 1 hour', testBody: 'Test reminder · this is how reminders will look',
+    remPickTime: 'Pick at least one time to be reminded.', remPickThing: 'Pick at least one thing to be reminded about.',
+    remNotAllowed: "Notifications weren't allowed. Allow them for this site in your settings, then try again.",
+    remFailed: "Couldn't turn on reminders. Check your internet connection and try again.", remOn: 'Reminders on', remOff: 'Reminders off',
+    loginIntro: "Only class reps can post and edit. Students don't need to log in.", email: 'Email', password: 'Password', pwPh: 'Your admin password',
+    demoLogin: 'Demo mode: any email works with the password "admin". Real accounts are used once the database is connected.',
+    logIn: 'Log in', loggingIn: 'Logging in…', enterEmailPw: 'Enter your email and password.', wrongPw: "That email or password isn't right.",
+    cantLogin: "Couldn't log in. Check your internet connection.", notAdmin: "This account isn't an admin. Ask another admin to add you.",
+    loggedIn: 'Logged in as admin', loggedOut: 'Logged out', loggedInAs: e => `Logged in as ${e}`, demoChanges: 'Demo mode: changes are saved only on this device.',
+    postDeadline: 'Post a deadline or notice', uploadFinal: 'Upload final exam timetable', manageSubjects: 'Manage subjects', logOut: 'Log out',
+    newDeadline: 'New deadline', editDeadline: 'Edit deadline', newNotice: 'New notice', editNotice: 'Edit notice',
+    generalWhole: 'General (whole class)', title: 'Title', enterTitle: 'Enter a title.', startDate: 'Start date', dueDate: 'Due date', dueTime: 'Due time',
+    date: 'Date', time: 'Time', pickDateTime: 'Pick a date and time.', detailsOpt: 'Details (optional)', message: 'Message',
+    detailsPh: 'Room, chapters, how to submit…', messagePh: 'Write the announcement for the class', writeMessage: 'Write a message.',
+    photosOpt: 'Photos (optional)', pinTop: 'Pin to the top', del: 'Delete', saveChanges: 'Save changes',
+    pickStart: 'Pick a start date.', startBeforeDue: 'The start date has to be on or before the due date.', pickSubject: 'Pick a subject.',
+    uploadingPhotos: 'Uploading photos…', posting: 'Posting…', deleting: 'Deleting…',
+    confirmDel: x => `Delete "${x}"? Students won't see it anymore.`, changesSaved: 'Changes saved', posted: 'Posted', deleted: 'Deleted',
+    phQuiz: 'Quiz 4: integrals', phAssignment: 'Lab report: friction', phExam: 'Midterm exam', phNotice: 'Class cancelled on Thursday',
+    editTimetable: 'Edit timetable', timetablePh: 'Final exams timetable, first term', timetablePhotos: 'Photos of the timetable',
+    addOnePhoto: 'Add at least one photo.', notesOpt: 'Notes (optional)', notesPh: 'Exams start at 9:00. Bring your student ID.', timetablePosted: 'Timetable posted',
+    editSubjectT: 'Edit subject', subjectNamePh: 'Subject name', namePh: 'Organic chemistry', name: 'Name', shortCode: 'Short code', color: 'Color', add: 'Add',
+    enterSubjectName: 'Enter a subject name.', confirmDelSubject: x => `Delete "${x}"? All its deadlines and notices will be deleted too. This can't be undone.`,
+    subjectAdded: 'Subject added', subjectSaved: 'Subject saved', subjectDeleted: 'Subject deleted',
+    errPhoto: "One of the photos couldn't be read. Try a JPG or PNG photo.", errNotAllowed: "You're not allowed to do that. Log out and log in again.",
+    errSave: "Couldn't save. Check your internet connection and try again.",
+  },
+  ar: {
+    appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'EN', switchLang: 'Switch to English',
+    admin: 'الأدمن', adminLogin: 'دخول الأدمن', reminders: 'التذكيرات', notices: 'الإعلانات', home: 'الرئيسية',
+    adminBanner: 'وضع الأدمن. اضغط على أي موعد أو إعلان لتعديله، أو استخدم زر + للنشر.',
+    quiz: 'كويز', assignment: 'أسايمنت', exam: 'امتحان', notice: 'إعلان',
+    quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الامتحانات',
+    lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', submitBy: d => `التسليم قبل ${d}`,
+    nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
+    heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
+    finalsUp: 'تم نشر جدول الامتحانات النهائية',
+    remindCardTitle: 'فعّل التذكيرات على موبايلك', remindCardSub: 'قبل الكويزات والأسايمنتات والامتحانات، في الوقت الذي تختاره.', hide: 'إخفاء',
+    latestNotice: 'آخر إعلان', allNotices: 'كل الإعلانات', thisWeek: 'هذا الأسبوع', calendar: 'التقويم',
+    nothingThisWeek: 'لا يوجد شيء مطلوب هذا الأسبوع.', bigDates: 'مواعيد مهمة قادمة', openCalendar: 'افتح التقويم', upNext: 'القادم',
+    general: 'عام', pinned: 'مثبّت', isNew: 'جديد', photo: 'صورة',
+    prevMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', thisMonth: 'هذا الشهر', today: 'اليوم', tomorrow: 'غدًا',
+    legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم امتحان', nothingDay: 'لا يوجد شيء في هذا اليوم.',
+    restOf: m => `باقي شهر ${m}`, nothingMonth: 'لا يوجد شيء آخر هذا الشهر.', allExams: 'كل الامتحانات القادمة', noExams: 'لا توجد امتحانات مجدولة.',
+    noNotices: 'لا توجد إعلانات بعد.', back: 'رجوع', finalsTitle: 'الامتحانات النهائية', uploadTimetable: 'رفع جدول الامتحانات', edit: 'تعديل',
+    postedAgo: s => `نُشر ${s}`, tapZoom: 'اضغط على الصورة لتكبيرها',
+    finalsEmpty: 'سيظهر جدول الامتحانات النهائية هنا فور نشره.',
+    upcomingExams: 'الامتحانات القادمة', noExamsYet: 'لا توجد امتحانات مجدولة بعد.',
+    subjects: 'المواد', done: 'تم', editSubjects: 'تعديل المواد', subjectsHint: 'اضغط على مادة لتغيير اسمها أو لونها أو لحذفها.',
+    typeIn: (ty, left) => `${ty} بعد ${left}`, nothingDueShort: 'لا يوجد مطلوب', addSubject: 'إضافة مادة',
+    subjectCounts: (u, n) => `${u} قادم · ${n} إعلان`, editSubject: 'تعديل المادة', postFor: c => `نشر لـ ${c}`,
+    upcoming: 'القادم', nothingForSubject: 'لا يوجد شيء مطلوب لهذه المادة.', past: 'السابق',
+    loading: 'جارٍ تحميل الإعلانات…', loadFail: 'تعذّر تحميل الإعلانات. تأكد من اتصالك بالإنترنت.', tryAgain: 'حاول مرة أخرى', post: 'نشر',
+    ended: 'انتهى', uH: 'س', uD: 'ي', uW: 'أ', uM: 'د', uS: 'ث',
+    minAgo: n => `منذ ${n} د`, hrAgo: n => `منذ ${n} س`, yesterday: 'أمس', daysAgo: n => `منذ ${n} أيام`,
+    opensDue: (a, b) => `يبدأ ${a} · التسليم ${b}`, duePrefix: 'التسليم ',
+    passed: 'انتهى الموعد', starts: 'البداية', openNow: ' (مفتوح الآن)', due: 'التسليم', when: 'الموعد', subject: 'المادة', details: 'التفاصيل',
+    dateAt: (d, t) => `${d} الساعة ${t}`, close: 'إغلاق', openFull: 'فتح بالحجم الكامل',
+    addPhoto: 'إضافة صورة', removePhoto: 'حذف الصورة', photosHint: m => `حتى ${m} صور. يتم تصغيرها تلقائيًا قبل الرفع.`,
+    remIntro: 'استلم إشعارًا بصوت على هذا الجهاز قبل المواعيد، حتى لو كان الموقع مغلقًا.',
+    remIOS: 'على الآيفون، التذكيرات تعمل فقط من التطبيق على الشاشة الرئيسية:<ol><li>اضغط زر <b>المشاركة</b> في Safari</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وارجع هنا</li></ol>',
+    remNoSupport: 'هذا المتصفح لا يدعم الإشعارات. جرّب Chrome أو Edge أو Firefox أو Samsung Internet.',
+    remDenied: 'الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات المتصفح أو الموبايل لهذا الموقع، ثم افتح هذه الصفحة مرة أخرى.',
+    remOnDevice: 'التذكيرات على هذا الجهاز', remindMe: 'ذكّرني', remFor: 'بخصوص', remNew: 'نبّهني أيضًا بالإعلانات الجديدة',
+    off10080: 'قبلها بأسبوع', off1440: 'قبلها بيوم', off180: 'قبلها بـ 3 ساعات', off60: 'قبلها بساعة', off30: 'قبلها بـ 30 دقيقة', off15: 'قبلها بـ 15 دقيقة',
+    remDemo: 'وضع التجربة: إشعار التجربة فقط يعمل حتى يتم ربط قاعدة البيانات.',
+    sendTest: 'إرسال تجربة', cancel: 'إلغاء', save: 'حفظ', saving: 'جارٍ الحفظ…',
+    remAllowFirst: 'اسمح بالإشعارات أولًا، ثم حاول مرة أخرى.', testTitle: 'كويز Calculus بعد ساعة', testBody: 'تذكير تجريبي · هكذا ستظهر التذكيرات',
+    remPickTime: 'اختر وقتًا واحدًا على الأقل للتذكير.', remPickThing: 'اختر شيئًا واحدًا على الأقل للتذكير به.',
+    remNotAllowed: 'لم يتم السماح بالإشعارات. اسمح بها لهذا الموقع من الإعدادات، ثم حاول مرة أخرى.',
+    remFailed: 'تعذّر تفعيل التذكيرات. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', remOn: 'تم تفعيل التذكيرات', remOff: 'تم إيقاف التذكيرات',
+    loginIntro: 'النشر والتعديل لممثلي الدفعة فقط. الطلاب لا يحتاجون لتسجيل الدخول.', email: 'البريد الإلكتروني', password: 'كلمة المرور', pwPh: 'كلمة مرور الأدمن',
+    demoLogin: 'وضع التجربة: أي بريد يعمل مع كلمة المرور "admin". الحسابات الحقيقية تُستخدم بعد ربط قاعدة البيانات.',
+    logIn: 'دخول', loggingIn: 'جارٍ الدخول…', enterEmailPw: 'أدخل البريد الإلكتروني وكلمة المرور.', wrongPw: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    cantLogin: 'تعذّر الدخول. تأكد من اتصالك بالإنترنت.', notAdmin: 'هذا الحساب ليس أدمن. اطلب من أدمن آخر إضافتك.',
+    loggedIn: 'تم الدخول كأدمن', loggedOut: 'تم تسجيل الخروج', loggedInAs: e => `مسجّل الدخول باسم ${e}`, demoChanges: 'وضع التجربة: التغييرات تُحفظ على هذا الجهاز فقط.',
+    postDeadline: 'نشر موعد أو إعلان', uploadFinal: 'رفع جدول الامتحانات النهائية', manageSubjects: 'إدارة المواد', logOut: 'تسجيل الخروج',
+    newDeadline: 'موعد جديد', editDeadline: 'تعديل الموعد', newNotice: 'إعلان جديد', editNotice: 'تعديل الإعلان',
+    generalWhole: 'عام (للدفعة كلها)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
+    date: 'التاريخ', time: 'الوقت', pickDateTime: 'اختر التاريخ والوقت.', detailsOpt: 'التفاصيل (اختياري)', message: 'نص الإعلان',
+    detailsPh: 'القاعة، الفصول، طريقة التسليم…', messagePh: 'اكتب الإعلان للدفعة', writeMessage: 'اكتب نص الإعلان.',
+    photosOpt: 'صور (اختياري)', pinTop: 'تثبيت في الأعلى', del: 'حذف', saveChanges: 'حفظ التعديلات',
+    pickStart: 'اختر تاريخ البداية.', startBeforeDue: 'يجب أن يكون تاريخ البداية في أو قبل تاريخ التسليم.', pickSubject: 'اختر مادة.',
+    uploadingPhotos: 'جارٍ رفع الصور…', posting: 'جارٍ النشر…', deleting: 'جارٍ الحذف…',
+    confirmDel: x => `حذف "${x}"؟ لن يراه الطلاب بعد الآن.`, changesSaved: 'تم حفظ التعديلات', posted: 'تم النشر', deleted: 'تم الحذف',
+    phQuiz: 'كويز 4: التكامل', phAssignment: 'تقرير المعمل', phExam: 'امتحان الميدترم', phNotice: 'إلغاء محاضرة الخميس',
+    editTimetable: 'تعديل الجدول', timetablePh: 'جدول امتحانات الترم الأول', timetablePhotos: 'صور الجدول',
+    addOnePhoto: 'أضف صورة واحدة على الأقل.', notesOpt: 'ملاحظات (اختياري)', notesPh: 'الامتحانات تبدأ الساعة 9:00. أحضر الكارنيه.', timetablePosted: 'تم نشر الجدول',
+    editSubjectT: 'تعديل المادة', subjectNamePh: 'اسم المادة', namePh: 'Organic chemistry', name: 'الاسم', shortCode: 'الاختصار', color: 'اللون', add: 'إضافة',
+    enterSubjectName: 'أدخل اسم المادة.', confirmDelSubject: x => `حذف "${x}"؟ سيتم حذف كل مواعيدها وإعلاناتها أيضًا. لا يمكن التراجع عن ذلك.`,
+    subjectAdded: 'تمت إضافة المادة', subjectSaved: 'تم حفظ المادة', subjectDeleted: 'تم حذف المادة',
+    errPhoto: 'تعذّرت قراءة إحدى الصور. جرّب صورة JPG أو PNG.', errNotAllowed: 'غير مسموح لك بذلك. سجّل الخروج ثم ادخل مرة أخرى.',
+    errSave: 'تعذّر الحفظ. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
+  },
+};
+const tr = (k, ...a) => { const v = STR[lang][k] ?? STR.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+const LOC = () => lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en';   // Arabic month/day names, normal 0-9 digits
+const isRTL = () => lang === 'ar';
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = isRTL() ? 'rtl' : 'ltr';
+  document.title = tr('appTitle');
+}
+function setLang(l) { lang = l; store.save('ch_lang', l); applyLang(); closeModal(); render(); }
+applyLang();
+
 /* ---------- Helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const subj = id => subjects.find(s => s.id === id);
 const col = s => COLORS[s?.color] || COLORS.slate;
 function dayKey(d) { d = new Date(d); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
 function dayDiff(iso) { const a = new Date(); a.setHours(0,0,0,0); const b = new Date(iso); b.setHours(0,0,0,0); return Math.round((b - a) / 86400000); }
-const fmtTime = iso => new Date(iso).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hour12: false });
-const fmtDate = iso => new Date(iso).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtTime = iso => new Date(iso).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtDate = iso => new Date(iso).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' });
 function whenShort(iso) {
   const d = dayDiff(iso);
   if (d < 0) return fmtDate(iso);
-  if (d === 0) return 'Today ' + fmtTime(iso);
-  if (d === 1) return 'Tomorrow ' + fmtTime(iso);
-  if (d < 7) return new Date(iso).toLocaleDateString('en', { weekday: 'long' }) + ' ' + fmtTime(iso);
+  if (d === 0) return tr('today') + ' ' + fmtTime(iso);
+  if (d === 1) return tr('tomorrow') + ' ' + fmtTime(iso);
+  if (d < 7) return new Date(iso).toLocaleDateString(LOC(), { weekday: 'long' }) + ' ' + fmtTime(iso);
   return fmtDate(iso);
 }
 function leftLabel(iso) {
   const ms = new Date(iso) - Date.now();
-  if (ms < 0) return 'Done';
+  if (ms < 0) return tr('ended');
   const h = ms / 3600000;
-  if (h < 24) return Math.floor(h) + 'h';
+  if (h < 24) return Math.floor(h) + tr('uH');
   const d = dayDiff(iso);
-  return d < 14 ? d + 'd' : Math.round(d / 7) + 'w';
+  return d < 14 ? d + tr('uD') : Math.round(d / 7) + tr('uW');
 }
 function timeAgo(iso) {
   const m = (Date.now() - new Date(iso)) / 60000;
-  if (m < 60) return Math.max(1, Math.round(m)) + 'm ago';
-  if (m < 1440) return Math.round(m / 60) + 'h ago';
-  const d = Math.round(m / 1440); return d === 1 ? 'Yesterday' : d + ' days ago';
+  if (m < 60) return tr('minAgo', Math.max(1, Math.round(m)));
+  if (m < 1440) return tr('hrAgo', Math.round(m / 60));
+  const d = Math.round(m / 1440); return d === 1 ? tr('yesterday') : tr('daysAgo', d);
 }
 const liveEvents = () => events.filter(e => subj(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
 const upcoming = () => liveEvents().filter(e => new Date(e.due) > Date.now());
@@ -498,19 +689,20 @@ function countdownHTML(iso) {
   const h = Math.floor(s / 3600); s %= 3600;
   const m = Math.floor(s / 60); s %= 60;
   const p = n => String(n).padStart(2, '0');
-  return d > 0 ? `${d}<small>d</small>${h}<small>h</small>${p(m)}<small>m</small>`
-               : `${h}<small>h</small>${p(m)}<small>m</small>${p(s)}<small>s</small>`;
+  const u = k => `<small>${tr(k)}</small>`;
+  return d > 0 ? `${d}${u('uD')}${h}${u('uH')}${p(m)}${u('uM')}`
+               : `${h}${u('uH')}${p(m)}${u('uM')}${p(s)}${u('uS')}`;
 }
 
 // Assignments that haven't opened yet say when they open.
 const notOpenYet = e => e.type === 'assignment' && e.opensAt && new Date(e.opensAt) > Date.now();
-const whenLine = e => notOpenYet(e) ? `Opens ${fmtDate(e.opensAt)} · due ${whenShort(e.due)}` : (e.type === 'assignment' ? 'Due ' : '') + whenShort(e.due);
-const fullDate = iso => new Date(iso).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
+const whenLine = e => notOpenYet(e) ? tr('opensDue', fmtDate(e.opensAt), whenShort(e.due)) : (e.type === 'assignment' ? tr('duePrefix') : '') + whenShort(e.due);
+const fullDate = iso => new Date(iso).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' });
 
 /* ---------- Reminders (push notifications) ---------- */
 const ALARM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M7 4 4 6.5"/><path d="M17 4l3 2.5"/></svg>';
-const REMIND_OPTIONS = [[10080, '1 week before'], [1440, '1 day before'], [180, '3 hours before'], [60, '1 hour before'], [30, '30 minutes before'], [15, '15 minutes before']];
-const TYPE_PLURAL = { quiz: 'Quizzes', assignment: 'Assignments', exam: 'Exams' };
+const REMIND_OPTIONS = [10080, 1440, 180, 60, 30, 15];
+const TYPE_PLURAL_KEY = { quiz: 'quizzes', assignment: 'assignments', exam: 'exams' };
 const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -549,30 +741,29 @@ function openReminders() {
   const draft = JSON.parse(JSON.stringify(remindPrefs));
   const canPushLive = LIVE && sb && CFG.vapidPublicKey;
   let blocker = '';
-  if (isIOS && !isStandalone) blocker = `On iPhone, reminders only work from the home-screen app:
-      <ol><li>Tap the <b>Share</b> button in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open <b>FCIS</b> from your home screen and come back here</li></ol>`;
-  else if (!pushSupported) blocker = "This browser can't show notifications. Try Chrome, Edge, Firefox or Samsung Internet.";
-  else if (Notification.permission === 'denied') blocker = 'Notifications are blocked for this site. Allow them in your browser or phone settings for this site, then open this again.';
+  if (isIOS && !isStandalone) blocker = tr('remIOS');
+  else if (!pushSupported) blocker = tr('remNoSupport');
+  else if (Notification.permission === 'denied') blocker = tr('remDenied');
 
   const draw = () => {
     const root = showModal(`
-      <h2>Reminders</h2>
-      <p class="muted-p">Get a notification with sound on this device before deadlines, even when the site is closed.</p>
+      <h2>${tr('reminders')}</h2>
+      <p class="muted-p">${tr('remIntro')}</p>
       ${blocker ? `<div class="info-box">${blocker}</div>` : `
-        <div class="toggle-row"><span>Reminders on this device</span><button class="switch ${draft.on ? 'on' : ''}" id="rOn" role="switch" aria-checked="${draft.on}" aria-label="Reminders on this device"></button></div>
+        <div class="toggle-row"><span>${tr('remOnDevice')}</span><button class="switch ${draft.on ? 'on' : ''}" id="rOn" role="switch" aria-checked="${draft.on}" aria-label="${tr('remOnDevice')}"></button></div>
         <div class="${draft.on ? '' : 'dim'}">
-          <label class="lbl">Remind me</label>
-          <div class="chips">${REMIND_OPTIONS.map(([m, l]) => `<button class="opt ${draft.offsets.includes(m) ? 'on' : ''}" data-off="${m}">${l}</button>`).join('')}</div>
-          <label class="lbl">For</label>
-          <div class="chips">${Object.keys(TYPE_PLURAL).map(t => `<button class="opt ${draft.types.includes(t) ? 'on' : ''}" data-type="${t}">${TYPE_PLURAL[t]}</button>`).join('')}</div>
-          <div class="toggle-row"><span>Also notify me about new notices</span><button class="switch ${draft.notifyNew ? 'on' : ''}" id="rNew" role="switch" aria-checked="${draft.notifyNew}" aria-label="New notices"></button></div>
+          <label class="lbl">${tr('remindMe')}</label>
+          <div class="chips">${REMIND_OPTIONS.map(m => `<button class="opt ${draft.offsets.includes(m) ? 'on' : ''}" data-off="${m}">${tr('off' + m)}</button>`).join('')}</div>
+          <label class="lbl">${tr('remFor')}</label>
+          <div class="chips">${Object.keys(TYPE_PLURAL_KEY).map(ty => `<button class="opt ${draft.types.includes(ty) ? 'on' : ''}" data-type="${ty}">${tr(TYPE_PLURAL_KEY[ty])}</button>`).join('')}</div>
+          <div class="toggle-row"><span>${tr('remNew')}</span><button class="switch ${draft.notifyNew ? 'on' : ''}" id="rNew" role="switch" aria-checked="${draft.notifyNew}" aria-label="${tr('remNew')}"></button></div>
         </div>
-        ${!canPushLive ? '<p class="ph-hint" style="margin:0 0 14px">Demo mode: only the test notification works until the database is connected.</p>' : ''}`}
+        ${!canPushLive ? `<p class="ph-hint" style="margin:0 0 14px">${tr('remDemo')}</p>` : ''}`}
       <div class="err" id="rErr" hidden style="margin:0 0 12px"></div>
       <div class="actions">
-        ${!blocker && draft.on ? '<button class="btn" id="rTest">Send a test</button>' : ''}
-        <span class="sp"></span><button class="btn" id="cancel">${blocker ? 'Close' : 'Cancel'}</button>
-        ${!blocker ? '<button class="btn primary" id="rSave">Save</button>' : ''}
+        ${!blocker && draft.on ? `<button class="btn" id="rTest">${tr('sendTest')}</button>` : ''}
+        <span class="sp"></span><button class="btn" id="cancel">${blocker ? tr('close') : tr('cancel')}</button>
+        ${!blocker ? `<button class="btn primary" id="rSave">${tr('save')}</button>` : ''}
       </div>`);
     const $ = id => root.querySelector(id);
     const err = msg => { $('#rErr').textContent = msg; $('#rErr').hidden = false; };
@@ -585,30 +776,30 @@ function openReminders() {
     root.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { toggleIn(draft.types, b.dataset.type); draw(); });
     const test = $('#rTest');
     if (test) test.onclick = async () => {
-      if ((await Notification.requestPermission()) !== 'granted') return err('Allow notifications first, then try again.');
+      if ((await Notification.requestPermission()) !== 'granted') return err(tr('remAllowFirst'));
       const reg = await getSW();
-      reg.showNotification('Calculus quiz in 1 hour', { body: 'Test reminder · this is how reminders will look', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'test', vibrate: [200, 100, 200] });
+      reg.showNotification(tr('testTitle'), { body: tr('testBody'), icon: 'icon-192.png', badge: 'icon-192.png', tag: 'test', vibrate: [200, 100, 200], dir: 'auto' });
     };
     $('#rSave').onclick = async () => {
       const btn = $('#rSave');
       if (draft.on) {
-        if (!draft.offsets.length) return err('Pick at least one time to be reminded.');
-        if (!draft.types.length && !draft.notifyNew) return err('Pick at least one thing to be reminded about.');
+        if (!draft.offsets.length) return err(tr('remPickTime'));
+        if (!draft.types.length && !draft.notifyNew) return err(tr('remPickThing'));
         // Ask for permission right away (phones only allow this straight after a tap).
         const perm = await Notification.requestPermission();
-        if (perm !== 'granted') return err("Notifications weren't allowed. Allow them for this site in your settings, then try again.");
-        btn.disabled = true; btn.textContent = 'Saving…';
+        if (perm !== 'granted') return err(tr('remNotAllowed'));
+        btn.disabled = true; btn.textContent = tr('saving');
         try {
           if (canPushLive) { const sub = await pushSubscribe(); await savePrefsToServer(sub, draft); }
           else await getSW();
-        } catch (e) { console.error(e); btn.disabled = false; btn.textContent = 'Save'; return err("Couldn't turn on reminders. Check your internet connection and try again."); }
+        } catch (e) { console.error(e); btn.disabled = false; btn.textContent = tr('save'); return err(tr('remFailed')); }
         remindPrefs = draft; store.save('ch_remind', remindPrefs);
-        closeModal(); render(); toast('Reminders on');
+        closeModal(); render(); toast(tr('remOn'));
       } else {
-        btn.disabled = true; btn.textContent = 'Saving…';
+        btn.disabled = true; btn.textContent = tr('saving');
         try { await pushUnsubscribe(); } catch (e) { console.error(e); }
         remindPrefs = { ...draft, on: false }; store.save('ch_remind', remindPrefs);
-        closeModal(); render(); toast('Reminders off');
+        closeModal(); render(); toast(tr('remOff'));
       }
     };
   };
@@ -626,7 +817,7 @@ function richText(s) {
       const trail = (m.match(/(?:[.,!?;:)\]»،؛]|&#39;|&quot;)+$/) || [''])[0];
       const shown = trail ? m.slice(0, -trail.length) : m;
       const href = /^www\./i.test(shown) ? 'https://' + shown : shown;
-      return `<a class="lnk" href="${href}" target="_blank" rel="noopener noreferrer">${shown}</a>${trail}`;
+      return `<a class="lnk" href="${href}" target="_blank" rel="noopener noreferrer" dir="ltr">${shown}</a>${trail}`;
     });
     return `<div dir="auto">${html}</div>`;
   }).join('');
@@ -635,15 +826,15 @@ function richText(s) {
 /* ---------- Photos ---------- */
 function photosHTML(list) {
   if (!list?.length) return '';
-  return `<div class="photos ${list.length === 1 ? 'one' : ''}">${list.map(p => { const u = esc(photoUrl(p)); return `<img src="${u}" alt="Photo" loading="lazy" data-photo="${u}">`; }).join('')}</div>`;
+  return `<div class="photos ${list.length === 1 ? 'one' : ''}">${list.map(p => { const u = esc(photoUrl(p)); return `<img src="${u}" alt="${tr('photo')}" loading="lazy" data-photo="${u}">`; }).join('')}</div>`;
 }
 function photoPickerHTML(photos, max, label) {
   return `<label class="lbl">${label}</label>
     <div class="ph-grid">
-      ${photos.map((p, i) => `<div class="ph"><img src="${esc(p.preview || photoUrl(p.path))}" alt=""><button type="button" class="ph-x" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
-      ${photos.length < max ? `<label class="ph add"><input type="file" accept="image/*" multiple hidden id="phIn"><b>+</b>Add photo</label>` : ''}
+      ${photos.map((p, i) => `<div class="ph"><img src="${esc(p.preview || photoUrl(p.path))}" alt=""><button type="button" class="ph-x" data-rm="${i}" aria-label="${tr('removePhoto')}">×</button></div>`).join('')}
+      ${photos.length < max ? `<label class="ph add"><input type="file" accept="image/*" multiple hidden id="phIn"><b>+</b>${tr('addPhoto')}</label>` : ''}
     </div>
-    <p class="ph-hint">Up to ${max} photos. They're shrunk automatically before uploading.</p>`;
+    <p class="ph-hint">${tr('photosHint', max)}</p>`;
 }
 function bindPhotoPicker(root, photos, max, redraw) {
   const input = root.querySelector('#phIn');
@@ -657,9 +848,9 @@ function bindPhotoPicker(root, photos, max, redraw) {
 function openViewer(url) {
   const root = document.getElementById('modalRoot');
   const canOpen = !/^(data|blob):/.test(url);
-  root.innerHTML = `<div class="viewer" id="viewer" role="dialog" aria-label="Photo">
-    <img src="${esc(url)}" alt="Photo">
-    <div class="viewer-bar">${canOpen ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open full size</a>` : ''}<button class="btn primary" id="vclose">Close</button></div></div>`;
+  root.innerHTML = `<div class="viewer" id="viewer" role="dialog" aria-label="${tr('photo')}">
+    <img src="${esc(url)}" alt="${tr('photo')}">
+    <div class="viewer-bar">${canOpen ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${tr('openFull')}</a>` : ''}<button class="btn primary" id="vclose">${tr('close')}</button></div></div>`;
   root.querySelector('#vclose').onclick = closeModal;
 }
 
@@ -668,11 +859,11 @@ function eventRow(e, showSubject = true, featured = false) {
   const s = subj(e.subjectId), c = col(s), past = new Date(e.due) < Date.now();
   const hot = !past && (new Date(e.due) - Date.now()) < 86400000 * 2;
   return `<div class="row click ${past ? 'past' : ''} ${featured ? 'featured' : ''}" data-event="${e.id}" role="button" tabindex="0"
-      ${featured ? `style="background:${c}1F;box-shadow:inset 3px 0 0 ${c}"` : ''}>
-    <div class="badge" style="background:${c}26;color:${c}">${esc(s.code)}</div>
+      ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
+    <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">Up next</span>` : ''}<bdi>${esc(e.title)}</bdi></div>
-      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · ' + esc(s.name) : ''} · ${whenLine(e)}</div>
+      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span></div>
+      <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · ${whenLine(e)}</div>
     </div>
     <div class="left ${hot ? 'hot' : ''}">${leftLabel(e.due)}</div>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
@@ -681,30 +872,28 @@ function eventRow(e, showSubject = true, featured = false) {
 function noticeCard(n, compact = false) {
   const s = n.subjectId ? subj(n.subjectId) : null, c = s ? col(s) : '#8F88F0';
   const isNew = new Date(n.posted).getTime() > lastSeenNotices;
+  const chip = `<span class="chip" style="background:${c}26;color:${c}">${s ? `<bdi>${esc(s.code)}</bdi>` : tr('general')}</span>`;
   if (compact) {
-    // Home page version: title, 2 lines of text, small photo thumbnails. Tap to open all notices.
+    // Home page version: title, 2 lines of text, small photo thumbnail. Tap to open all notices.
     const photos = n.photos || [];
     const body = (n.body || '').trim();
     return `<div class="notice compact click" data-go="notices" role="button" tabindex="0">
       <div class="cbody">
-        <div class="head">
-          <span class="chip" style="background:${c}26;color:${c}">${s ? esc(s.code) : 'GENERAL'}</span>
-          <span>${timeAgo(n.posted)}</span>${isNew ? '<span class="new" aria-label="New"></span>' : ''}
-        </div>
+        <div class="head">${chip}<span>${timeAgo(n.posted)}</span>${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}</div>
         <p class="nt" dir="auto">${esc(n.title)}</p>
         ${body.length > 1 ? `<p class="nb clamp" dir="auto">${esc(body)}</p>` : ''}
       </div>
       ${photos.length ? `<div class="thumb">
-        <img src="${esc(photoUrl(photos[0]))}" alt="Photo" loading="lazy">
+        <img src="${esc(photoUrl(photos[0]))}" alt="${tr('photo')}" loading="lazy">
         ${photos.length > 1 ? `<span class="more">+${photos.length - 1}</span>` : ''}</div>` : ''}
     </div>`;
   }
   return `<div class="notice ${n.pinned ? 'pinned' : ''} ${state.admin ? 'click' : ''}" ${state.admin ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
     <div class="head">
-      <span class="chip" style="background:${c}26;color:${c}">${s ? esc(s.code) : 'GENERAL'}</span>
-      ${n.pinned ? '<span>Pinned</span> · ' : ''}<span>${timeAgo(n.posted)}</span>
-      ${isNew ? '<span class="new" aria-label="New"></span>' : ''}
+      ${chip}
+      ${n.pinned ? `<span>${tr('pinned')}</span> · ` : ''}<span>${timeAgo(n.posted)}</span>
+      ${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}
     </div>
     <p class="nt" dir="auto">${esc(n.title)}</p>
     <div class="nb">${richText(n.body)}</div>
@@ -713,22 +902,34 @@ function noticeCard(n, compact = false) {
 }
 function header(title) {
   const u = unreadCount();
-  return `<div class="top"><div class="logo">FCIS <span>Announcements</span></div>
+  return `<div class="top"><div class="logo" dir="ltr">FCIS <span>${tr('logoSub')}</span></div>
     <div class="top-right">
-      <button class="admin-chip ${state.admin ? 'on' : ''}" id="adminBtn"><i class="ti ti-${state.admin ? 'shield-check' : 'lock'}"></i><span class="lbl">${state.admin ? 'Admin' : 'Admin login'}</span></button>
-      <button class="icon-btn bell-btn" id="remindBtn" aria-label="Reminders">${ALARM_SVG}</button>
-      <button class="icon-btn bell-btn" data-go="notices" aria-label="Notices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>${u ? `<span class="dot-badge">${u}</span>` : ''}</button>
+      <button class="icon-btn lang-btn" id="langBtn" aria-label="${tr('switchLang')}" title="${tr('switchLang')}">${LANG_SVG}</button>
+      <button class="admin-chip ${state.admin ? 'on' : ''}" id="adminBtn"><i class="ti ti-${state.admin ? 'shield-check' : 'lock'}"></i><span class="lbl">${state.admin ? tr('admin') : tr('adminLogin')}</span></button>
+      <button class="icon-btn bell-btn" id="remindBtn" aria-label="${tr('reminders')}">${ALARM_SVG}</button>
+      <button class="icon-btn bell-btn" data-go="notices" aria-label="${tr('notices')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>${u ? `<span class="dot-badge">${u}</span>` : ''}</button>
     </div></div>
-    ${state.admin ? '<div class="admin-banner"><i class="ti ti-shield-check"></i>Admin mode. Tap any deadline or notice to edit it, or use the + button to post.</div>' : ''}
+    ${state.admin ? `<div class="admin-banner"><i class="ti ti-shield-check"></i>${tr('adminBanner')}</div>` : ''}
     ${title ? `<h1 class="page">${title}</h1>` : ''}`;
 }
+
+// Language switch icon: a speech bubble split diagonally — white half with "A", black half with "ع".
+const LANG_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" style="direction:ltr">
+  <path d="M4.5 3H19.5A2.5 2.5 0 0 1 22 5.5V14.5A2.5 2.5 0 0 1 19.5 17H7.4L2 21.6V5.5A2.5 2.5 0 0 1 4.5 3Z" fill="#000" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M4.5 3H10.4L13.9 17H7.4L2 21.6V5.5A2.5 2.5 0 0 1 4.5 3Z" fill="#fff"/>
+  <text x="6.4" y="13.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="8.4" fill="#000">A</text>
+  <text x="17.4" y="12.9" text-anchor="middle" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-weight="700" font-size="8.5" fill="#fff">ع</text>
+</svg>`;
+
+// Arrows that point "forward" (› in English, ‹ in Arabic).
+const fwd = () => isRTL() ? '‹' : '›';
 
 // Button on the big card: "Open link" / "Open 2 links" / "View details", instead of squeezing the text in.
 function heroMore(e) {
   if (!e.details) return '';
   const n = (e.details.match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
-  const label = n ? `Open ${n === 1 ? 'link' : n + ' links'} and details` : 'View details';
-  return `<span class="hero-more"><i class="ti ti-${n ? 'link' : 'file-text'}" aria-hidden="true"></i>${label} ›</span>`;
+  const label = n ? tr('heroLinks', n) : tr('viewDetails');
+  return `<span class="hero-more"><i class="ti ti-${n ? 'link' : 'file-text'}" aria-hidden="true"></i>${label} ${fwd()}</span>`;
 }
 
 /* ---------- Views ---------- */
@@ -743,24 +944,24 @@ function viewHome() {
     const s = subj(next.subjectId);
     hero = `<div class="hero" data-event="${next.id}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer">
       <div class="type">${TYPES[next.type]}</div>
-      <div class="kicker">${next.type === 'assignment' ? 'Last day to submit' : 'Next up'} · ${esc(s.name)}</div>
+      <div class="kicker">${next.type === 'assignment' ? tr('lastDay') : tr('nextUp')} · <bdi>${esc(s.name)}</bdi></div>
       <div class="ttl" dir="auto">${esc(next.title)}</div>
       <div class="cd" id="cd" data-due="${next.due}">${countdownHTML(next.due)}</div>
-      <div class="sub">${next.type === 'assignment' ? 'Submit by ' + whenShort(next.due) : whenLine(next)}</div>
+      <div class="sub">${next.type === 'assignment' ? tr('submitBy', whenShort(next.due)) : whenLine(next)}</div>
       ${heroMore(next)}</div>`;
-  } else hero = `<div class="hero empty">Nothing due. Enjoy the break.</div>`;
+  } else hero = `<div class="hero empty">${tr('nothingDueHero')}</div>`;
 
   return header() + hero + `
-    <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i>${esc(s.code)}</button>`).join('')}</div>
-    ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>Final exam timetable is up</b><span>${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
+    <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
+    ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${tr('finalsUp')}</b><span dir="auto">${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
     ${!remindPrefs.on && !store.load('ch_remind_hint_closed', false) && !remindHintClosed ? `<button class="remind-card" id="remindCard">
         <span class="ic">${ALARM_SVG}</span>
-        <span><b>Get reminders on your phone</b><span class="s">Before quizzes, assignments and exams. You choose when.</span></span>
-        <span class="x" id="remindHintX" aria-label="Hide">×</span></button>` : ''}
-    ${latest ? `<div class="section">Latest notice <button class="link" data-go="notices">All notices</button></div>${noticeCard(latest, true)}` : ''}
-    <div class="section">This week <button class="link" data-go="calendar">Calendar</button></div>
-    <div class="panel">${thisWeek.length ? thisWeek.map((e, i) => eventRow(e, true, i === 0)).join('') : '<div class="empty">Nothing due this week.</div>'}</div>
-    ${bigDates.length ? `<div class="section">Big dates ahead <button class="link" data-go="calendar">Open calendar</button></div>
+        <span><b>${tr('remindCardTitle')}</b><span class="s">${tr('remindCardSub')}</span></span>
+        <span class="x" id="remindHintX" aria-label="${tr('hide')}">×</span></button>` : ''}
+    ${latest ? `<div class="section">${tr('latestNotice')} <button class="link" data-go="notices">${tr('allNotices')}</button></div>${noticeCard(latest, true)}` : ''}
+    <div class="section">${tr('thisWeek')} <button class="link" data-go="calendar">${tr('calendar')}</button></div>
+    <div class="panel">${thisWeek.length ? thisWeek.map((e, i) => eventRow(e, true, i === 0)).join('') : `<div class="empty">${tr('nothingThisWeek')}</div>`}</div>
+    ${bigDates.length ? `<div class="section">${tr('bigDates')} <button class="link" data-go="calendar">${tr('openCalendar')}</button></div>
     <div class="panel">${bigDates.map(e => eventRow(e)).join('')}</div>` : ''}`;
 }
 
@@ -770,7 +971,8 @@ function viewCalendar() {
   const byDay = {};
   liveEvents().forEach(e => (byDay[dayKey(e.due)] ||= []).push(e));
   const todayK = dayKey(new Date());
-  let cells = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="dow">${d}</div>`).join('');
+  // Week starts on Monday; names come from the browser in the current language (Jan 5 2026 is a Monday).
+  let cells = [0, 1, 2, 3, 4, 5, 6].map(i => `<div class="dow">${new Date(2026, 0, 5 + i).toLocaleDateString(LOC(), { weekday: 'short' })}</div>`).join('');
   for (let i = 0; i < offset; i++) cells += '<div class="cell blank"></div>';
   for (let d = 1; d <= days; d++) {
     const date = new Date(y, mo, d), k = dayKey(date), evs = byDay[k] || [];
@@ -783,58 +985,60 @@ function viewCalendar() {
   const selEvents = byDay[state.selDay] || [];
   const monthEvents = liveEvents().filter(e => { const d = new Date(e.due); return d.getFullYear() === y && d.getMonth() === mo && d > Date.now(); });
   const exams = upcoming().filter(e => e.type === 'exam');
+  // Previous is ‹ in English (on the left) and › in Arabic (on the right).
+  const prevArrow = isRTL() ? '›' : '‹', nextArrow = isRTL() ? '‹' : '›';
 
-  return header('Calendar') + `
-    <div class="cal-head"><div class="mon">${m.toLocaleDateString('en', { month: 'long', year: 'numeric' })}</div>
-      <div class="cal-nav"><button data-month="-1" aria-label="Previous month">‹</button><button data-month="0" aria-label="This month" style="width:auto;padding:0 12px;border-radius:999px;font-size:13px">Today</button><button data-month="1" aria-label="Next month">›</button></div></div>
+  return header(tr('calendar')) + `
+    <div class="cal-head"><div class="mon">${m.toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })}</div>
+      <div class="cal-nav"><button data-month="-1" aria-label="${tr('prevMonth')}">${prevArrow}</button><button data-month="0" aria-label="${tr('thisMonth')}" style="width:auto;padding:0 12px;border-radius:999px;font-size:13px">${tr('today')}</button><button data-month="1" aria-label="${tr('nextMonth')}">${nextArrow}</button></div></div>
     <div class="cal">${cells}</div>
-    <div class="legend"><span><i style="width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block"></i>Something due, colored by subject</span><span><i style="width:6px;height:6px;border-radius:50%;background:var(--danger);display:inline-block"></i>Exam day</span></div>
-    <div class="section">${selDate.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-    <div class="panel">${selEvents.length ? selEvents.map(e => eventRow(e)).join('') : '<div class="empty">Nothing on this day.</div>'}</div>
-    <div class="section">Rest of ${m.toLocaleDateString('en', { month: 'long' })}</div>
-    <div class="panel">${monthEvents.length ? monthEvents.map(e => eventRow(e)).join('') : '<div class="empty">Nothing else this month.</div>'}</div>
-    <div class="section">All upcoming exams</div>
-    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : '<div class="empty">No exams scheduled.</div>'}</div>`;
+    <div class="legend"><span><i style="width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block"></i>${tr('legendDue')}</span><span><i style="width:6px;height:6px;border-radius:50%;background:var(--danger);display:inline-block"></i>${tr('legendExam')}</span></div>
+    <div class="section">${selDate.toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+    <div class="panel">${selEvents.length ? selEvents.map(e => eventRow(e)).join('') : `<div class="empty">${tr('nothingDay')}</div>`}</div>
+    <div class="section">${tr('restOf', m.toLocaleDateString(LOC(), { month: 'long' }))}</div>
+    <div class="panel">${monthEvents.length ? monthEvents.map(e => eventRow(e)).join('') : `<div class="empty">${tr('nothingMonth')}</div>`}</div>
+    <div class="section">${tr('allExams')}</div>
+    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : `<div class="empty">${tr('noExams')}</div>`}</div>`;
 }
 
 function viewNotices() {
   const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.posted) - new Date(a.posted));
-  return header('Notices') + (list.length ? list.map(noticeCard).join('') : '<div class="empty">No notices yet.</div>');
+  return header(tr('notices')) + (list.length ? list.map(n => noticeCard(n)).join('') : `<div class="empty">${tr('noNotices')}</div>`);
 }
 
 const importantList = () => [...finals].sort((a, b) => new Date(b.posted) - new Date(a.posted));
 function viewFinals() {
   const list = importantList();
   const exams = upcoming().filter(e => e.type === 'exam');
-  return `<button class="btn" data-go="home" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>Back</button>
-    <h1 class="page">Finals</h1>
-    ${state.admin ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>Upload exam timetable</button>` : ''}
+  return `<button class="btn" data-go="home" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
+    <h1 class="page">${tr('finalsTitle')}</h1>
+    ${state.admin ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>${tr('uploadTimetable')}</button>` : ''}
     ${list.length ? list.map(f => `<div class="final">
-        ${state.admin ? `<button class="edit-btn" data-final="${f.id}" aria-label="Edit"><i class="ti ti-pencil"></i></button>` : ''}
+        ${state.admin ? `<button class="edit-btn" data-final="${f.id}" aria-label="${tr('edit')}"><i class="ti ti-pencil"></i></button>` : ''}
         <p class="ft" dir="auto">${esc(f.title)}</p>
-        <div class="fm">Posted ${timeAgo(f.posted).toLowerCase()} · tap a photo to zoom</div>
+        <div class="fm">${tr('postedAgo', isRTL() ? timeAgo(f.posted) : timeAgo(f.posted).toLowerCase())} · ${tr('tapZoom')}</div>
         ${f.note ? `<div class="fn">${richText(f.note)}</div>` : ''}
         ${photosHTML(f.photos)}
       </div>`).join('')
-    : `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">The final exam timetable will show up here as soon as it's posted.</div>`}
-    <div class="section">Upcoming exams</div>
-    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : '<div class="empty">No exams scheduled yet.</div>'}</div>`;
+    : `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">${tr('finalsEmpty')}</div>`}
+    <div class="section">${tr('upcomingExams')}</div>
+    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : `<div class="empty">${tr('noExamsYet')}</div>`}</div>`;
 }
 
 function viewSubjects() {
   return header() + `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <h1 class="page" style="margin:0">Subjects</h1>
-      ${state.admin ? `<button class="btn ${state.editing ? 'primary' : ''}" id="editToggle"><i class="ti ti-${state.editing ? 'check' : 'pencil'}"></i>${state.editing ? 'Done' : 'Edit subjects'}</button>` : ''}</div>
-    ${state.editing ? '<p style="color:var(--muted);font-size:13px;margin:-6px 0 14px">Tap a subject to rename it, change its color, or delete it.</p>' : ''}
+      <h1 class="page" style="margin:0">${tr('subjects')}</h1>
+      ${state.admin ? `<button class="btn ${state.editing ? 'primary' : ''}" id="editToggle"><i class="ti ti-${state.editing ? 'check' : 'pencil'}"></i>${state.editing ? tr('done') : tr('editSubjects')}</button>` : ''}</div>
+    ${state.editing ? `<p style="color:var(--muted);font-size:13px;margin:-6px 0 14px">${tr('subjectsHint')}</p>` : ''}
     <div class="grid">${subjects.map(s => {
       const nx = upcoming().find(e => e.subjectId === s.id);
       return `<button class="subject" data-subject="${s.id}" style="background:${col(s)};color:#fff">
         ${state.editing ? '<span class="pen"><i class="ti ti-pencil"></i></span>' : ''}
-        <div class="code">${esc(s.code)}</div>
-        <div><div class="name">${esc(s.name)}</div><div class="note">${nx ? TYPES[nx.type] + ' in ' + leftLabel(nx.due) : 'Nothing due'}</div></div></button>`;
+        <div class="code"><bdi>${esc(s.code)}</bdi></div>
+        <div><div class="name" dir="auto">${esc(s.name)}</div><div class="note">${nx ? tr('typeIn', TYPES[nx.type], leftLabel(nx.due)) : tr('nothingDueShort')}</div></div></button>`;
     }).join('')}
-    ${state.editing ? '<button class="subject add" id="addSubject"><i class="ti ti-plus" style="font-size:24px"></i>Add subject</button>' : ''}</div>`;
+    ${state.editing ? `<button class="subject add" id="addSubject"><i class="ti ti-plus" style="font-size:24px"></i>${tr('addSubject')}</button>` : ''}</div>`;
 }
 
 function viewSubject() {
@@ -842,15 +1046,15 @@ function viewSubject() {
   const evs = liveEvents().filter(e => e.subjectId === s.id);
   const up = evs.filter(e => new Date(e.due) > Date.now()), past = evs.filter(e => new Date(e.due) <= Date.now()).reverse();
   const notes = liveNotices().filter(n => n.subjectId === s.id).sort((a, b) => new Date(b.posted) - new Date(a.posted));
-  return `<button class="btn" id="back" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>Back</button>
+  return `<button class="btn" id="back" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
     <div class="banner" style="background:${col(s)}">
-      <div class="code">${esc(s.code)}</div><h1 dir="auto">${esc(s.name)}</h1>
-      <p>${up.length} upcoming · ${notes.length} ${notes.length === 1 ? 'notice' : 'notices'}</p>
-      ${state.admin ? `<div class="acts"><button class="btn" id="editThis"><i class="ti ti-pencil"></i>Edit subject</button><button class="btn" data-compose="quiz" data-for="${s.id}"><i class="ti ti-plus"></i>Post for ${esc(s.code)}</button></div>` : ''}</div>
-    <div class="section">Upcoming</div>
-    <div class="panel">${up.length ? up.map(e => eventRow(e, false)).join('') : '<div class="empty">Nothing due for this subject.</div>'}</div>
-    ${notes.length ? `<div class="section">Notices</div>${notes.map(noticeCard).join('')}` : ''}
-    ${past.length ? `<div class="section">Past</div><div class="panel">${past.map(e => eventRow(e, false)).join('')}</div>` : ''}`;
+      <div class="code"><bdi>${esc(s.code)}</bdi></div><h1 dir="auto">${esc(s.name)}</h1>
+      <p>${tr('subjectCounts', up.length, notes.length)}</p>
+      ${state.admin ? `<div class="acts"><button class="btn" id="editThis"><i class="ti ti-pencil"></i>${tr('editSubject')}</button><button class="btn" data-compose="quiz" data-for="${s.id}"><i class="ti ti-plus"></i>${tr('postFor', `<bdi>${esc(s.code)}</bdi>`)}</button></div>` : ''}</div>
+    <div class="section">${tr('upcoming')}</div>
+    <div class="panel">${up.length ? up.map(e => eventRow(e, false)).join('') : `<div class="empty">${tr('nothingForSubject')}</div>`}</div>
+    ${notes.length ? `<div class="section">${tr('notices')}</div>${notes.map(n => noticeCard(n)).join('')}` : ''}
+    ${past.length ? `<div class="section">${tr('past')}</div><div class="panel">${past.map(e => eventRow(e, false)).join('')}</div>` : ''}`;
 }
 
 /* ---------- Render ---------- */
@@ -858,8 +1062,8 @@ function render() {
   const app = document.getElementById('app');
   if (state.loading || (state.loadError && !subjects.length)) {
     app.innerHTML = header() + (state.loading
-      ? '<div class="empty" style="padding:60px 10px">Loading announcements…</div>'
-      : `<div class="empty" style="padding:50px 10px">Couldn't load announcements. Check your internet connection.<br><br><button class="btn" id="retry">Try again</button></div>`);
+      ? `<div class="empty" style="padding:60px 10px">${tr('loading')}</div>`
+      : `<div class="empty" style="padding:50px 10px">${tr('loadFail')}<br><br><button class="btn" id="retry">${tr('tryAgain')}</button></div>`);
     document.getElementById('tabs').innerHTML = '';
     return;
   }
@@ -869,12 +1073,13 @@ function render() {
     : state.tab === 'notices' ? viewNotices()
     : state.tab === 'subjects' ? viewSubjects() : viewHome();
   const u = unreadCount();
-  const tabs = [['home', 'home', 'Home'], ['notices', 'bell', 'Notices']];
+  const tabs = [['home', 'home', tr('home')], ['notices', 'bell', tr('notices')]];
   const onPage = !state.subjectId;
   document.getElementById('tabs').innerHTML = tabs.map(([k, ic, l]) =>
     `<button class="${state.tab === k && onPage ? 'on' : ''}" data-go="${k}"><i class="ti ti-${ic}"></i>${l}${k === 'notices' && u ? `<span class="dot-badge">${u}</span>` : ''}</button>`).join('');
   let fab = document.getElementById('fab');
-  if (state.admin && !fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; fab.innerHTML = '<i class="ti ti-plus"></i>Post'; document.body.appendChild(fab); }
+  if (state.admin && !fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; document.body.appendChild(fab); }
+  if (fab) fab.innerHTML = `<i class="ti ti-plus"></i>${tr('post')}`;
   if (!state.admin && fab) fab.remove();
   // Opening the notices tab marks them read (the dots stay visible until you leave).
   if (state.tab === 'notices' && !state.subjectId && u) { lastSeenNotices = Date.now(); store.save('ch_seen', lastSeenNotices); }
@@ -888,21 +1093,21 @@ function openEditor(subject) {
   const root = document.getElementById('modalRoot');
   const close = () => { root.innerHTML = ''; };
   const draw = () => {
-    root.innerHTML = `<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-label="Edit subject">
-      <h2>${isNew ? 'Add subject' : 'Edit subject'}</h2>
-      <div class="preview" id="pv" style="background:${COLORS[draft.color]}"><span class="code" id="pvCode">${esc(draft.code) || 'ABC'}</span><span id="pvName">${esc(draft.name) || 'Subject name'}</span></div>
+    root.innerHTML = `<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-label="${isNew ? tr('addSubject') : tr('editSubjectT')}">
+      <h2>${isNew ? tr('addSubject') : tr('editSubjectT')}</h2>
+      <div class="preview" id="pv" style="background:${COLORS[draft.color]}"><span class="code" id="pvCode">${esc(draft.code) || 'ABC'}</span><span id="pvName" dir="auto">${esc(draft.name) || tr('subjectNamePh')}</span></div>
       <div class="two">
-        <div><label class="lbl" for="nm">Name</label><input class="field" id="nm" value="${esc(draft.name)}" placeholder="Organic chemistry" maxlength="40"></div>
-        <div><label class="lbl" for="cd2">Short code</label><input class="field" id="cd2" value="${esc(draft.code)}" placeholder="CHM" maxlength="4"></div>
+        <div><label class="lbl" for="nm">${tr('name')}</label><input class="field" id="nm" dir="auto" value="${esc(draft.name)}" placeholder="${tr('namePh')}" maxlength="40"></div>
+        <div><label class="lbl" for="cd2">${tr('shortCode')}</label><input class="field" id="cd2" dir="ltr" value="${esc(draft.code)}" placeholder="CHM" maxlength="4"></div>
       </div>
       <div class="err" id="err" hidden></div>
-      <label class="lbl">Color</label>
+      <label class="lbl">${tr('color')}</label>
       <div class="swatches">${Object.entries(COLORS).map(([k, v]) => `<button class="swatch ${draft.color === k ? 'on' : ''}" data-color="${k}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>
-      <div class="actions">${isNew ? '' : '<button class="btn danger" id="del"><i class="ti ti-trash"></i>Delete</button>'}<span class="sp"></span>
-        <button class="btn" id="cancel">Cancel</button><button class="btn primary" id="save">${isNew ? 'Add' : 'Save'}</button></div>
+      <div class="actions">${isNew ? '' : `<button class="btn danger" id="del"><i class="ti ti-trash"></i>${tr('del')}</button>`}<span class="sp"></span>
+        <button class="btn" id="cancel">${tr('cancel')}</button><button class="btn primary" id="save">${isNew ? tr('add') : tr('save')}</button></div>
     </div></div>`;
     const nm = root.querySelector('#nm'), cd = root.querySelector('#cd2'), err = root.querySelector('#err');
-    nm.oninput = () => { draft.name = nm.value; root.querySelector('#pvName').textContent = nm.value || 'Subject name'; err.hidden = true; };
+    nm.oninput = () => { draft.name = nm.value; root.querySelector('#pvName').textContent = nm.value || tr('subjectNamePh'); err.hidden = true; };
     cd.oninput = () => { draft.code = cd.value.toUpperCase(); cd.value = draft.code; root.querySelector('#pvCode').textContent = draft.code || 'ABC'; err.hidden = true; };
     root.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { draft.color = b.dataset.color; draw(); });
     root.querySelector('#cancel').onclick = close;
@@ -910,20 +1115,20 @@ function openEditor(subject) {
     const save = root.querySelector('#save');
     save.onclick = async () => {
       draft.name = draft.name.trim(); draft.code = draft.code.trim();
-      if (!draft.name) { err.textContent = 'Enter a subject name.'; err.hidden = false; nm.focus(); return; }
+      if (!draft.name) { err.textContent = tr('enterSubjectName'); err.hidden = false; nm.focus(); return; }
       if (!draft.code) draft.code = draft.name.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase() || 'SUB';
-      save.disabled = true; save.textContent = 'Saving…';
+      save.disabled = true; save.textContent = tr('saving');
       try { await api.saveSubject(draft, isNew); }
-      catch (e) { console.error(e); save.disabled = false; save.textContent = isNew ? 'Add' : 'Save'; err.textContent = friendlyError(e); err.hidden = false; return; }
-      close(); await refresh(); toast(isNew ? 'Subject added' : 'Subject saved');
+      catch (e) { console.error(e); save.disabled = false; save.textContent = isNew ? tr('add') : tr('save'); err.textContent = friendlyError(e); err.hidden = false; return; }
+      close(); await refresh(); toast(isNew ? tr('subjectAdded') : tr('subjectSaved'));
     };
     const del = root.querySelector('#del');
     if (del) del.onclick = async () => {
-      if (!confirm(`Delete "${subject.name}"? All its deadlines and notices will be deleted too. This can't be undone.`)) return;
-      del.disabled = true; del.textContent = 'Deleting…';
+      if (!confirm(tr('confirmDelSubject', subject.name))) return;
+      del.disabled = true; del.textContent = tr('deleting');
       try { await api.deleteSubject(subject.id); }
-      catch (e) { console.error(e); del.disabled = false; del.textContent = 'Delete'; err.textContent = friendlyError(e); err.hidden = false; return; }
-      state.subjectId = null; close(); await refresh(); toast('Subject deleted');
+      catch (e) { console.error(e); del.disabled = false; del.textContent = tr('del'); err.textContent = friendlyError(e); err.hidden = false; return; }
+      state.subjectId = null; close(); await refresh(); toast(tr('subjectDeleted'));
     };
   };
   draw();
@@ -939,8 +1144,8 @@ function showModal(html) {
 }
 function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
 function toast(msg) {
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1800);
 }
 const pad = n => String(n).padStart(2, '0');
 const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -949,25 +1154,25 @@ const toTimeInput = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 /* ---------- Admin login ---------- */
 function openLogin() {
   const root = showModal(`
-    <h2>Admin login</h2>
-    <p style="color:var(--muted);font-size:14px;margin:-6px 0 18px;line-height:1.5">Only class reps can post and edit. Students don't need to log in.</p>
-    <label class="lbl" for="em">Email</label>
-    <input class="field" id="em" type="email" placeholder="rep@example.com" autocomplete="username">
-    <label class="lbl" for="pw">Password</label>
-    <input class="field" id="pw" type="password" placeholder="Your admin password" autocomplete="current-password">
+    <h2>${tr('adminLogin')}</h2>
+    <p style="color:var(--muted);font-size:14px;margin:-6px 0 18px;line-height:1.5">${tr('loginIntro')}</p>
+    <label class="lbl" for="em">${tr('email')}</label>
+    <input class="field" id="em" type="email" dir="ltr" placeholder="rep@example.com" autocomplete="username">
+    <label class="lbl" for="pw">${tr('password')}</label>
+    <input class="field" id="pw" type="password" placeholder="${tr('pwPh')}" autocomplete="current-password">
     <div class="err" id="err" hidden></div>
-    ${LIVE ? '' : `<p style="color:var(--faint);font-size:12px;margin:-6px 0 18px;line-height:1.5">Demo mode: any email works with the password "admin". Real accounts are used once the database is connected.</p>`}
-    <div class="actions"><span class="sp"></span><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="go">Log in</button></div>`);
+    ${LIVE ? '' : `<p style="color:var(--faint);font-size:12px;margin:-6px 0 18px;line-height:1.5">${tr('demoLogin')}</p>`}
+    <div class="actions"><span class="sp"></span><button class="btn" id="cancel">${tr('cancel')}</button><button class="btn primary" id="go">${tr('logIn')}</button></div>`);
   const em = root.querySelector('#em'), pw = root.querySelector('#pw'), err = root.querySelector('#err'), btn = root.querySelector('#go');
-  const fail = msg => { err.textContent = msg; err.hidden = false; btn.disabled = false; btn.textContent = 'Log in'; };
+  const fail = msg => { err.textContent = msg; err.hidden = false; btn.disabled = false; btn.textContent = tr('logIn'); };
   const go = async () => {
-    if (!em.value.trim() || !pw.value) return fail('Enter your email and password.');
-    btn.disabled = true; btn.textContent = 'Logging in…';
+    if (!em.value.trim() || !pw.value) return fail(tr('enterEmailPw'));
+    btn.disabled = true; btn.textContent = tr('loggingIn');
     try { await api.signIn(em.value.trim(), pw.value); }
-    catch (e) { return fail(/invalid/i.test(e.message) ? "That email or password isn't right." : "Couldn't log in. Check your internet connection."); }
+    catch (e) { return fail(/invalid/i.test(e.message) ? tr('wrongPw') : tr('cantLogin')); }
     const who = await api.checkAdmin().catch(() => null);
-    if (!who) { await api.signOut(); return fail("This account isn't an admin. Ask another admin to add you."); }
-    state.admin = true; state.adminEmail = who; closeModal(); render(); toast('Logged in as admin');
+    if (!who) { await api.signOut(); return fail(tr('notAdmin')); }
+    state.admin = true; state.adminEmail = who; closeModal(); render(); toast(tr('loggedIn'));
   };
   em.oninput = pw.oninput = () => { err.hidden = true; };
   pw.onkeydown = em.onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -977,17 +1182,18 @@ function openLogin() {
 }
 async function logout() {
   await api.signOut().catch(() => {});
-  state.admin = false; state.adminEmail = ''; state.editing = false; closeModal(); render(); toast('Logged out');
+  state.admin = false; state.adminEmail = ''; state.editing = false; closeModal(); render(); toast(tr('loggedOut'));
 }
 function openAdminMenu() {
+  const item = 'style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"';
   const root = showModal(`
-    <h2>Admin</h2>
-    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? 'Logged in as ' + esc(state.adminEmail) : 'Demo mode: changes are saved only on this device.'}</p>
+    <h2>${tr('admin')}</h2>
+    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? tr('loggedInAs', `<bdi>${esc(state.adminEmail)}</bdi>`) : tr('demoChanges')}</p>
     <div style="display:grid;gap:8px">
-      <button class="btn" data-compose="quiz" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-plus"></i>Post a deadline or notice</button>
-      <button class="btn" id="newFinal" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-upload"></i>Upload final exam timetable</button>
-      <button class="btn" data-go="subjects" data-editing="1" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-layout-grid"></i>Manage subjects</button>
-      <button class="btn danger" id="logout" style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"><i class="ti ti-logout"></i>Log out</button>
+      <button class="btn" data-compose="quiz" ${item}><i class="ti ti-plus"></i>${tr('postDeadline')}</button>
+      <button class="btn" id="newFinal" ${item}><i class="ti ti-upload"></i>${tr('uploadFinal')}</button>
+      <button class="btn" data-go="subjects" data-editing="1" ${item}><i class="ti ti-layout-grid"></i>${tr('manageSubjects')}</button>
+      <button class="btn danger" id="logout" ${item}><i class="ti ti-logout"></i>${tr('logOut')}</button>
     </div>`);
   root.querySelector('#logout').onclick = logout;
 }
@@ -1009,40 +1215,40 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     pinned: !!item?.pinned,
     photos: (item?.photos || []).map(path => ({ path })),
   };
-  const placeholders = { quiz: 'Quiz 4: integrals', assignment: 'Lab report: friction', exam: 'Midterm exam', notice: 'Class cancelled on Thursday' };
+  const placeholders = { quiz: tr('phQuiz'), assignment: tr('phAssignment'), exam: tr('phExam'), notice: tr('phNotice') };
   const draw = () => {
     const ev = isEvent(draft.kind);
     const root = showModal(`
-      <h2>${editing ? 'Edit' : 'New'} ${draft.kind === 'notice' ? 'notice' : 'deadline'}</h2>
-      <div class="seg">${['quiz', 'assignment', 'exam', 'notice'].map(k => `<button class="${draft.kind === k ? 'on' : ''}" data-kind="${k}">${k === 'notice' ? 'Notice' : TYPES[k]}</button>`).join('')}</div>
-      <label class="lbl" for="fs">Subject</label>
+      <h2>${draft.kind === 'notice' ? (editing ? tr('editNotice') : tr('newNotice')) : (editing ? tr('editDeadline') : tr('newDeadline'))}</h2>
+      <div class="seg">${['quiz', 'assignment', 'exam', 'notice'].map(k => `<button class="${draft.kind === k ? 'on' : ''}" data-kind="${k}">${k === 'notice' ? tr('notice') : TYPES[k]}</button>`).join('')}</div>
+      <label class="lbl" for="fs">${tr('subject')}</label>
       <select class="field" id="fs">
-        ${!ev ? `<option value="" ${draft.subjectId === '' ? 'selected' : ''}>General (whole class)</option>` : ''}
+        ${!ev ? `<option value="" ${draft.subjectId === '' ? 'selected' : ''}>${tr('generalWhole')}</option>` : ''}
         ${subjects.map(s => `<option value="${s.id}" ${draft.subjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
       </select>
-      <label class="lbl" for="ft">Title</label>
-      <input class="field" id="ft" value="${esc(draft.title)}" placeholder="${placeholders[draft.kind]}" maxlength="80">
-      <div class="err" id="errT" hidden>Enter a title.</div>
+      <label class="lbl" for="ft">${tr('title')}</label>
+      <input class="field" id="ft" dir="auto" value="${esc(draft.title)}" placeholder="${placeholders[draft.kind]}" maxlength="80">
+      <div class="err" id="errT" hidden>${tr('enterTitle')}</div>
       ${draft.kind === 'assignment' ? `<div class="half">
-        <div><label class="lbl" for="fo">Start date</label><input class="field" id="fo" type="date" value="${draft.openDate}"></div>
-        <div><label class="lbl" for="fd">Due date</label><input class="field" id="fd" type="date" value="${draft.date}"></div></div>
+        <div><label class="lbl" for="fo">${tr('startDate')}</label><input class="field" id="fo" type="date" value="${draft.openDate}"></div>
+        <div><label class="lbl" for="fd">${tr('dueDate')}</label><input class="field" id="fd" type="date" value="${draft.date}"></div></div>
         <div class="half">
-        <div><label class="lbl" for="fh">Due time</label><input class="field" id="fh" type="time" value="${draft.time}"></div><div></div></div>
-        <div class="err" id="errD" hidden>Pick a date and time.</div>`
+        <div><label class="lbl" for="fh">${tr('dueTime')}</label><input class="field" id="fh" type="time" value="${draft.time}"></div><div></div></div>
+        <div class="err" id="errD" hidden>${tr('pickDateTime')}</div>`
       : ev ? `<div class="half">
-        <div><label class="lbl" for="fd">Date</label><input class="field" id="fd" type="date" value="${draft.date}"></div>
-        <div><label class="lbl" for="fh">Time</label><input class="field" id="fh" type="time" value="${draft.time}"></div></div>
-        <div class="err" id="errD" hidden>Pick a date and time.</div>` : ''}
-      <label class="lbl" for="fx">${ev ? 'Details (optional)' : 'Message'}</label>
-      <textarea class="field" id="fx" placeholder="${ev ? 'Room, chapters, how to submit…' : 'Write the announcement for the class'}">${esc(draft.text)}</textarea>
-      <div class="err" id="errX" hidden>Write a message.</div>
-      ${!ev ? photoPickerHTML(draft.photos, 4, 'Photos (optional)') : ''}
-      ${!ev ? `<div class="toggle-row"><span>Pin to the top</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="Pin to the top"></button></div>` : ''}
+        <div><label class="lbl" for="fd">${tr('date')}</label><input class="field" id="fd" type="date" value="${draft.date}"></div>
+        <div><label class="lbl" for="fh">${tr('time')}</label><input class="field" id="fh" type="time" value="${draft.time}"></div></div>
+        <div class="err" id="errD" hidden>${tr('pickDateTime')}</div>` : ''}
+      <label class="lbl" for="fx">${ev ? tr('detailsOpt') : tr('message')}</label>
+      <textarea class="field" id="fx" dir="auto" placeholder="${ev ? tr('detailsPh') : tr('messagePh')}">${esc(draft.text)}</textarea>
+      <div class="err" id="errX" hidden>${tr('writeMessage')}</div>
+      ${!ev ? photoPickerHTML(draft.photos, 4, tr('photosOpt')) : ''}
+      ${!ev ? `<div class="toggle-row"><span>${tr('pinTop')}</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="${tr('pinTop')}"></button></div>` : ''}
       <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
       <div class="actions">
-        ${editing ? '<button class="btn danger" id="del"><i class="ti ti-trash"></i>Delete</button>' : ''}
-        <span class="sp"></span><button class="btn" id="cancel">Cancel</button>
-        <button class="btn primary" id="save">${editing ? 'Save changes' : 'Post'}</button>
+        ${editing ? `<button class="btn danger" id="del"><i class="ti ti-trash"></i>${tr('del')}</button>` : ''}
+        <span class="sp"></span><button class="btn" id="cancel">${tr('cancel')}</button>
+        <button class="btn primary" id="save">${editing ? tr('saveChanges') : tr('post')}</button>
       </div>`);
     const $ = id => root.querySelector(id);
     $('#fs').onchange = e => { draft.subjectId = e.target.value; };
@@ -1064,14 +1270,14 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       draft.title = draft.title.trim(); draft.text = draft.text.trim();
       let ok = true;
       if (!draft.title) { $('#errT').hidden = false; ok = false; }
-      if (ev && (!draft.date || !draft.time)) { $('#errD').textContent = 'Pick a date and time.'; $('#errD').hidden = false; ok = false; }
-      else if (draft.kind === 'assignment' && !draft.openDate) { $('#errD').textContent = 'Pick a start date.'; $('#errD').hidden = false; ok = false; }
-      else if (draft.kind === 'assignment' && new Date(`${draft.openDate}T00:00`) > new Date(`${draft.date}T${draft.time}`)) { $('#errD').textContent = 'The start date has to be on or before the due date.'; $('#errD').hidden = false; ok = false; }
+      if (ev && (!draft.date || !draft.time)) { $('#errD').textContent = tr('pickDateTime'); $('#errD').hidden = false; ok = false; }
+      else if (draft.kind === 'assignment' && !draft.openDate) { $('#errD').textContent = tr('pickStart'); $('#errD').hidden = false; ok = false; }
+      else if (draft.kind === 'assignment' && new Date(`${draft.openDate}T00:00`) > new Date(`${draft.date}T${draft.time}`)) { $('#errD').textContent = tr('startBeforeDue'); $('#errD').hidden = false; ok = false; }
       if (!ev && !draft.text) { $('#errX').hidden = false; ok = false; }
-      if (ev && !draft.subjectId) { $('#errSave').textContent = 'Pick a subject.'; $('#errSave').hidden = false; ok = false; }
+      if (ev && !draft.subjectId) { $('#errSave').textContent = tr('pickSubject'); $('#errSave').hidden = false; ok = false; }
       if (!ok) return;
       const btn = $('#save'), label = btn.textContent;
-      busy(btn, !ev && draft.photos.some(p => p.file) ? 'Uploading photos…' : editing ? 'Saving…' : 'Posting…');
+      busy(btn, !ev && draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting'));
       const uploaded = [];
       try {
         const oldTable = item ? (item.type ? 'events' : 'notices') : null;
@@ -1089,16 +1295,16 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       // Delete photo files that were removed from the post.
       const kept = ev ? [] : draft.photos.filter(p => p.path).map(p => p.path);
       api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
-      closeModal(); await refresh(); toast(editing ? 'Changes saved' : 'Posted');
+      closeModal(); await refresh(); toast(editing ? tr('changesSaved') : tr('posted'));
     };
     if (editing) $('#del').onclick = async () => {
-      if (!confirm(`Delete "${item.title}"? Students won't see it anymore.`)) return;
+      if (!confirm(tr('confirmDel', item.title))) return;
       const btn = $('#del'), label = btn.textContent;
-      busy(btn, 'Deleting…');
+      busy(btn, tr('deleting'));
       try { await api.deleteItem(item.type ? 'events' : 'notices', item.id); }
       catch (err) { console.error(err); return failSave(btn, label, err); }
       api.removePhotos(item.photos || []).catch(() => {});
-      closeModal(); await refresh(); toast('Deleted');
+      closeModal(); await refresh(); toast(tr('deleted'));
     };
   };
   draw();
@@ -1111,19 +1317,19 @@ function openFinalsComposer(item = null) {
   const draft = { title: item?.title || '', note: item?.note || '', photos: (item?.photos || []).map(path => ({ path })) };
   const draw = () => {
     const root = showModal(`
-      <h2>${editing ? 'Edit timetable' : 'Upload exam timetable'}</h2>
-      <label class="lbl" for="ft">Title</label>
-      <input class="field" id="ft" value="${esc(draft.title)}" placeholder="Final exams timetable, first term" maxlength="80">
-      <div class="err" id="errT" hidden>Enter a title.</div>
-      ${photoPickerHTML(draft.photos, 8, 'Photos of the timetable')}
-      <div class="err" id="errP" hidden style="margin:-10px 0 14px">Add at least one photo.</div>
-      <label class="lbl" for="fx">Notes (optional)</label>
-      <textarea class="field" id="fx" placeholder="Exams start at 9:00. Bring your student ID.">${esc(draft.note)}</textarea>
+      <h2>${editing ? tr('editTimetable') : tr('uploadTimetable')}</h2>
+      <label class="lbl" for="ft">${tr('title')}</label>
+      <input class="field" id="ft" dir="auto" value="${esc(draft.title)}" placeholder="${tr('timetablePh')}" maxlength="80">
+      <div class="err" id="errT" hidden>${tr('enterTitle')}</div>
+      ${photoPickerHTML(draft.photos, 8, tr('timetablePhotos'))}
+      <div class="err" id="errP" hidden style="margin:-10px 0 14px">${tr('addOnePhoto')}</div>
+      <label class="lbl" for="fx">${tr('notesOpt')}</label>
+      <textarea class="field" id="fx" dir="auto" placeholder="${tr('notesPh')}">${esc(draft.note)}</textarea>
       <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
       <div class="actions">
-        ${editing ? '<button class="btn danger" id="del"><i class="ti ti-trash"></i>Delete</button>' : ''}
-        <span class="sp"></span><button class="btn" id="cancel">Cancel</button>
-        <button class="btn primary" id="save">${editing ? 'Save changes' : 'Post'}</button>
+        ${editing ? `<button class="btn danger" id="del"><i class="ti ti-trash"></i>${tr('del')}</button>` : ''}
+        <span class="sp"></span><button class="btn" id="cancel">${tr('cancel')}</button>
+        <button class="btn primary" id="save">${editing ? tr('saveChanges') : tr('post')}</button>
       </div>`);
     const $ = id => root.querySelector(id);
     $('#ft').oninput = e => { draft.title = e.target.value; $('#errT').hidden = true; };
@@ -1139,7 +1345,7 @@ function openFinalsComposer(item = null) {
       if (!draft.photos.length) { $('#errP').hidden = false; ok = false; }
       if (!ok) return;
       const btn = $('#save'), label = btn.textContent;
-      busy(btn, draft.photos.some(p => p.file) ? 'Uploading photos…' : 'Saving…');
+      busy(btn, draft.photos.some(p => p.file) ? tr('uploadingPhotos') : tr('saving'));
       const uploaded = [];
       try {
         const photos = await uploadDraftPhotos(draft.photos, uploaded);
@@ -1147,16 +1353,16 @@ function openFinalsComposer(item = null) {
       } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return fail(btn, label, err); }
       const kept = draft.photos.filter(p => p.path).map(p => p.path);
       api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
-      closeModal(); await refresh(); toast(editing ? 'Changes saved' : 'Timetable posted');
+      closeModal(); await refresh(); toast(editing ? tr('changesSaved') : tr('timetablePosted'));
     };
     if (editing) $('#del').onclick = async () => {
-      if (!confirm(`Delete "${item.title}"? Students won't see it anymore.`)) return;
+      if (!confirm(tr('confirmDel', item.title))) return;
       const btn = $('#del'), label = btn.textContent;
-      busy(btn, 'Deleting…');
+      busy(btn, tr('deleting'));
       try { await api.deleteItem('finals', item.id); }
       catch (err) { console.error(err); return fail(btn, label, err); }
       api.removePhotos(item.photos || []).catch(() => {});
-      closeModal(); await refresh(); toast('Deleted');
+      closeModal(); await refresh(); toast(tr('deleted'));
     };
   };
   draw();
@@ -1167,21 +1373,22 @@ function openDetail(e) {
   const s = subj(e.subjectId), past = new Date(e.due) < Date.now();
   const root = showModal(`
     <div class="detail-top" style="background:${col(s)}">
-      <div class="k">${TYPES[e.type].toUpperCase()} · ${esc(s.name).toUpperCase()}</div>
+      <div class="k">${isRTL() ? TYPES[e.type] : TYPES[e.type].toUpperCase()} · <bdi>${isRTL() ? esc(s.name) : esc(s.name).toUpperCase()}</bdi></div>
       <h3 dir="auto">${esc(e.title)}</h3>
-      ${past ? '<div style="font-weight:600">This has passed</div>' : `<div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>`}
+      ${past ? `<div style="font-weight:600">${tr('passed')}</div>` : `<div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>`}
     </div>
-    ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>Starts</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : ' (open now)'}</span></div>` : ''}
-    <div class="kv"><span>${e.type === 'assignment' ? 'Due' : 'When'}</span><span>${fullDate(e.due)} at ${fmtTime(e.due)}</span></div>
-    <div class="kv"><span>Subject</span><span>${esc(s.name)}</span></div>
-    ${e.details ? `<div class="kv"><span>Details</span><div class="rich">${richText(e.details)}</div></div>` : ''}
-    <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">Close</button></div>`);
+    ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>${tr('starts')}</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : tr('openNow')}</span></div>` : ''}
+    <div class="kv"><span>${e.type === 'assignment' ? tr('due') : tr('when')}</span><span>${tr('dateAt', fullDate(e.due), fmtTime(e.due))}</span></div>
+    <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
+    ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
+    <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
   root.querySelector('#cancel').onclick = closeModal;
 }
 
 /* ---------- Events ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('#langBtn')) return setLang(isRTL() ? 'en' : 'ar');
   const go = t.closest('[data-go]');
   if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
   if (t.closest('#adminBtn')) return state.admin ? openAdminMenu() : openLogin();
