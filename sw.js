@@ -7,6 +7,10 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  // New notice: put a dot/number on the app icon (the exact unread count is set when the app opens).
+  if (d.tag && d.tag.startsWith('n:') && self.navigator && 'setAppBadge' in self.navigator) {
+    self.navigator.setAppBadge().catch(() => {});
+  }
   e.waitUntil(self.registration.showNotification(d.title || 'FCIS Announcements', {
     body: d.body || '',
     icon: 'icon-192.png',

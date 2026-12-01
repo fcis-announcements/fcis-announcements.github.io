@@ -253,6 +253,21 @@
   .remind-card .x { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
 
+  /* Install app */
+  .install-card { background: #13261F; color: #9FE1CB; }
+  .install-card .ic { background: rgba(93,202,165,.16); font-size: 20px; }
+  .install-card b { color: #D7F5EA; }
+  .install-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .install-head img { border-radius: 14px; flex-shrink: 0; }
+  .install-head h2 { margin: 0 0 2px; }
+  .install-head p { margin: 0; color: var(--muted); font-size: 13px; }
+  .benefits { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 12px; }
+  .benefits li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #C5C8D0; }
+  .benefits li b { color: var(--text); font-weight: 600; }
+  .benefits .b-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--bg); display: grid; place-items: center; flex-shrink: 0; color: var(--accent); font-size: 18px; }
+  .benefits .b-ic svg { width: 18px; height: 18px; }
+  .share-ic { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--card-2); font-size: 12px; vertical-align: -5px; }
+
   /* Language switch */
   .lang-btn { color: #fff; }
   .lang-btn svg { width: 22px; height: 22px; display: block; }
@@ -508,11 +523,18 @@ const STR = {
     adminBanner: 'Admin mode. Tap any deadline or notice to edit it, or use the + button to post.',
     quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam', notice: 'Notice',
     quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Exams',
-    lastDay: 'Last day to submit', nextUp: 'Next up', submitBy: d => `Submit by ${d}`,
+    lastDay: 'Last day to submit', nextUp: 'Next up', submitBy: d => `Deadline: ${d}`,
     nothingDueHero: 'Nothing due. Enjoy the break.',
     heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
     finalsUp: 'Final exam timetable is up',
     remindCardTitle: 'Get reminders on your phone', remindCardSub: 'Before quizzes, assignments and exams. You choose when.', hide: 'Hide',
+    installCardTitle: 'Install the FCIS app', installCardSub: 'Get better notifications and always stay on track.',
+    installTitle: 'Install the FCIS app', installSub: 'Free · takes a few seconds',
+    benefitNotif: 'Better notifications, so you never miss a quiz, assignment or exam and always stay on track',
+    benefitHome: 'Opens full-screen from your home screen, like any app', benefitUpdates: 'Always up to date. Nothing to download again',
+    installBtn: 'Install', notNow: 'Not now', installed: 'App installed. Open it from your home screen.', alreadyInstalled: "I've installed it",
+    iosSteps: '<b>On iPhone:</b><ol><li>Tap the <b>Share</b> button <span class="share-ic">⬆︎</span> at the bottom of Safari</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>FCIS</b> from your home screen and turn on reminders with the ⏰ button</li></ol>',
+    otherSteps: '<ol><li>Open your browser menu (<b>⋮</b> or <b>⋯</b>)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Open <b>FCIS</b> from your home screen and turn on reminders with the ⏰ button</li></ol>',
     latestNotice: 'Latest notice', allNotices: 'All notices', thisWeek: 'This week', calendar: 'Calendar',
     nothingThisWeek: 'Nothing due this week.', bigDates: 'Big dates ahead', openCalendar: 'Open calendar', upNext: 'Up next',
     general: 'GENERAL', pinned: 'Pinned', isNew: 'New', photo: 'Photo',
@@ -575,11 +597,18 @@ const STR = {
     adminBanner: 'وضع الأدمن. اضغط على أي موعد أو إعلان لتعديله، أو استخدم زر + للنشر.',
     quiz: 'كويز', assignment: 'أسايمنت', exam: 'امتحان', notice: 'إعلان',
     quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الامتحانات',
-    lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', submitBy: d => `التسليم قبل ${d}`,
+    lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
     heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
     finalsUp: 'تم نشر جدول الامتحانات النهائية',
     remindCardTitle: 'فعّل التذكيرات على موبايلك', remindCardSub: 'قبل الكويزات والأسايمنتات والامتحانات، في الوقت الذي تختاره.', hide: 'إخفاء',
+    installCardTitle: 'ثبّت تطبيق FCIS', installCardSub: 'إشعارات أفضل عشان ما تفوتش حاجة',
+    installTitle: 'ثبّت تطبيق FCIS', installSub: 'مجاني · يستغرق ثوانٍ',
+    benefitNotif: 'إشعارات أفضل، حتى لا يفوتك أي كويز أو أسايمنت أو امتحان وتبقى دائمًا على اطلاع',
+    benefitHome: 'يفتح بملء الشاشة من الشاشة الرئيسية، مثل أي تطبيق', benefitUpdates: 'يتحدّث تلقائيًا، دون تحميل جديد',
+    installBtn: 'تثبيت', notNow: 'ليس الآن', installed: 'تم تثبيت التطبيق. افتحه من الشاشة الرئيسية.', alreadyInstalled: 'ثبّته بالفعل',
+    iosSteps: '<b>على الآيفون:</b><ol><li>اضغط زر <b>المشاركة</b> <span class="share-ic">⬆︎</span> أسفل Safari</li><li>انزل واختر <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>إضافة</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وفعّل التذكيرات من زر ⏰</li></ol>',
+    otherSteps: '<ol><li>افتح قائمة المتصفح (<b>⋮</b> أو <b>⋯</b>)</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وفعّل التذكيرات من زر ⏰</li></ol>',
     latestNotice: 'آخر إعلان', allNotices: 'كل الإعلانات', thisWeek: 'هذا الأسبوع', calendar: 'التقويم',
     nothingThisWeek: 'لا يوجد شيء مطلوب هذا الأسبوع.', bigDates: 'مواعيد مهمة قادمة', openCalendar: 'افتح التقويم', upNext: 'القادم',
     general: 'عام', pinned: 'مثبّت', isNew: 'جديد', photo: 'صورة',
@@ -806,6 +835,49 @@ function openReminders() {
   draw();
 }
 
+/* ---------- Install as an app ----------
+   Android/computers: the browser's own install popup (one tap).
+   iPhone: Apple doesn't allow that, so we show the 3 steps (Share → Add to Home Screen). */
+let installPrompt = null, installHintClosed = false;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (document.getElementById('app')) render(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; store.save('ch_install_closed', true); toast(tr('installed')); render(); });
+const showInstallCard = () => !isStandalone && !installHintClosed && !store.load('ch_install_closed', false);
+
+function openInstall() {
+  const how = installPrompt ? 'prompt' : isIOS ? 'ios' : 'other';
+  const root = showModal(`
+    <div class="install-head"><img src="icon-192.png" alt="" width="56" height="56">
+      <div><h2>${tr('installTitle')}</h2><p>${tr('installSub')}</p></div></div>
+    <ul class="benefits">
+      <li><span class="b-ic">${ALARM_SVG}</span><span><b>${tr('benefitNotif')}</b></span></li>
+      <li><span class="b-ic"><i class="ti ti-device-mobile"></i></span><span>${tr('benefitHome')}</span></li>
+      <li><span class="b-ic"><i class="ti ti-refresh"></i></span><span>${tr('benefitUpdates')}</span></li>
+    </ul>
+    ${how === 'ios' ? `<div class="info-box">${tr('iosSteps')}</div>` : how === 'other' ? `<div class="info-box">${tr('otherSteps')}</div>` : ''}
+    <div class="actions">
+      ${how !== 'prompt' ? `<button class="btn" id="didInstall"><i class="ti ti-check"></i>${tr('alreadyInstalled')}</button>` : ''}
+      <span class="sp"></span>
+      <button class="btn" id="cancel">${how === 'prompt' ? tr('notNow') : tr('close')}</button>
+      ${how === 'prompt' ? `<button class="btn primary" id="doInstall"><i class="ti ti-download"></i>${tr('installBtn')}</button>` : ''}</div>`);
+  root.querySelector('#cancel').onclick = closeModal;
+  // iPhone (and some browsers) never tell the website it was installed, so the student can confirm it here.
+  const did = root.querySelector('#didInstall');
+  if (did) did.onclick = () => { store.save('ch_install_closed', true); closeModal(); render(); };
+  const go = root.querySelector('#doInstall');
+  if (go) go.onclick = async () => {
+    const p = installPrompt; if (!p) return closeModal();
+    p.prompt();
+    try { await p.userChoice; } catch {}
+    installPrompt = null; closeModal(); render();
+  };
+}
+
+/* ---------- Unread count on the app icon (installed app, Android + iPhone) ---------- */
+function updateAppBadge(n) {
+  if (!('setAppBadge' in navigator)) return;
+  (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+
 /* ---------- Text with clickable links ----------
    Keeps line breaks, lets each line pick its own direction (Arabic right-to-left, English left-to-right),
    and turns https://… and www.… into links that open in a new tab. */
@@ -954,7 +1026,11 @@ function viewHome() {
   return header() + hero + `
     <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
     ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${tr('finalsUp')}</b><span dir="auto">${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
-    ${!remindPrefs.on && !store.load('ch_remind_hint_closed', false) && !remindHintClosed ? `<button class="remind-card" id="remindCard">
+    ${showInstallCard() ? `<button class="remind-card install-card" id="installCard">
+        <span class="ic"><i class="ti ti-download"></i></span>
+        <span><b>${tr('installCardTitle')}</b><span class="s">${tr('installCardSub')}</span></span>
+        <span class="x" id="installHintX" aria-label="${tr('hide')}">×</span></button>`
+    : !remindPrefs.on && !store.load('ch_remind_hint_closed', false) && !remindHintClosed ? `<button class="remind-card" id="remindCard">
         <span class="ic">${ALARM_SVG}</span>
         <span><b>${tr('remindCardTitle')}</b><span class="s">${tr('remindCardSub')}</span></span>
         <span class="x" id="remindHintX" aria-label="${tr('hide')}">×</span></button>` : ''}
@@ -1073,6 +1149,7 @@ function render() {
     : state.tab === 'notices' ? viewNotices()
     : state.tab === 'subjects' ? viewSubjects() : viewHome();
   const u = unreadCount();
+  updateAppBadge(u);
   const tabs = [['home', 'home', tr('home')], ['notices', 'bell', tr('notices')]];
   const onPage = !state.subjectId;
   document.getElementById('tabs').innerHTML = tabs.map(([k, ic, l]) =>
@@ -1395,6 +1472,8 @@ document.addEventListener('click', e => {
   if (t.closest('a.lnk')) return; // links open normally (new tab), even inside clickable cards
   const ph = t.closest('[data-photo]'); if (ph) return openViewer(ph.dataset.photo);
   if (t.closest('#remindHintX')) { remindHintClosed = true; store.save('ch_remind_hint_closed', true); return render(); }
+  if (t.closest('#installHintX')) { installHintClosed = true; store.save('ch_install_closed', true); return render(); }
+  if (t.closest('#installCard')) return openInstall();
   if (t.closest('#remindBtn') || t.closest('#remindCard')) return openReminders();
   if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
   if (t.closest('#newFinal') && state.admin) return openFinalsComposer();
