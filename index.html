@@ -892,6 +892,23 @@ function openInstall() {
   };
 }
 
+/* ---------- Visitor count (GoatCounter) ----------
+   Sends one anonymous "visit" per page load: no cookies, no names, no outside script.
+   Installed-app visits are counted under "/installed-app" so you can see how many use the app. */
+function countVisit() {
+  const code = CFG.goatcounter;
+  if (!code || !/github\.io$/.test(location.hostname)) return;   // only count the real site, not tests
+  const app = isStandalone;
+  const q = new URLSearchParams({
+    p: app ? '/installed-app' : '/',
+    t: app ? 'FCIS (installed app)' : 'FCIS (browser)',
+    r: document.referrer || '',
+    s: [screen.width, screen.height, window.devicePixelRatio || 1].join(','),
+    rnd: Math.random().toString(36).slice(2),
+  });
+  new Image().src = `https://${encodeURIComponent(code)}.goatcounter.com/count?${q}`;
+}
+
 /* ---------- Unread count on the app icon (installed app, Android + iPhone) ---------- */
 function updateAppBadge(n) {
   if (!('setAppBadge' in navigator)) return;
@@ -1527,6 +1544,7 @@ document.addEventListener('keydown', e => {
 /* ---------- Start ---------- */
 (async function start() {
   render();
+  try { countVisit(); } catch {}
   await refresh();
   const who = await api.checkAdmin().catch(() => null);
   state.admin = !!who; state.adminEmail = who || '';
