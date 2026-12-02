@@ -574,9 +574,9 @@ const STR = {
     remPickTime: 'Pick at least one time to be reminded.', remPickThing: 'Pick at least one thing to be reminded about.',
     remNotAllowed: "Notifications weren't allowed. Allow them for this site in your settings, then try again.",
     remFailed: "Couldn't turn on reminders. Check your internet connection and try again.", remOn: 'Reminders on', remOff: 'Reminders off',
-    loginIntro: "Only class reps can post and edit. Students don't need to log in.", email: 'Email', password: 'Password', pwPh: 'Your admin password',
-    demoLogin: 'Demo mode: any email works with the password "admin". Real accounts are used once the database is connected.',
-    logIn: 'Log in', loggingIn: 'Logging in…', enterEmailPw: 'Enter your email and password.', wrongPw: "That email or password isn't right.",
+    loginIntro: "Only class reps can post and edit. Students don't need to log in.", email: 'Email', username: 'Username', password: 'Password', pwPh: 'Your admin password',
+    demoLogin: 'Demo mode: any username works with the password "admin". Real accounts are used once the database is connected.',
+    logIn: 'Log in', loggingIn: 'Logging in…', enterEmailPw: 'Enter your username and password.', wrongPw: "That username or password isn't right.",
     cantLogin: "Couldn't log in. Check your internet connection.", notAdmin: "This account isn't an admin. Ask another admin to add you.",
     loggedIn: 'Logged in as admin', loggedOut: 'Logged out', loggedInAs: e => `Logged in as ${e}`, demoChanges: 'Demo mode: changes are saved only on this device.',
     postDeadline: 'Post a deadline or notice', uploadFinal: 'Upload final exam timetable', manageSubjects: 'Manage subjects', logOut: 'Log out',
@@ -648,9 +648,9 @@ const STR = {
     remPickTime: 'اختر وقتًا واحدًا على الأقل للتذكير.', remPickThing: 'اختر شيئًا واحدًا على الأقل للتذكير به.',
     remNotAllowed: 'لم يتم السماح بالإشعارات. اسمح بها لهذا الموقع من الإعدادات، ثم حاول مرة أخرى.',
     remFailed: 'تعذّر تفعيل التذكيرات. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', remOn: 'تم تفعيل التذكيرات', remOff: 'تم إيقاف التذكيرات',
-    loginIntro: 'النشر والتعديل لممثلي الدفعة فقط. الطلاب لا يحتاجون لتسجيل الدخول.', email: 'البريد الإلكتروني', password: 'كلمة المرور', pwPh: 'كلمة مرور الأدمن',
-    demoLogin: 'وضع التجربة: أي بريد يعمل مع كلمة المرور "admin". الحسابات الحقيقية تُستخدم بعد ربط قاعدة البيانات.',
-    logIn: 'دخول', loggingIn: 'جارٍ الدخول…', enterEmailPw: 'أدخل البريد الإلكتروني وكلمة المرور.', wrongPw: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    loginIntro: 'النشر والتعديل لممثلي الدفعة فقط. الطلاب لا يحتاجون لتسجيل الدخول.', email: 'البريد الإلكتروني', username: 'اسم المستخدم', password: 'كلمة المرور', pwPh: 'كلمة مرور الأدمن',
+    demoLogin: 'وضع التجربة: أي اسم مستخدم يعمل مع كلمة المرور "admin". الحسابات الحقيقية تُستخدم بعد ربط قاعدة البيانات.',
+    logIn: 'دخول', loggingIn: 'جارٍ الدخول…', enterEmailPw: 'أدخل اسم المستخدم وكلمة المرور.', wrongPw: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
     cantLogin: 'تعذّر الدخول. تأكد من اتصالك بالإنترنت.', notAdmin: 'هذا الحساب ليس أدمن. اطلب من أدمن آخر إضافتك.',
     loggedIn: 'تم الدخول كأدمن', loggedOut: 'تم تسجيل الخروج', loggedInAs: e => `مسجّل الدخول باسم ${e}`, demoChanges: 'وضع التجربة: التغييرات تُحفظ على هذا الجهاز فقط.',
     postDeadline: 'نشر موعد أو إعلان', uploadFinal: 'رفع جدول الامتحانات النهائية', manageSubjects: 'إدارة المواد', logOut: 'تسجيل الخروج',
@@ -1265,13 +1265,19 @@ const pad = n => String(n).padStart(2, '0');
 const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const toTimeInput = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/* ---------- Admin login ---------- */
+/* ---------- Admin login ----------
+   Admins type a short username (e.g. "ahmed"). Supabase needs an email behind the scenes,
+   so "ahmed" becomes "ahmed@fcis-admin.example.com" (a reserved, never-used address; no email is ever sent).
+   Typing a full email still works, for older accounts. */
+const ADMIN_DOMAIN = 'fcis-admin.example.com';
+const usernameToEmail = u => { u = u.trim().toLowerCase(); return u.includes('@') ? u : `${u}@${ADMIN_DOMAIN}`; };
+const emailToUsername = e => String(e || '').endsWith('@' + ADMIN_DOMAIN) ? e.split('@')[0] : e;
 function openLogin() {
   const root = showModal(`
     <h2>${tr('adminLogin')}</h2>
     <p style="color:var(--muted);font-size:14px;margin:-6px 0 18px;line-height:1.5">${tr('loginIntro')}</p>
-    <label class="lbl" for="em">${tr('email')}</label>
-    <input class="field" id="em" type="email" dir="ltr" placeholder="rep@example.com" autocomplete="username">
+    <label class="lbl" for="em">${tr('username')}</label>
+    <input class="field" id="em" type="text" dir="ltr" placeholder="ahmed" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
     <label class="lbl" for="pw">${tr('password')}</label>
     <input class="field" id="pw" type="password" placeholder="${tr('pwPh')}" autocomplete="current-password">
     <div class="err" id="err" hidden></div>
@@ -1282,7 +1288,7 @@ function openLogin() {
   const go = async () => {
     if (!em.value.trim() || !pw.value) return fail(tr('enterEmailPw'));
     btn.disabled = true; btn.textContent = tr('loggingIn');
-    try { await api.signIn(em.value.trim(), pw.value); }
+    try { await api.signIn(usernameToEmail(em.value), pw.value); }
     catch (e) { return fail(/invalid/i.test(e.message) ? tr('wrongPw') : tr('cantLogin')); }
     const who = await api.checkAdmin().catch(() => null);
     if (!who) { await api.signOut(); return fail(tr('notAdmin')); }
@@ -1302,7 +1308,7 @@ function openAdminMenu() {
   const item = 'style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"';
   const root = showModal(`
     <h2>${tr('admin')}</h2>
-    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? tr('loggedInAs', `<bdi>${esc(state.adminEmail)}</bdi>`) : tr('demoChanges')}</p>
+    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? tr('loggedInAs', `<bdi>${esc(emailToUsername(state.adminEmail))}</bdi>`) : tr('demoChanges')}</p>
     <div style="display:grid;gap:8px">
       <button class="btn" data-compose="quiz" ${item}><i class="ti ti-plus"></i>${tr('postDeadline')}</button>
       <button class="btn" id="newFinal" ${item}><i class="ti ti-upload"></i>${tr('uploadFinal')}</button>
