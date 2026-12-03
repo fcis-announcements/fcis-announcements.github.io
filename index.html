@@ -69,6 +69,21 @@
   .row.featured:only-child { border-radius: 18px; }
   .up-tag { display: inline-block; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; margin-right: 8px; vertical-align: 2px; }
   .hero .type { position: absolute; top: 18px; right: 18px; background: rgba(0,0,0,.22); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .hero.multi { padding-top: 30px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .hero.multi .type { top: 28px; }
+  .hero-segs { position: absolute; top: 12px; left: 20px; right: 20px; display: flex; gap: 4px; }
+  .hero-segs span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+  .hero-segs i { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+  .hero-segs .done i { width: 100%; }
+  .hero-segs .now i { animation: heroFill 5s linear forwards; }
+  .hero.paused .hero-segs .now i, body.bg-tab .hero-segs .now i, body:has(#modalRoot:not(:empty)) .hero-segs .now i { animation-play-state: paused; }
+  .hero.multi .hero-body { animation: heroIn .3s ease-out; }
+  @keyframes heroFill { from { width: 0; } to { width: 100%; } }
+  @keyframes heroIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-segs .now i { animation: none; width: 100%; }
+    .hero.multi .hero-body { animation: none; }
+  }
   .hero.empty { background: var(--card); color: var(--muted); text-align: center; padding: 30px; }
 
   /* Pills */
@@ -533,7 +548,7 @@ const STR = {
     adminBanner: 'Admin mode. Tap any deadline or notice to edit it, or use the + button to post.',
     quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam', notice: 'Notice',
     quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Exams',
-    lastDay: 'Last day to submit', nextUp: 'Next up', submitBy: d => `Deadline: ${d}`,
+    lastDay: 'Last day to submit', nextUp: 'Next up', comingUp: 'Coming up', heroOf: (a, b) => `Task ${a} of ${b}`, submitBy: d => `Deadline: ${d}`,
     nothingDueHero: 'Nothing due. Enjoy the break.',
     heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
     finalsUp: 'Final exam timetable is up',
@@ -608,7 +623,7 @@ const STR = {
     adminBanner: 'وضع الأدمن. اضغط على أي موعد أو إعلان لتعديله، أو استخدم زر + للنشر.',
     quiz: 'كويز', assignment: 'أسايمنت', exam: 'امتحان', notice: 'إعلان',
     quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الامتحانات',
-    lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', submitBy: d => `الموعد النهائي: ${d}`,
+    lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', comingUp: 'بعد كده', heroOf: (a, b) => `مهمة ${a} من ${b}`, submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
     heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
     finalsUp: 'تم نشر جدول الامتحانات النهائية',
@@ -1047,6 +1062,55 @@ function heroMore(e) {
   return `<span class="hero-more"><i class="ti ti-${n ? 'link' : 'file-text'}" aria-hidden="true"></i>${label} ${fwd()}</span>`;
 }
 
+// Big card on Home: shows one task at a time and moves to the next every 5 seconds, with a line per task
+// (like stories). Tap the sides to go back or skip, hold to pause, tap the middle to open the task.
+const HERO_MAX = 5;
+let heroItems = [], heroId = null;
+function heroHTML(i) {
+  const e = heroItems[i], s = subj(e.subjectId), multi = heroItems.length > 1;
+  heroId = e.id;
+  const kicker = e.type === 'assignment' ? tr('lastDay') : i === 0 ? tr('nextUp') : tr('comingUp');
+  return `<div class="hero ${multi ? 'multi' : ''}" data-event="${e.id}" data-hero="${i}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer"
+      ${multi ? `aria-label="${esc(tr('heroOf', i + 1, heroItems.length))}"` : ''}>
+      ${multi ? `<div class="hero-segs" aria-hidden="true">${heroItems.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"><i></i></span>`).join('')}</div>` : ''}
+      <div class="hero-body">
+      <div class="type">${TYPES[e.type]}</div>
+      <div class="kicker">${kicker} · <bdi>${esc(s.name)}</bdi></div>
+      <div class="ttl" dir="auto">${esc(e.title)}</div>
+      <div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>
+      <div class="sub">${e.type === 'assignment' ? tr('submitBy', whenShort(e.due)) : whenLine(e)}</div>
+      ${heroMore(e)}</div></div>`;
+}
+function heroGo(step) {
+  const el = document.querySelector('.hero.multi');
+  if (!el || !heroItems.length) return;
+  const n = heroItems.length, i = (Number(el.dataset.hero) + step + n) % n;
+  el.outerHTML = heroHTML(i);
+}
+// The line filling up ends → next task.
+document.addEventListener('animationend', e => { if (e.animationName === 'heroFill') heroGo(1); });
+// Holding a finger (or the mouse) on the card pauses it; a long hold doesn't count as a tap.
+let heroHoldAt = 0, heroHeld = false;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.hero.multi'); if (!h) return;
+  heroHoldAt = Date.now(); heroHeld = false; h.classList.add('paused');
+});
+const heroRelease = () => { const h = document.querySelector('.hero.multi.paused'); if (!h) return; h.classList.remove('paused'); heroHeld = Date.now() - heroHoldAt > 400; };
+document.addEventListener('pointerup', heroRelease);
+document.addEventListener('pointercancel', heroRelease);
+// Not moving while the site is in the background.
+document.addEventListener('visibilitychange', () => document.body.classList.toggle('bg-tab', document.hidden));
+// Returns true if the tap was handled (side tap or end of a hold).
+function heroTap(h, ev) {
+  if (heroHeld) { heroHeld = false; return true; }
+  if (!ev.detail) return false; // Enter key: open the task
+  const r = h.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width;
+  if (x > 0.3 && x < 0.7) return false; // middle: open the task
+  if (ev.target.closest('.hero-more')) return false;
+  heroGo((x >= 0.7) !== isRTL() ? 1 : -1); // right side = next (left side in Arabic)
+  return true;
+}
+
 /* ---------- Views ---------- */
 function viewHome() {
   const up = upcoming(), next = up[0];
@@ -1054,17 +1118,10 @@ function viewHome() {
   const thisWeek = up.filter((e, i) => i === 0 || dayDiff(e.due) <= 7);
   const bigDates = up.filter(e => e.type === 'exam' && dayDiff(e.due) > 7).slice(0, 3);
   const latest = liveNotices().sort((a, b) => new Date(b.posted) - new Date(a.posted))[0];
-  let hero;
-  if (next) {
-    const s = subj(next.subjectId);
-    hero = `<div class="hero" data-event="${next.id}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer">
-      <div class="type">${TYPES[next.type]}</div>
-      <div class="kicker">${next.type === 'assignment' ? tr('lastDay') : tr('nextUp')} · <bdi>${esc(s.name)}</bdi></div>
-      <div class="ttl" dir="auto">${esc(next.title)}</div>
-      <div class="cd" id="cd" data-due="${next.due}">${countdownHTML(next.due)}</div>
-      <div class="sub">${next.type === 'assignment' ? tr('submitBy', whenShort(next.due)) : whenLine(next)}</div>
-      ${heroMore(next)}</div>`;
-  } else hero = `<div class="hero empty">${tr('nothingDueHero')}</div>`;
+  // The big card rotates through up to 5 of this week's tasks (the first one always, even if later).
+  heroItems = thisWeek.slice(0, HERO_MAX);
+  const keep = heroItems.findIndex(e => e.id === heroId);
+  const hero = next ? heroHTML(keep < 0 ? 0 : keep) : `<div class="hero empty">${tr('nothingDueHero')}</div>`;
 
   return header() + hero + `
     <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
@@ -1535,6 +1592,7 @@ document.addEventListener('click', e => {
   if (t.closest('#newFinal') && state.admin) return openFinalsComposer();
   const fe = t.closest('[data-final]'); if (fe && state.admin) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
   const cp = t.closest('[data-compose]'); if (cp && state.admin) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
+  const hm = t.closest('.hero.multi'); if (hm && heroTap(hm, e)) return;
   const ev = t.closest('[data-event]');
   if (ev) { const item = events.find(x => x.id === ev.dataset.event); return state.admin ? openComposer(null, item) : openDetail(item); }
   const nt = t.closest('[data-notice]');
