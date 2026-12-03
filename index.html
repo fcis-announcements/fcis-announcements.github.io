@@ -385,9 +385,23 @@ let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminE
   month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
 
 const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
-const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null });
-const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [] });
-const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted });
+// Translated copies: titleAr/xAr for posts written in English, titleEn/xEn for posts written in Arabic.
+const trCols = (r, f) => ({ titleAr: r.title_ar || '', [f + 'Ar']: r[f + '_ar'] || '', titleEn: r.title_en || '', [f + 'En']: r[f + '_en'] || '' });
+const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, ...trCols(r, 'details') });
+const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [], ...trCols(r, 'body') });
+const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted, ...trCols(r, 'note') });
+// An admin's text in the reader's language: the translated copy when there is one, otherwise the original.
+const loc = (item, field) => item?.[field + (isRTL() ? 'Ar' : 'En')] || item?.[field] || '';
+// Adds the translation columns to a database row only when the caller sent them (keeps older setups working).
+function withTr(row, x, field) {
+  if (!('trTo' in x)) return row;
+  for (const l of ['ar', 'en']) {
+    const on = x.trTo === l;
+    row['title_' + l] = on && x.trTitle || null;
+    row[field + '_' + l] = on && x.trText || null;
+  }
+  return row;
+}
 
 // A photo is stored as a file path in the "photos" bucket (or, in demo mode, as the image data itself).
 const photoUrl = p => /^(data|blob):/.test(p) || !sb ? p : sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
@@ -444,7 +458,7 @@ const liveApi = {
     finals = f.error ? [] : f.data.map(fromFinal); // finals table may not exist yet on older setups
   },
   saveFinal(x) {
-    const row = { title: x.title, note: x.note, photos: x.photos };
+    const row = withTr({ title: x.title, note: x.note, photos: x.photos }, x, 'note');
     return x.id ? write(sb.from('finals').update(row).eq('id', x.id)) : write(sb.from('finals').insert(row));
   },
   async uploadPhoto(blob) {
@@ -459,16 +473,24 @@ const liveApi = {
     : write(sb.from('subjects').update({ name: x.name, code: x.code, color: x.color }).eq('id', x.id)),
   deleteSubject: id => write(sb.from('subjects').delete().eq('id', id)),
   saveEvent(x) {
-    const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null };
+    const row = withTr({ subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null }, x, 'details');
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
-    const row = { subject_id: x.subjectId || null, title: x.title, body: x.body, pinned: x.pinned };
+    const row = withTr({ subject_id: x.subjectId || null, title: x.title, body: x.body, pinned: x.pinned }, x, 'body');
     if (x.photos?.length || x.id) row.photos = x.photos || []; // only send when used, so older databases keep working
     if (x.posted) row.posted = x.posted;
     return x.id ? write(sb.from('notices').update(row).eq('id', x.id)) : write(sb.from('notices').insert(row));
   },
   deleteItem: (table, id) => write(sb.from(table).delete().eq('id', id)),
+  // Sends up to 10 {title, text, to} items to the "translate" server function; returns the translations in the same order.
+  async translate(items) {
+    const { data, error } = await sb.functions.invoke('translate', { body: { items, keep: subjects.flatMap(s => [s.name, s.code]) } });
+    if (error || !data?.items) throw error || new Error('translate failed');
+    return data.items;
+  },
+  // Saves only the translated copy of an existing item (used by "Translate old posts").
+  saveTranslation: (table, id, field, to, title, text) => write(sb.from(table).update(withTr({}, { trTo: to, trTitle: title, trText: text }, field)).eq('id', id)),
   async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
   async signOut() { await sb.auth.signOut(); },
   async checkAdmin() {
@@ -480,6 +502,13 @@ const liveApi = {
   },
 };
 
+// Demo mode keeps items in memory with the same translated-copy fields as fromEvent/fromNotice/fromFinal.
+function demoTr(x, field) {
+  if (!('trTo' in x)) return {};
+  const r = withTr({}, x, field), out = {};
+  for (const l of ['ar', 'en']) { const L = l === 'ar' ? 'Ar' : 'En'; out['title' + L] = r['title_' + l] || ''; out[field + L] = r[field + '_' + l] || ''; }
+  return out;
+}
 const demoApi = {
   persist() { store.save('ch_subjects_v2', subjects); store.save('ch_events_v1', events); store.save('ch_notices_v1', notices); store.save('ch_finals_v1', finals); },
   async loadAll() {
@@ -488,17 +517,28 @@ const demoApi = {
     finals = store.load('ch_finals_v1', []);
     this.loaded = true;
   },
-  async saveFinal(x) { const id = x.id || 'f' + Date.now(); finals = finals.filter(f => f.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
+  async saveFinal(x) { const id = x.id || 'f' + Date.now(); finals = finals.filter(f => f.id !== id).concat({ ...x, ...demoTr(x, 'note'), id, posted: x.posted || new Date().toISOString() }); this.persist(); },
   uploadPhoto: blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }),
   async removePhotos() {},
   async saveSubject(x, isNew) { subjects = isNew ? [...subjects, { ...x, id: 's' + Date.now() }] : subjects.map(s => s.id === x.id ? { ...x } : s); this.persist(); },
   async deleteSubject(id) { subjects = subjects.filter(s => s.id !== id); events = events.filter(e => e.subjectId !== id); notices = notices.filter(n => n.subjectId !== id); this.persist(); },
-  async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, id }); this.persist(); },
-  async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
+  async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, ...demoTr(x, 'details'), id }); this.persist(); },
+  async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, ...demoTr(x, 'body'), id, posted: x.posted || new Date().toISOString() }); this.persist(); },
   async deleteItem(table, id) {
     if (table === 'events') events = events.filter(e => e.id !== id);
     else if (table === 'finals') finals = finals.filter(f => f.id !== id);
     else notices = notices.filter(n => n.id !== id);
+    this.persist();
+  },
+  // Demo only: a fake "translation" so the screens can be tried without the server.
+  async translate(items) {
+    await new Promise(r => setTimeout(r, 600));
+    const tag = to => to === 'ar' ? 'ترجمة: ' : 'Translated: ';
+    return items.map(x => ({ title: x.title ? tag(x.to) + x.title : '', text: x.text ? tag(x.to) + x.text : '' }));
+  },
+  async saveTranslation(table, id, field, to, title, text) {
+    const it = { events, notices, finals }[table].find(x => x.id === id);
+    if (it) Object.assign(it, demoTr({ trTo: to, trTitle: title, trText: text }, field));
     this.persist();
   },
   // Demo only: NOT secure. Real accounts are used once config.js is filled in.
@@ -971,7 +1011,7 @@ function eventRow(e, showSubject = true, featured = false) {
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span></div>
+      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(loc(e, 'title'))}</span></div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
     <div class="left ${hot ? 'hot' : ''}">${leftBox(e.due)}</div>
@@ -985,11 +1025,11 @@ function noticeCard(n, compact = false) {
   if (compact) {
     // Home page version: title, 2 lines of text, small photo thumbnail. Tap to open all notices.
     const photos = n.photos || [];
-    const body = (n.body || '').trim();
+    const body = loc(n, 'body').trim();
     return `<div class="notice compact click" data-go="notices" role="button" tabindex="0">
       <div class="cbody">
         <div class="head">${chip}<span>${timeAgo(n.posted)}</span>${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}</div>
-        <p class="nt" dir="auto">${esc(n.title)}</p>
+        <p class="nt" dir="auto">${esc(loc(n, 'title'))}</p>
         ${body.length > 1 ? `<p class="nb clamp" dir="auto">${esc(body)}</p>` : ''}
       </div>
       ${photos.length ? `<div class="thumb">
@@ -1004,8 +1044,8 @@ function noticeCard(n, compact = false) {
       ${n.pinned ? `<span>${tr('pinned')}</span> · ` : ''}<span>${timeAgo(n.posted)}</span>
       ${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}
     </div>
-    <p class="nt" dir="auto">${esc(n.title)}</p>
-    <div class="nb">${richText(n.body)}</div>
+    <p class="nt" dir="auto">${esc(loc(n, 'title'))}</p>
+    <div class="nb">${richText(loc(n, 'body'))}</div>
     ${photosHTML(n.photos)}
   </div>`;
 }
@@ -1036,7 +1076,7 @@ const fwd = () => isRTL() ? '‹' : '›';
 // Button on the big card: "Open link" / "Open 2 links" / "View details", instead of squeezing the text in.
 function heroMore(e) {
   if (!e.details) return '';
-  const n = (e.details.match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
+  const n = (loc(e, 'details').match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
   const label = n ? tr('heroLinks', n) : tr('viewDetails');
   return `<span class="hero-more"><i class="ti ti-${n ? 'link' : 'file-text'}" aria-hidden="true"></i>${label} ${fwd()}</span>`;
 }
@@ -1054,7 +1094,7 @@ function viewHome() {
     hero = `<div class="hero" data-event="${next.id}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer">
       <div class="type">${TYPES[next.type]}</div>
       <div class="kicker">${next.type === 'assignment' ? tr('lastDay') : tr('nextUp')} · <bdi>${esc(s.name)}</bdi></div>
-      <div class="ttl" dir="auto">${esc(next.title)}</div>
+      <div class="ttl" dir="auto">${esc(loc(next, 'title'))}</div>
       <div class="cd" id="cd" data-due="${next.due}">${countdownHTML(next.due)}</div>
       <div class="sub">${next.type === 'assignment' ? tr('submitBy', whenShort(next.due)) : whenLine(next)}</div>
       ${heroMore(next)}</div>`;
@@ -1128,9 +1168,9 @@ function viewFinals() {
     ${state.admin ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>${tr('uploadTimetable')}</button>` : ''}
     ${list.length ? list.map(f => `<div class="final">
         ${state.admin ? `<button class="edit-btn" data-final="${f.id}" aria-label="${tr('edit')}"><i class="ti ti-pencil"></i></button>` : ''}
-        <p class="ft" dir="auto">${esc(f.title)}</p>
+        <p class="ft" dir="auto">${esc(loc(f, 'title'))}</p>
         <div class="fm">${tr('postedAgo', isRTL() ? timeAgo(f.posted) : timeAgo(f.posted).toLowerCase())} · ${tr('tapZoom')}</div>
-        ${f.note ? `<div class="fn">${richText(f.note)}</div>` : ''}
+        ${f.note ? `<div class="fn">${richText(loc(f, 'note'))}</div>` : ''}
         ${photosHTML(f.photos)}
       </div>`).join('')
     : `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">${tr('finalsEmpty')}</div>`}
@@ -1292,7 +1332,7 @@ function openLogin() {
     catch (e) { return fail(/invalid/i.test(e.message) ? tr('wrongPw') : tr('cantLogin')); }
     const who = await api.checkAdmin().catch(() => null);
     if (!who) { await api.signOut(); return fail(tr('notAdmin')); }
-    state.admin = true; state.adminEmail = who; closeModal(); render(); toast(tr('loggedIn'));
+    state.admin = true; state.adminEmail = who; closeModal(); render(); toast(tr('loggedIn')); translateMissing();
   };
   em.oninput = pw.oninput = () => { err.hidden = true; };
   pw.onkeydown = em.onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -1317,6 +1357,58 @@ function openAdminMenu() {
     </div>`);
   root.querySelector('#logout').onclick = logout;
 }
+/* ---------- Automatic translation (admins never see it) ----------
+   English posts get an Arabic copy; Arabic posts get an English copy, so each language mode reads fully in its language.
+   It happens when an admin saves. Posts without a copy (older posts, or a translation that failed) are filled in quietly
+   in the background the next time an admin opens the site.
+   draft.ar = { to, title, text, src }. to = 'ar' | 'en' (the copy's language), src = the original it was made from. */
+const arSource = (title, text) => title.trim() + '\n\n' + text.trim();
+// The original's main language decides the direction: more Arabic letters than English ones means it's an Arabic post.
+function targetOf(title, text) {
+  const s = title + ' ' + text;
+  const ar = (s.match(/[؀-ۿ]/g) || []).length, en = (s.match(/[A-Za-z]/g) || []).length;
+  return ar > en ? 'en' : 'ar';
+}
+function arDraft(item, field) {
+  const to = item?.titleAr || item?.[field + 'Ar'] ? 'ar' : item?.titleEn || item?.[field + 'En'] ? 'en' : null;
+  const L = to === 'en' ? 'En' : 'Ar';
+  const title = to ? item['title' + L] || '' : '', text = to ? item[field + L] || '' : '';
+  return { to, title, text, src: to ? arSource(item.title || '', item[field] || '') : '' };
+}
+// Called on save. Re-translates only when the original text changed. Never blocks saving.
+async function ensureArabic(a, title, text) {
+  title = title.trim(); text = text.trim();
+  if (!title || a.src === arSource(title, text)) return;
+  try {
+    const to = targetOf(title, text);
+    const [r] = await api.translate([{ title, text, to }]);
+    Object.assign(a, { to, title: r.title || '', text: r.text || '', src: arSource(title, text) });
+  } catch (err) { console.error(err); Object.assign(a, { to: null, title: '', text: '', src: '' }); }
+}
+// Background fill-in for posts that have no translated copy yet, 10 at a time, once per page load. Silent on failure.
+let autoTranslating = false;
+async function translateMissing() {
+  if (autoTranslating || !state.admin) return;
+  const pick = (list, table, field) => list.filter(x => !x.titleAr && !x.titleEn && (x.title || '').trim())
+    .map(it => ({ it, table, field, to: targetOf(it.title || '', it[field] || '') }));
+  const todo = [...pick(notices, 'notices', 'body'), ...pick(upcoming(), 'events', 'details'), ...pick(finals, 'finals', 'note'),
+    ...pick(liveEvents().filter(e => new Date(e.due) <= Date.now()), 'events', 'details')];
+  if (!todo.length) return;
+  autoTranslating = true;
+  let done = 0;
+  try {
+    for (let i = 0; i < todo.length; i += 10) {
+      const batch = todo.slice(i, i + 10);
+      const out = await api.translate(batch.map(b => ({ title: b.it.title || '', text: b.it[b.field] || '', to: b.to })));
+      for (let j = 0; j < batch.length; j++) {
+        const b = batch[j];
+        await api.saveTranslation(b.table, b.it.id, b.field, b.to, out[j].title, out[j].text);
+        done++;
+      }
+    }
+  } catch (err) { console.error('Background translation stopped:', err); }
+  if (done) await refresh();
+}
 
 /* ---------- Composer: post or edit a deadline / notice ---------- */
 function openComposer(kind = 'quiz', item = null, forSubject = null) {
@@ -1334,6 +1426,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     openDate: item?.opensAt ? toDateInput(new Date(item.opensAt)) : toDateInput(new Date()),
     pinned: !!item?.pinned,
     photos: (item?.photos || []).map(path => ({ path })),
+    ar: arDraft(item, item?.type ? 'details' : 'body'),
   };
   const placeholders = { quiz: tr('phQuiz'), assignment: tr('phAssignment'), exam: tr('phExam'), notice: tr('phNotice') };
   const draw = () => {
@@ -1400,16 +1493,20 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       busy(btn, !ev && draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting'));
       const uploaded = [];
       try {
+        await ensureArabic(draft.ar, draft.title, draft.text);
+        btn.textContent = !ev && draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting');
         const oldTable = item ? (item.type ? 'events' : 'notices') : null;
         const newTable = ev ? 'events' : 'notices';
         let id = item?.id || null;
         // Switching between a deadline and a notice moves it to the other table.
         if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
         if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
-          opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null });
+          opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null,
+          trTo: draft.ar.to, trTitle: draft.ar.title.trim(), trText: draft.ar.text.trim() });
         else {
           const photos = await uploadDraftPhotos(draft.photos, uploaded);
-          await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos });
+          await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos,
+            trTo: draft.ar.to, trTitle: draft.ar.title.trim(), trText: draft.ar.text.trim() });
         }
       } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return failSave(btn, label, err); }
       // Delete photo files that were removed from the post.
@@ -1434,7 +1531,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
 /* ---------- Finals: upload or edit an exam timetable ---------- */
 function openFinalsComposer(item = null) {
   const editing = !!item;
-  const draft = { title: item?.title || '', note: item?.note || '', photos: (item?.photos || []).map(path => ({ path })) };
+  const draft = { title: item?.title || '', note: item?.note || '', photos: (item?.photos || []).map(path => ({ path })), ar: arDraft(item, 'note') };
   const draw = () => {
     const root = showModal(`
       <h2>${editing ? tr('editTimetable') : tr('uploadTimetable')}</h2>
@@ -1468,8 +1565,10 @@ function openFinalsComposer(item = null) {
       busy(btn, draft.photos.some(p => p.file) ? tr('uploadingPhotos') : tr('saving'));
       const uploaded = [];
       try {
+        await ensureArabic(draft.ar, draft.title, draft.note);
+        btn.textContent = draft.photos.some(p => p.file) ? tr('uploadingPhotos') : tr('saving');
         const photos = await uploadDraftPhotos(draft.photos, uploaded);
-        await api.saveFinal({ id: item?.id || null, title: draft.title, note: draft.note, photos, posted: item?.posted });
+        await api.saveFinal({ id: item?.id || null, title: draft.title, note: draft.note, photos, posted: item?.posted, trTo: draft.ar.to, trTitle: draft.ar.title.trim(), trText: draft.ar.text.trim() });
       } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return fail(btn, label, err); }
       const kept = draft.photos.filter(p => p.path).map(p => p.path);
       api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
@@ -1494,13 +1593,13 @@ function openDetail(e) {
   const root = showModal(`
     <div class="detail-top" style="background:${col(s)}">
       <div class="k">${isRTL() ? TYPES[e.type] : TYPES[e.type].toUpperCase()} · <bdi>${isRTL() ? esc(s.name) : esc(s.name).toUpperCase()}</bdi></div>
-      <h3 dir="auto">${esc(e.title)}</h3>
+      <h3 dir="auto">${esc(loc(e, 'title'))}</h3>
       ${past ? `<div style="font-weight:600">${tr('passed')}</div>` : `<div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>`}
     </div>
     ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>${tr('starts')}</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : tr('openNow')}</span></div>` : ''}
     <div class="kv"><span>${e.type === 'assignment' ? tr('due') : tr('when')}</span><span>${tr('dateAt', fullDate(e.due), fmtTime(e.due))}</span></div>
     <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
-    ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
+    ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(loc(e, 'details'))}</div></div>` : ''}
     <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
   root.querySelector('#cancel').onclick = closeModal;
 }
@@ -1555,6 +1654,7 @@ document.addEventListener('keydown', e => {
   const who = await api.checkAdmin().catch(() => null);
   state.admin = !!who; state.adminEmail = who || '';
   render();
+  translateMissing(); // admins only: quietly translates any post that has no translated copy yet
   // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
   if (pushSupported && remindPrefs.on && Notification.permission === 'granted' && LIVE && sb && CFG.vapidPublicKey) {
     pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
