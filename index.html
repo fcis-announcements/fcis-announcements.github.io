@@ -122,6 +122,8 @@
   .notice.compact .cbody { flex: 1; min-width: 0; }
   .notice.compact .head { margin-bottom: 4px; }
   .notice.compact .nt { font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notice .nb.collapsed { max-height: 12em; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+  .read-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 4px 0; background: none; border: 0; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
   .notice .nb.clamp { margin-top: 2px; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .notice .thumb { position: relative; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: #fff; }
   .notice .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -240,6 +242,7 @@
   .ph-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; }
   .ph.add { border: 1.5px dashed var(--line); color: var(--muted); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; text-align: center; }
   .ph.add b { font-size: 24px; font-weight: 400; line-height: 1; }
+  .row .clip { font-size: 14px; color: var(--muted); margin-inline-start: 6px; vertical-align: -1px; }
   .ph.pdf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; background: var(--card-2); }
   .ph.pdf .ti { font-size: 28px; color: #FF6B6B; }
   .ph.pdf span { font-size: 10px; line-height: 1.25; color: var(--muted); text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
@@ -414,7 +417,7 @@ let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminE
   month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
 
 const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
-const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null });
+const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, photos: r.photos || [] });
 const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [] });
 const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted });
 
@@ -513,6 +516,7 @@ const liveApi = {
   deleteSubject: id => write(sb.from('subjects').delete().eq('id', id)),
   saveEvent(x) {
     const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null };
+    if (x.photos?.length || x.hadPhotos) row.photos = x.photos || []; // only send when used, so it works before deadline-files-setup.sql
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
@@ -564,7 +568,8 @@ const demoApi = {
 
 const api = LIVE ? liveApi : demoApi;
 const friendlyError = err => err?.badPhoto ? tr('errPhoto') : err?.bigPdf ? tr('errPdfBig')
-  : /mime|not supported|exceeded the maximum/i.test(err?.message || '') ? tr('errPdfOff') : err?.notAllowed ? tr('errNotAllowed') : tr('errSave');
+  : /mime|not supported|exceeded the maximum/i.test(err?.message || '') ? tr('errPdfOff')
+  : /photos.*column|column.*photos/i.test(err?.message || '') ? tr('errEventFilesOff') : err?.notAllowed ? tr('errNotAllowed') : tr('errSave');
 
 async function refresh() {
   try { await api.loadAll(); state.loadError = false; }
@@ -582,11 +587,16 @@ const STR = {
     appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'عربي', switchLang: 'التبديل إلى العربية',
     admin: 'Admin', adminLogin: 'Admin login', reminders: 'Reminders', notices: 'Notices', home: 'Home',
     adminBanner: 'Admin mode. Tap any deadline or notice to edit it, or use the + button to post.',
-    quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam', notice: 'Notice',
-    quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Exams',
+    quiz: 'Quiz', assignment: 'Assignment', exam: 'Mid', notice: 'Notice',
+    quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Mids',
     lastDay: 'Last day to submit', nextUp: 'Next up', comingUp: 'Coming up', heroOf: (a, b) => `Task ${a} of ${b}`, submitBy: d => `Deadline: ${d}`,
     nothingDueHero: 'Nothing due. Enjoy the break.',
     heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
+    viewParts: parts => {
+      const w = { details: () => 'details', link: n => n === 1 ? 'link' : `${n} links`, pdf: n => n === 1 ? 'PDF' : `${n} PDFs`, photo: n => n === 1 ? 'photo' : `${n} photos` };
+      const list = parts.map(([k, n]) => w[k](n));
+      return 'View ' + (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]);
+    },
     finalsUp: 'Final exam timetable is up',
     remindCardTitle: 'Get reminders on your phone', remindCardSub: 'Before quizzes, assignments and exams. You choose when.', hide: 'Hide',
     installCardTitle: 'Install the FCIS app', installCardSub: 'Get better notifications and always stay on track.',
@@ -600,12 +610,12 @@ const STR = {
     nothingThisWeek: 'Nothing due this week.', bigDates: 'Big dates ahead', openCalendar: 'Open calendar', upNext: 'Up next',
     general: 'GENERAL', pinned: 'Pinned', isNew: 'New', photo: 'Photo',
     prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'This month', today: 'Today', tomorrow: 'Tomorrow',
-    legendDue: 'Something due, colored by subject', legendExam: 'Exam day', nothingDay: 'Nothing on this day.',
-    restOf: m => `Rest of ${m}`, nothingMonth: 'Nothing else this month.', allExams: 'All upcoming exams', noExams: 'No exams scheduled.',
+    legendDue: 'Something due, colored by subject', legendExam: 'Mid day', nothingDay: 'Nothing on this day.',
+    restOf: m => `Rest of ${m}`, nothingMonth: 'Nothing else this month.', allExams: 'All upcoming mids', noExams: 'No mids scheduled.',
     noNotices: 'No notices yet.', back: 'Back', finalsTitle: 'Finals', uploadTimetable: 'Upload exam timetable', edit: 'Edit',
     postedAgo: s => `Posted ${s}`, tapZoom: 'tap a photo to zoom',
     finalsEmpty: "The final exam timetable will show up here as soon as it's posted.",
-    upcomingExams: 'Upcoming exams', noExamsYet: 'No exams scheduled yet.',
+    upcomingExams: 'Upcoming mids', noExamsYet: 'No mids scheduled yet.',
     subjects: 'Subjects', done: 'Done', editSubjects: 'Edit subjects', subjectsHint: 'Tap a subject to rename it, change its color, or delete it.',
     typeIn: (ty, left) => `${ty} in ${left}`, nothingDueShort: 'Nothing due', addSubject: 'Add subject',
     subjectCounts: (u, n) => `${u} upcoming · ${n} ${n === 1 ? 'notice' : 'notices'}`, editSubject: 'Edit subject', postFor: c => `Post for ${c}`,
@@ -643,25 +653,30 @@ const STR = {
     pickStart: 'Pick a start date.', startBeforeDue: 'The start date has to be on or before the due date.', pickSubject: 'Pick a subject.',
     uploadingPhotos: 'Uploading photos…', posting: 'Posting…', deleting: 'Deleting…',
     confirmDel: x => `Delete "${x}"? Students won't see it anymore.`, changesSaved: 'Changes saved', posted: 'Posted', deleted: 'Deleted',
-    phQuiz: 'Quiz 4: integrals', phAssignment: 'Lab report: friction', phExam: 'Midterm exam', phNotice: 'Class cancelled on Thursday',
+    phQuiz: 'Quiz 4: integrals', phAssignment: 'Lab report: friction', phExam: 'Physics mid', phNotice: 'Class cancelled on Thursday',
     editTimetable: 'Edit timetable', timetablePh: 'Final exams timetable, first term', timetablePhotos: 'Photos or PDF of the timetable',
     addOnePhoto: 'Add at least one photo.', notesOpt: 'Notes (optional)', notesPh: 'Exams start at 9:00. Bring your student ID.', timetablePosted: 'Timetable posted',
     editSubjectT: 'Edit subject', subjectNamePh: 'Subject name', namePh: 'Organic chemistry', name: 'Name', shortCode: 'Short code', color: 'Color', add: 'Add',
     enterSubjectName: 'Enter a subject name.', confirmDelSubject: x => `Delete "${x}"? All its deadlines and notices will be deleted too. This can't be undone.`,
     subjectAdded: 'Subject added', subjectSaved: 'Subject saved', subjectDeleted: 'Subject deleted',
-    errPhoto: "One of the photos couldn't be read. Try a JPG or PNG photo.", errPdfBig: 'That PDF is bigger than 20 MB. Try a smaller one.', errPdfOff: "PDFs aren't turned on in the database yet. Run pdf-setup.sql in Supabase first.", errNotAllowed: "You're not allowed to do that. Log out and log in again.",
+    errPhoto: "One of the photos couldn't be read. Try a JPG or PNG photo.", errPdfBig: 'That PDF is bigger than 20 MB. Try a smaller one.', errEventFilesOff: "Files on deadlines aren't turned on in the database yet. Run deadline-files-setup.sql in Supabase first.", attached: n => `${n} file${n === 1 ? '' : 's'} attached`, files: 'Files', errPdfOff: "PDFs aren't turned on in the database yet. Run pdf-setup.sql in Supabase first.", errNotAllowed: "You're not allowed to do that. Log out and log in again.",
     errSave: "Couldn't save. Check your internet connection and try again.",
+    readMore: 'Read more', showLess: 'Show less',
     feedback: 'Send feedback', feedbackSub: 'Ideas or problems? Tell us on WhatsApp', feedbackMsg: 'Feedback about FCIS Announcements:\n',
   },
   ar: {
     appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'EN', switchLang: 'Switch to English',
     admin: 'الأدمن', adminLogin: 'دخول الأدمن', reminders: 'التذكيرات', notices: 'الإعلانات', home: 'الرئيسية',
     adminBanner: 'وضع الأدمن. اضغط على أي موعد أو إعلان لتعديله، أو استخدم زر + للنشر.',
-    quiz: 'كويز', assignment: 'أسايمنت', exam: 'امتحان', notice: 'إعلان',
-    quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الامتحانات',
+    quiz: 'كويز', assignment: 'أسايمنت', exam: 'ميد', notice: 'إعلان',
+    quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الميدات',
     lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', comingUp: 'بعد كده', heroOf: (a, b) => `مهمة ${a} من ${b}`, submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
     heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
+    viewParts: parts => {
+      const w = { details: () => 'التفاصيل', link: n => n === 1 ? 'الرابط' : `الروابط (${n})`, pdf: n => n === 1 ? 'ملف PDF' : `ملفات PDF (${n})`, photo: n => n === 1 ? 'الصورة' : `الصور (${n})` };
+      return 'عرض ' + parts.map(([k, n]) => w[k](n)).join(' و');
+    },
     finalsUp: 'تم نشر جدول الامتحانات النهائية',
     remindCardTitle: 'فعّل التذكيرات على موبايلك', remindCardSub: 'قبل الكويزات والأسايمنتات والامتحانات، في الوقت الذي تختاره.', hide: 'إخفاء',
     installCardTitle: 'ثبّت تطبيق FCIS', installCardSub: 'إشعارات أفضل عشان ما تفوتش حاجة',
@@ -675,12 +690,12 @@ const STR = {
     nothingThisWeek: 'لا يوجد شيء مطلوب هذا الأسبوع.', bigDates: 'مواعيد مهمة قادمة', openCalendar: 'افتح التقويم', upNext: 'القادم',
     general: 'عام', pinned: 'مثبّت', isNew: 'جديد', photo: 'صورة',
     prevMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', thisMonth: 'هذا الشهر', today: 'اليوم', tomorrow: 'غدًا',
-    legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم امتحان', nothingDay: 'لا يوجد شيء في هذا اليوم.',
-    restOf: m => `باقي شهر ${m}`, nothingMonth: 'لا يوجد شيء آخر هذا الشهر.', allExams: 'كل الامتحانات القادمة', noExams: 'لا توجد امتحانات مجدولة.',
+    legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم ميد', nothingDay: 'لا يوجد شيء في هذا اليوم.',
+    restOf: m => `باقي شهر ${m}`, nothingMonth: 'لا يوجد شيء آخر هذا الشهر.', allExams: 'كل الميدات القادمة', noExams: 'لا توجد ميدات مجدولة.',
     noNotices: 'لا توجد إعلانات بعد.', back: 'رجوع', finalsTitle: 'الامتحانات النهائية', uploadTimetable: 'رفع جدول الامتحانات', edit: 'تعديل',
     postedAgo: s => `نُشر ${s}`, tapZoom: 'اضغط على الصورة لتكبيرها',
     finalsEmpty: 'سيظهر جدول الامتحانات النهائية هنا فور نشره.',
-    upcomingExams: 'الامتحانات القادمة', noExamsYet: 'لا توجد امتحانات مجدولة بعد.',
+    upcomingExams: 'الميدات القادمة', noExamsYet: 'لا توجد ميدات مجدولة بعد.',
     subjects: 'المواد', done: 'تم', editSubjects: 'تعديل المواد', subjectsHint: 'اضغط على مادة لتغيير اسمها أو لونها أو لحذفها.',
     typeIn: (ty, left) => `${ty} بعد ${left}`, nothingDueShort: 'لا يوجد مطلوب', addSubject: 'إضافة مادة',
     subjectCounts: (u, n) => `${u} قادم · ${n} إعلان`, editSubject: 'تعديل المادة', postFor: c => `نشر لـ ${c}`,
@@ -718,14 +733,15 @@ const STR = {
     pickStart: 'اختر تاريخ البداية.', startBeforeDue: 'يجب أن يكون تاريخ البداية في أو قبل تاريخ التسليم.', pickSubject: 'اختر مادة.',
     uploadingPhotos: 'جارٍ رفع الصور…', posting: 'جارٍ النشر…', deleting: 'جارٍ الحذف…',
     confirmDel: x => `حذف "${x}"؟ لن يراه الطلاب بعد الآن.`, changesSaved: 'تم حفظ التعديلات', posted: 'تم النشر', deleted: 'تم الحذف',
-    phQuiz: 'كويز 4: التكامل', phAssignment: 'تقرير المعمل', phExam: 'امتحان الميدترم', phNotice: 'إلغاء محاضرة الخميس',
+    phQuiz: 'كويز 4: التكامل', phAssignment: 'تقرير المعمل', phExam: 'ميد الفيزياء', phNotice: 'إلغاء محاضرة الخميس',
     editTimetable: 'تعديل الجدول', timetablePh: 'جدول امتحانات الترم الأول', timetablePhotos: 'صور أو PDF للجدول',
     addOnePhoto: 'أضف صورة واحدة على الأقل.', notesOpt: 'ملاحظات (اختياري)', notesPh: 'الامتحانات تبدأ الساعة 9:00. أحضر الكارنيه.', timetablePosted: 'تم نشر الجدول',
     editSubjectT: 'تعديل المادة', subjectNamePh: 'اسم المادة', namePh: 'Organic chemistry', name: 'الاسم', shortCode: 'الاختصار', color: 'اللون', add: 'إضافة',
     enterSubjectName: 'أدخل اسم المادة.', confirmDelSubject: x => `حذف "${x}"؟ سيتم حذف كل مواعيدها وإعلاناتها أيضًا. لا يمكن التراجع عن ذلك.`,
     subjectAdded: 'تمت إضافة المادة', subjectSaved: 'تم حفظ المادة', subjectDeleted: 'تم حذف المادة',
-    errPhoto: 'تعذّرت قراءة إحدى الصور. جرّب صورة JPG أو PNG.', errPdfBig: 'ملف PDF أكبر من 20 ميجابايت. جرّب ملفًا أصغر.', errPdfOff: 'ملفات PDF غير مفعّلة في قاعدة البيانات بعد. شغّل pdf-setup.sql في Supabase أولًا.', errNotAllowed: 'غير مسموح لك بذلك. سجّل الخروج ثم ادخل مرة أخرى.',
+    errPhoto: 'تعذّرت قراءة إحدى الصور. جرّب صورة JPG أو PNG.', errPdfBig: 'ملف PDF أكبر من 20 ميجابايت. جرّب ملفًا أصغر.', errEventFilesOff: 'الملفات على المواعيد غير مفعّلة في قاعدة البيانات بعد. شغّل deadline-files-setup.sql في Supabase أولًا.', attached: n => n === 1 ? 'ملف مرفق' : `${n} ملفات مرفقة`, files: 'الملفات', errPdfOff: 'ملفات PDF غير مفعّلة في قاعدة البيانات بعد. شغّل pdf-setup.sql في Supabase أولًا.', errNotAllowed: 'غير مسموح لك بذلك. سجّل الخروج ثم ادخل مرة أخرى.',
     errSave: 'تعذّر الحفظ. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
+    readMore: 'اقرأ المزيد', showLess: 'عرض أقل',
     feedback: 'ابعت رأيك', feedbackSub: 'عندك فكرة أو مشكلة؟ قولنا على واتساب', feedbackMsg: 'رأيي في FCIS Announcements:\n',
   },
 };
@@ -1034,12 +1050,22 @@ function eventRow(e, showSubject = true, featured = false) {
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span></div>
+      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${e.photos?.length ? `<i class="ti ti-paperclip clip" aria-label="${tr('attached', e.photos.length)}"></i>` : ''}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
     <div class="left ${hot ? 'hot' : ''}">${leftBox(e.due)}</div>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
   </div>`;
+}
+// Long announcements are cut to about 8 lines with a "Read more" button, so older posts stay easy to find.
+const expandedNotices = new Set();
+function noticeBody(n) {
+  const body = n.body || '';
+  const long = body.length > 400 || body.split('\n').length > 8;
+  if (!long) return `<div class="nb">${richText(body)}</div>`;
+  const open = expandedNotices.has(n.id);
+  return `<div class="nb ${open ? '' : 'collapsed'}">${richText(body)}</div>
+    <button class="read-more" data-more="${n.id}" aria-expanded="${open}">${open ? tr('showLess') : tr('readMore')}<i class="ti ti-chevron-${open ? 'up' : 'down'}" aria-hidden="true"></i></button>`;
 }
 function noticeCard(n, compact = false) {
   const s = n.subjectId ? subj(n.subjectId) : null, c = s ? col(s) : '#8F88F0';
@@ -1068,7 +1094,7 @@ function noticeCard(n, compact = false) {
       ${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}
     </div>
     <p class="nt" dir="auto">${esc(n.title)}</p>
-    <div class="nb">${richText(n.body)}</div>
+    ${noticeBody(n)}
     ${photosHTML(n.photos)}
   </div>`;
 }
@@ -1096,12 +1122,16 @@ const LANG_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" style="direction:l
 // Arrows that point "forward" (› in English, ‹ in Arabic).
 const fwd = () => isRTL() ? '‹' : '›';
 
-// Button on the big card: "Open link" / "Open 2 links" / "View details", instead of squeezing the text in.
+// Button on the big card names what's inside: "View details", "View details and PDF", "View details, 2 links and PDF".
 function heroMore(e) {
-  if (!e.details) return '';
-  const n = (e.details.match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
-  const label = n ? tr('heroLinks', n) : tr('viewDetails');
-  return `<span class="hero-more"><i class="ti ti-${n ? 'link' : 'file-text'}" aria-hidden="true"></i>${label} ${fwd()}</span>`;
+  const files = e.photos || [];
+  if (!e.details && !files.length) return '';
+  const links = ((e.details || '').match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
+  const pdfs = files.filter(isPdf).length, photos = files.length - pdfs;
+  const hasText = !!(e.details || '').replace(/(?:https?:\/\/|www\.)\S+/gi, '').trim();
+  const parts = [hasText && ['details', 1], links && ['link', links], pdfs && ['pdf', pdfs], photos && ['photo', photos]].filter(Boolean);
+  const icon = pdfs ? 'file-type-pdf' : links ? 'link' : photos && !hasText ? 'photo' : 'file-text';
+  return `<span class="hero-more"><i class="ti ti-${icon}" aria-hidden="true"></i>${tr('viewParts', parts)} ${fwd()}</span>`;
 }
 
 // Big card on Home: shows one task at a time and moves to the next every 5 seconds, with a line per task
@@ -1474,7 +1504,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       <label class="lbl" for="fx">${ev ? tr('detailsOpt') : tr('message')}</label>
       <textarea class="field" id="fx" dir="auto" placeholder="${ev ? tr('detailsPh') : tr('messagePh')}">${esc(draft.text)}</textarea>
       <div class="err" id="errX" hidden>${tr('writeMessage')}</div>
-      ${!ev ? photoPickerHTML(draft.photos, 4, tr('photosOpt')) : ''}
+      ${photoPickerHTML(draft.photos, 4, tr('photosOpt'))}
       ${!ev ? `<div class="toggle-row"><span>${tr('pinTop')}</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="${tr('pinTop')}"></button></div>` : ''}
       <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
       <div class="actions">
@@ -1489,7 +1519,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     if (ev) { $('#fd').oninput = e => { draft.date = e.target.value; $('#errD').hidden = true; }; $('#fh').oninput = e => { draft.time = e.target.value; $('#errD').hidden = true; }; }
     if (draft.kind === 'assignment') $('#fo').oninput = e => { draft.openDate = e.target.value; $('#errD').hidden = true; };
     if (!ev) $('#pin').onclick = () => { draft.pinned = !draft.pinned; $('#pin').classList.toggle('on', draft.pinned); };
-    if (!ev) bindPhotoPicker(root, draft.photos, 4, draw);
+    bindPhotoPicker(root, draft.photos, 4, draw);
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
       draft.kind = b.dataset.kind;
       if (isEvent(draft.kind) && !draft.subjectId) draft.subjectId = subjects[0]?.id || '';
@@ -1509,7 +1539,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       if (ev && !draft.subjectId) { $('#errSave').textContent = tr('pickSubject'); $('#errSave').hidden = false; ok = false; }
       if (!ok) return;
       const btn = $('#save'), label = btn.textContent;
-      busy(btn, !ev && draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting'));
+      busy(btn, draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting'));
       const uploaded = [];
       try {
         const oldTable = item ? (item.type ? 'events' : 'notices') : null;
@@ -1517,15 +1547,15 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         let id = item?.id || null;
         // Switching between a deadline and a notice moves it to the other table.
         if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
+        const photos = await uploadDraftPhotos(draft.photos, uploaded);
         if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
-          opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null });
+          opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id });
         else {
-          const photos = await uploadDraftPhotos(draft.photos, uploaded);
           await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos });
         }
       } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return failSave(btn, label, err); }
       // Delete photo files that were removed from the post.
-      const kept = ev ? [] : draft.photos.filter(p => p.path).map(p => p.path);
+      const kept = draft.photos.filter(p => p.path).map(p => p.path);
       api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
       closeModal(); await refresh(); toast(editing ? tr('changesSaved') : tr('posted'));
     };
@@ -1613,6 +1643,7 @@ function openDetail(e) {
     <div class="kv"><span>${e.type === 'assignment' ? tr('due') : tr('when')}</span><span>${tr('dateAt', fullDate(e.due), fmtTime(e.due))}</span></div>
     <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
     ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
+    ${e.photos?.length ? `<div class="kv"><span>${tr('files')}</span><div>${photosHTML(e.photos)}</div></div>` : ''}
     <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
   root.querySelector('#cancel').onclick = closeModal;
 }
@@ -1621,6 +1652,8 @@ function openDetail(e) {
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('a.file')) return; // a PDF link opens on its own, without opening the post editor
+  const more = t.closest('[data-more]');
+  if (more) { const id = more.dataset.more; expandedNotices.has(id) ? expandedNotices.delete(id) : expandedNotices.add(id); return render(); }
   if (t.closest('#langBtn')) return setLang(isRTL() ? 'en' : 'ar');
   const go = t.closest('[data-go]');
   if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
