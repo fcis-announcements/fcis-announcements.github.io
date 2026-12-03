@@ -240,6 +240,16 @@
   .ph-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; }
   .ph.add { border: 1.5px dashed var(--line); color: var(--muted); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; text-align: center; }
   .ph.add b { font-size: 24px; font-weight: 400; line-height: 1; }
+  .ph.pdf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; background: var(--card-2); }
+  .ph.pdf .ti { font-size: 28px; color: #FF6B6B; }
+  .ph.pdf span { font-size: 10px; line-height: 1.25; color: var(--muted); text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+  .files { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--card-2); border-radius: 12px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .file .ti-file-type-pdf { font-size: 22px; color: #FF6B6B; flex-shrink: 0; }
+  .file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file .ti-external-link { color: var(--muted); flex-shrink: 0; }
+  .notice .thumb.pdf { background: var(--card-2); display: grid; place-items: center; }
+  .notice .thumb.pdf .ti { font-size: 30px; color: #FF6B6B; }
   .ph-hint { font-size: 12px; color: var(--faint); margin: -10px 0 16px; }
   .viewer { position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 30; overflow: auto; padding: 16px 12px 90px; }
   .viewer img { display: block; width: 100%; max-width: 1400px; margin: 0 auto; border-radius: 8px; background: #fff; }
@@ -410,6 +420,17 @@ const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: 
 
 // A photo is stored as a file path in the "photos" bucket (or, in demo mode, as the image data itself).
 const photoUrl = p => /^(data|blob):/.test(p) || !sb ? p : sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+// PDFs live in the same list and bucket. Their path ends in ".pdf" and carries the file's name:
+// "2026-12/<uuid>.<name, base64url>.pdf", so Arabic names survive.
+const PDF_MAX = 20 * 1024 * 1024;
+const isPdf = p => /\.pdf$/i.test(p) || /^data:application\/pdf/.test(p);
+const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+function pdfName(p) {
+  const m = /[0-9a-f-]{36}\.([A-Za-z0-9_-]+)\.pdf$/i.exec(p || '');
+  if (m) try { return unb64url(m[1]); } catch {}
+  return tr('pdfFile');
+}
 
 // Shrinks a photo before upload: longest side max 2000px (tables stay readable), JPEG ~80% quality.
 async function compressImage(file, maxSide = 2000, quality = 0.8) {
@@ -432,6 +453,12 @@ async function uploadDraftPhotos(list, uploaded) {
   const paths = [];
   for (const p of list) {
     if (p.path) { paths.push(p.path); continue; }
+    if (p.pdf) {
+      if (p.file.size > PDF_MAX) { const e = new Error('PDF too big'); e.bigPdf = true; throw e; }
+      const path = await api.uploadPdf(p.file);
+      uploaded.push(path); paths.push(path);
+      continue;
+    }
     let blob;
     try { blob = await compressImage(p.file); }
     catch { const e = new Error('bad photo'); e.badPhoto = true; throw e; }
@@ -472,6 +499,13 @@ const liveApi = {
     if (error) throw error;
     return path;
   },
+  async uploadPdf(file) {
+    const name = (file.name || 'file.pdf').slice(-80);
+    const path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${b64url(/\.pdf$/i.test(name) ? name : name + '.pdf')}.pdf`;
+    const { error } = await sb.storage.from('photos').upload(path, file, { contentType: 'application/pdf', cacheControl: '31536000' });
+    if (error) throw error;
+    return path;
+  },
   async removePhotos(paths) { if (paths?.length) await sb.storage.from('photos').remove(paths); },
   saveSubject: (x, isNew) => isNew
     ? write(sb.from('subjects').insert({ name: x.name, code: x.code, color: x.color, position: subjects.length + 1 }))
@@ -509,6 +543,7 @@ const demoApi = {
   },
   async saveFinal(x) { const id = x.id || 'f' + Date.now(); finals = finals.filter(f => f.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
   uploadPhoto: blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }),
+  uploadPdf: file => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); }),
   async removePhotos() {},
   async saveSubject(x, isNew) { subjects = isNew ? [...subjects, { ...x, id: 's' + Date.now() }] : subjects.map(s => s.id === x.id ? { ...x } : s); this.persist(); },
   async deleteSubject(id) { subjects = subjects.filter(s => s.id !== id); events = events.filter(e => e.subjectId !== id); notices = notices.filter(n => n.subjectId !== id); this.persist(); },
@@ -528,7 +563,8 @@ const demoApi = {
 };
 
 const api = LIVE ? liveApi : demoApi;
-const friendlyError = err => err?.badPhoto ? tr('errPhoto') : err?.notAllowed ? tr('errNotAllowed') : tr('errSave');
+const friendlyError = err => err?.badPhoto ? tr('errPhoto') : err?.bigPdf ? tr('errPdfBig')
+  : /mime|not supported|exceeded the maximum/i.test(err?.message || '') ? tr('errPdfOff') : err?.notAllowed ? tr('errNotAllowed') : tr('errSave');
 
 async function refresh() {
   try { await api.loadAll(); state.loadError = false; }
@@ -580,7 +616,7 @@ const STR = {
     opensDue: (a, b) => `Opens ${a} · due ${b}`, duePrefix: 'Due ',
     passed: 'This has passed', starts: 'Starts', openNow: ' (open now)', due: 'Due', when: 'When', subject: 'Subject', details: 'Details',
     dateAt: (d, t) => `${d} at ${t}`, close: 'Close', openFull: 'Open full size',
-    addPhoto: 'Add photo', removePhoto: 'Remove photo', photosHint: m => `Up to ${m} photos. They're shrunk automatically before uploading.`,
+    addPhoto: 'Add photo or PDF', removePhoto: 'Remove', photosHint: m => `Up to ${m} photos or PDFs. Photos are shrunk automatically; a PDF can be up to 20 MB.`, pdfFile: 'PDF file',
     remIntro: 'Get a notification with sound on this device before deadlines, even when the site is closed.',
     remIOS: 'On iPhone, reminders only work from the home-screen app:<ol><li>Tap the <b>Share</b> button in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open <b>FCIS</b> from your home screen and come back here</li></ol>',
     remNoSupport: "This browser can't show notifications. Try Chrome, Edge, Firefox or Samsung Internet.",
@@ -603,17 +639,17 @@ const STR = {
     generalWhole: 'General (whole class)', title: 'Title', enterTitle: 'Enter a title.', startDate: 'Start date', dueDate: 'Due date', dueTime: 'Due time',
     date: 'Date', time: 'Time', pickDateTime: 'Pick a date and time.', detailsOpt: 'Details (optional)', message: 'Message',
     detailsPh: 'Room, chapters, how to submit…', messagePh: 'Write the announcement for the class', writeMessage: 'Write a message.',
-    photosOpt: 'Photos (optional)', pinTop: 'Pin to the top', del: 'Delete', saveChanges: 'Save changes',
+    photosOpt: 'Photos or PDFs (optional)', pinTop: 'Pin to the top', del: 'Delete', saveChanges: 'Save changes',
     pickStart: 'Pick a start date.', startBeforeDue: 'The start date has to be on or before the due date.', pickSubject: 'Pick a subject.',
     uploadingPhotos: 'Uploading photos…', posting: 'Posting…', deleting: 'Deleting…',
     confirmDel: x => `Delete "${x}"? Students won't see it anymore.`, changesSaved: 'Changes saved', posted: 'Posted', deleted: 'Deleted',
     phQuiz: 'Quiz 4: integrals', phAssignment: 'Lab report: friction', phExam: 'Midterm exam', phNotice: 'Class cancelled on Thursday',
-    editTimetable: 'Edit timetable', timetablePh: 'Final exams timetable, first term', timetablePhotos: 'Photos of the timetable',
+    editTimetable: 'Edit timetable', timetablePh: 'Final exams timetable, first term', timetablePhotos: 'Photos or PDF of the timetable',
     addOnePhoto: 'Add at least one photo.', notesOpt: 'Notes (optional)', notesPh: 'Exams start at 9:00. Bring your student ID.', timetablePosted: 'Timetable posted',
     editSubjectT: 'Edit subject', subjectNamePh: 'Subject name', namePh: 'Organic chemistry', name: 'Name', shortCode: 'Short code', color: 'Color', add: 'Add',
     enterSubjectName: 'Enter a subject name.', confirmDelSubject: x => `Delete "${x}"? All its deadlines and notices will be deleted too. This can't be undone.`,
     subjectAdded: 'Subject added', subjectSaved: 'Subject saved', subjectDeleted: 'Subject deleted',
-    errPhoto: "One of the photos couldn't be read. Try a JPG or PNG photo.", errNotAllowed: "You're not allowed to do that. Log out and log in again.",
+    errPhoto: "One of the photos couldn't be read. Try a JPG or PNG photo.", errPdfBig: 'That PDF is bigger than 20 MB. Try a smaller one.', errPdfOff: "PDFs aren't turned on in the database yet. Run pdf-setup.sql in Supabase first.", errNotAllowed: "You're not allowed to do that. Log out and log in again.",
     errSave: "Couldn't save. Check your internet connection and try again.",
     feedback: 'Send feedback', feedbackSub: 'Ideas or problems? Tell us on WhatsApp', feedbackMsg: 'Feedback about FCIS Announcements:\n',
   },
@@ -655,7 +691,7 @@ const STR = {
     opensDue: (a, b) => `يبدأ ${a} · التسليم ${b}`, duePrefix: 'التسليم ',
     passed: 'انتهى الموعد', starts: 'البداية', openNow: ' (مفتوح الآن)', due: 'التسليم', when: 'الموعد', subject: 'المادة', details: 'التفاصيل',
     dateAt: (d, t) => `${d} الساعة ${t}`, close: 'إغلاق', openFull: 'فتح بالحجم الكامل',
-    addPhoto: 'إضافة صورة', removePhoto: 'حذف الصورة', photosHint: m => `حتى ${m} صور. يتم تصغيرها تلقائيًا قبل الرفع.`,
+    addPhoto: 'إضافة صورة أو PDF', removePhoto: 'حذف', photosHint: m => `حتى ${m} صور أو ملفات PDF. يتم تصغير الصور تلقائيًا، وحجم ملف PDF حتى 20 ميجابايت.`, pdfFile: 'ملف PDF',
     remIntro: 'استلم إشعارًا بصوت على هذا الجهاز قبل المواعيد، حتى لو كان الموقع مغلقًا.',
     remIOS: 'على الآيفون، التذكيرات تعمل فقط من التطبيق على الشاشة الرئيسية:<ol><li>اضغط زر <b>المشاركة</b> في Safari</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وارجع هنا</li></ol>',
     remNoSupport: 'هذا المتصفح لا يدعم الإشعارات. جرّب Chrome أو Edge أو Firefox أو Samsung Internet.',
@@ -678,17 +714,17 @@ const STR = {
     generalWhole: 'عام (للدفعة كلها)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
     date: 'التاريخ', time: 'الوقت', pickDateTime: 'اختر التاريخ والوقت.', detailsOpt: 'التفاصيل (اختياري)', message: 'نص الإعلان',
     detailsPh: 'القاعة، الفصول، طريقة التسليم…', messagePh: 'اكتب الإعلان للدفعة', writeMessage: 'اكتب نص الإعلان.',
-    photosOpt: 'صور (اختياري)', pinTop: 'تثبيت في الأعلى', del: 'حذف', saveChanges: 'حفظ التعديلات',
+    photosOpt: 'صور أو ملفات PDF (اختياري)', pinTop: 'تثبيت في الأعلى', del: 'حذف', saveChanges: 'حفظ التعديلات',
     pickStart: 'اختر تاريخ البداية.', startBeforeDue: 'يجب أن يكون تاريخ البداية في أو قبل تاريخ التسليم.', pickSubject: 'اختر مادة.',
     uploadingPhotos: 'جارٍ رفع الصور…', posting: 'جارٍ النشر…', deleting: 'جارٍ الحذف…',
     confirmDel: x => `حذف "${x}"؟ لن يراه الطلاب بعد الآن.`, changesSaved: 'تم حفظ التعديلات', posted: 'تم النشر', deleted: 'تم الحذف',
     phQuiz: 'كويز 4: التكامل', phAssignment: 'تقرير المعمل', phExam: 'امتحان الميدترم', phNotice: 'إلغاء محاضرة الخميس',
-    editTimetable: 'تعديل الجدول', timetablePh: 'جدول امتحانات الترم الأول', timetablePhotos: 'صور الجدول',
+    editTimetable: 'تعديل الجدول', timetablePh: 'جدول امتحانات الترم الأول', timetablePhotos: 'صور أو PDF للجدول',
     addOnePhoto: 'أضف صورة واحدة على الأقل.', notesOpt: 'ملاحظات (اختياري)', notesPh: 'الامتحانات تبدأ الساعة 9:00. أحضر الكارنيه.', timetablePosted: 'تم نشر الجدول',
     editSubjectT: 'تعديل المادة', subjectNamePh: 'اسم المادة', namePh: 'Organic chemistry', name: 'الاسم', shortCode: 'الاختصار', color: 'اللون', add: 'إضافة',
     enterSubjectName: 'أدخل اسم المادة.', confirmDelSubject: x => `حذف "${x}"؟ سيتم حذف كل مواعيدها وإعلاناتها أيضًا. لا يمكن التراجع عن ذلك.`,
     subjectAdded: 'تمت إضافة المادة', subjectSaved: 'تم حفظ المادة', subjectDeleted: 'تم حذف المادة',
-    errPhoto: 'تعذّرت قراءة إحدى الصور. جرّب صورة JPG أو PNG.', errNotAllowed: 'غير مسموح لك بذلك. سجّل الخروج ثم ادخل مرة أخرى.',
+    errPhoto: 'تعذّرت قراءة إحدى الصور. جرّب صورة JPG أو PNG.', errPdfBig: 'ملف PDF أكبر من 20 ميجابايت. جرّب ملفًا أصغر.', errPdfOff: 'ملفات PDF غير مفعّلة في قاعدة البيانات بعد. شغّل pdf-setup.sql في Supabase أولًا.', errNotAllowed: 'غير مسموح لك بذلك. سجّل الخروج ثم ادخل مرة أخرى.',
     errSave: 'تعذّر الحفظ. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
     feedback: 'ابعت رأيك', feedbackSub: 'عندك فكرة أو مشكلة؟ قولنا على واتساب', feedbackMsg: 'رأيي في FCIS Announcements:\n',
   },
@@ -956,21 +992,27 @@ function richText(s) {
 /* ---------- Photos ---------- */
 function photosHTML(list) {
   if (!list?.length) return '';
-  return `<div class="photos ${list.length === 1 ? 'one' : ''}">${list.map(p => { const u = esc(photoUrl(p)); return `<img src="${u}" alt="${tr('photo')}" loading="lazy" data-photo="${u}">`; }).join('')}</div>`;
+  const imgs = list.filter(p => !isPdf(p)), pdfs = list.filter(isPdf);
+  return (imgs.length ? `<div class="photos ${imgs.length === 1 ? 'one' : ''}">${imgs.map(p => { const u = esc(photoUrl(p)); return `<img src="${u}" alt="${tr('photo')}" loading="lazy" data-photo="${u}">`; }).join('')}</div>` : '')
+    + (pdfs.length ? `<div class="files">${pdfs.map(p => `<a class="file" href="${esc(photoUrl(p))}" target="_blank" rel="noopener">
+        <i class="ti ti-file-type-pdf" aria-hidden="true"></i><span dir="auto">${esc(pdfName(p))}</span><i class="ti ti-external-link" aria-hidden="true"></i></a>`).join('')}</div>` : '');
 }
 function photoPickerHTML(photos, max, label) {
   return `<label class="lbl">${label}</label>
     <div class="ph-grid">
-      ${photos.map((p, i) => `<div class="ph"><img src="${esc(p.preview || photoUrl(p.path))}" alt=""><button type="button" class="ph-x" data-rm="${i}" aria-label="${tr('removePhoto')}">×</button></div>`).join('')}
-      ${photos.length < max ? `<label class="ph add"><input type="file" accept="image/*" multiple hidden id="phIn"><b>+</b>${tr('addPhoto')}</label>` : ''}
+      ${photos.map((p, i) => (p.pdf || isPdf(p.path || ''))
+        ? `<div class="ph pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span dir="auto">${esc(p.name || pdfName(p.path))}</span><button type="button" class="ph-x" data-rm="${i}" aria-label="${tr('removePhoto')}">×</button></div>`
+        : `<div class="ph"><img src="${esc(p.preview || photoUrl(p.path))}" alt=""><button type="button" class="ph-x" data-rm="${i}" aria-label="${tr('removePhoto')}">×</button></div>`).join('')}
+      ${photos.length < max ? `<label class="ph add"><input type="file" accept="image/*,application/pdf,.pdf" multiple hidden id="phIn"><b>+</b>${tr('addPhoto')}</label>` : ''}
     </div>
     <p class="ph-hint">${tr('photosHint', max)}</p>`;
 }
 function bindPhotoPicker(root, photos, max, redraw) {
   const input = root.querySelector('#phIn');
   if (input) input.onchange = () => {
-    [...input.files].filter(f => f.type.startsWith('image/') || !f.type).slice(0, max - photos.length)
-      .forEach(f => photos.push({ file: f, preview: URL.createObjectURL(f) }));
+    const pdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+    [...input.files].filter(f => pdf(f) || f.type.startsWith('image/') || !f.type).slice(0, max - photos.length)
+      .forEach(f => photos.push(pdf(f) ? { file: f, pdf: true, name: f.name } : { file: f, preview: URL.createObjectURL(f) }));
     redraw();
   };
   root.querySelectorAll('[data-rm]').forEach(b => b.onclick = e => { e.preventDefault(); photos.splice(+b.dataset.rm, 1); redraw(); });
@@ -1013,8 +1055,8 @@ function noticeCard(n, compact = false) {
         <p class="nt" dir="auto">${esc(n.title)}</p>
         ${body.length > 1 ? `<p class="nb clamp" dir="auto">${esc(body)}</p>` : ''}
       </div>
-      ${photos.length ? `<div class="thumb">
-        <img src="${esc(photoUrl(photos[0]))}" alt="${tr('photo')}" loading="lazy">
+      ${photos.length ? `<div class="thumb ${photos.some(p => !isPdf(p)) ? '' : 'pdf'}">
+        ${photos.some(p => !isPdf(p)) ? `<img src="${esc(photoUrl(photos.find(p => !isPdf(p))))}" alt="${tr('photo')}" loading="lazy">` : '<i class="ti ti-file-type-pdf" aria-hidden="true"></i>'}
         ${photos.length > 1 ? `<span class="more">+${photos.length - 1}</span>` : ''}</div>` : ''}
     </div>`;
   }
@@ -1578,6 +1620,7 @@ function openDetail(e) {
 /* ---------- Events ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('a.file')) return; // a PDF link opens on its own, without opening the post editor
   if (t.closest('#langBtn')) return setLang(isRTL() ? 'en' : 'ar');
   const go = t.closest('[data-go]');
   if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
