@@ -244,6 +244,13 @@
   .ph.add b { font-size: 24px; font-weight: 400; line-height: 1; }
   .files-tag { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(143,136,240,.15); color: #B9B4FF; font-size: 11px; font-weight: 600; vertical-align: 2px; white-space: nowrap; }
   .files-tag .ti { font-size: 13px; }
+  .row .left.live { background: rgba(37,211,102,.15); }
+  .row .left.live b, .row .left.live span { color: #4ADE80; }
+  .up-tag.live-tag { background: #25D366; color: #0B2E17; }
+  .live-pill { display: inline-flex; align-items: center; gap: 6px; background: #25D366; color: #0B2E17; padding: 3px 10px; border-radius: 999px; font-weight: 800; }
+  .live-pill i { width: 7px; height: 7px; border-radius: 50%; background: #0B2E17; animation: liveBlink 1s ease-in-out infinite; }
+  @keyframes liveBlink { 50% { opacity: .2; } }
+  @media (prefers-reduced-motion: reduce) { .live-pill i { animation: none; } }
   /* Share (WhatsApp logo, works with any app) */
   .share-go { background: #25D366 !important; color: #0B2E17 !important; font-weight: 600; text-decoration: none; }
   .share-go .ti, .n-share .ti { font-size: 18px; }
@@ -687,6 +694,7 @@ const STR = {
     errSave: "Couldn't save. Check your internet connection and try again.",
     readMore: 'Read more', showLess: 'Show less', tapToOpenPdf: 'PDF · Tap to open',
     share: 'Share', postHereOnly: 'Post here only', postAndShare: 'Post and share',
+    liveNow: 'Happening now', liveTag: 'NOW', minLeft: 'min left', endsAt: t => `Ends at ${t}`,
     shareNoticeHead: s => s ? `Notice · ${s}` : 'Notice', shareOpen: files => files ? 'Details and files:' : 'Details:',
     shareFiles: (p, i) => [p && (p === 1 ? '1 PDF' : p + ' PDFs'), i && (i === 1 ? '1 photo' : i + ' photos')].filter(Boolean).join(' and ') + ' attached',
     shareReadyT: 'Posted. Share it now?', shareReadyP: 'Tap Share to send it on WhatsApp or any other app.',
@@ -774,6 +782,7 @@ const STR = {
     errSave: 'تعذّر الحفظ. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
     readMore: 'اقرأ المزيد', showLess: 'عرض أقل', tapToOpenPdf: 'PDF · اضغط للفتح',
     share: 'مشاركة', postHereOnly: 'انشر هنا فقط', postAndShare: 'انشر وشارك',
+    liveNow: 'شغّال دلوقتي', liveTag: 'الآن', minLeft: 'دقيقة باقية', endsAt: t => `ينتهي الساعة ${t}`,
     shareNoticeHead: s => s ? `إعلان · ${s}` : 'إعلان', shareOpen: files => files ? 'التفاصيل والملفات:' : 'التفاصيل:',
     shareFiles: (p, i) => 'مرفق ' + [p && (p === 1 ? 'ملف PDF' : p + ' ملفات PDF'), i && (i === 1 ? 'صورة' : i + ' صور')].filter(Boolean).join(' و'),
     shareReadyT: 'تم النشر. تحب تشاركه دلوقتي؟', shareReadyP: 'اضغط مشاركة لإرساله على واتساب أو أي تطبيق تاني.',
@@ -840,7 +849,12 @@ function timeAgo(iso) {
   const d = Math.round(m / 1440); return d === 1 ? tr('yesterday') : tr('daysAgo', d);
 }
 const liveEvents = () => events.filter(e => subj(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
-const upcoming = () => liveEvents().filter(e => new Date(e.due) > Date.now());
+// A quiz stays on the page for 45 minutes after it starts ("Happening now · 38 min left").
+const QUIZ_MINUTES = 45;
+function endOf(e) { return new Date(e.due).getTime() + (e.type === 'quiz' ? QUIZ_MINUTES * 60000 : 0); }
+function isLiveNow(e) { const now = Date.now(); return e.type === 'quiz' && now >= new Date(e.due).getTime() && now < endOf(e); }
+const cdTarget = e => isLiveNow(e) ? new Date(endOf(e)).toISOString() : e.due; // countdown to the end while it's running
+const upcoming = () => liveEvents().filter(e => endOf(e) > Date.now());
 const liveNotices = () => notices.filter(n => !n.subjectId || subj(n.subjectId));
 const unreadCount = () => liveNotices().filter(n => new Date(n.posted).getTime() > lastSeenNotices).length;
 
@@ -1085,16 +1099,16 @@ function openViewer(url) {
 
 /* ---------- Pieces ---------- */
 function eventRow(e, showSubject = true, featured = false) {
-  const s = subj(e.subjectId), c = col(s), past = new Date(e.due) < Date.now();
-  const hot = !past && (new Date(e.due) - Date.now()) < 86400000 * 2;
+  const s = subj(e.subjectId), c = col(s), past = endOf(e) < Date.now(), live = isLiveNow(e);
+  const hot = !past && !live && (new Date(e.due) - Date.now()) < 86400000 * 2;
   return `<div class="row click ${past ? 'past' : ''} ${featured ? 'featured' : ''}" data-event="${e.id}" role="button" tabindex="0"
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
+      <div class="t">${live ? `<span class="up-tag live-tag">${tr('liveTag')}</span>` : featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
-    <div class="left ${hot ? 'hot' : ''}">${leftBox(e.due)}</div>
+    <div class="left ${hot ? 'hot' : ''} ${live ? 'live' : ''}">${live ? `<b>${Math.max(1, Math.ceil((endOf(e) - Date.now()) / 60000))}</b><span>${tr('minLeft')}</span>` : leftBox(e.due)}</div>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
   </div>`;
 }
@@ -1192,7 +1206,8 @@ let heroItems = [], heroId = null;
 function heroHTML(i) {
   const e = heroItems[i], s = subj(e.subjectId), multi = heroItems.length > 1;
   heroId = e.id;
-  const kicker = e.type === 'assignment' ? tr('lastDay') : i === 0 ? tr('nextUp') : tr('comingUp');
+  const live = isLiveNow(e);
+  const kicker = live ? `<span class="live-pill"><i></i>${tr('liveNow')}</span>` : e.type === 'assignment' ? tr('lastDay') : i === 0 ? tr('nextUp') : tr('comingUp');
   return `<div class="hero ${multi ? 'multi' : ''}" data-event="${e.id}" data-hero="${i}" role="button" tabindex="0" style="background:${col(s)};cursor:pointer"
       ${multi ? `aria-label="${esc(tr('heroOf', i + 1, heroItems.length))}"` : ''}>
       ${multi ? `<div class="hero-segs" aria-hidden="true">${heroItems.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"><i></i></span>`).join('')}</div>` : ''}
@@ -1200,8 +1215,8 @@ function heroHTML(i) {
       <div class="type">${TYPES[e.type]}</div>
       <div class="kicker">${kicker} · <bdi>${esc(s.name)}</bdi></div>
       <div class="ttl" dir="auto">${esc(e.title)}</div>
-      <div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>
-      <div class="sub">${e.type === 'assignment' ? tr('submitBy', whenShort(e.due)) : whenLine(e)}</div>
+      <div class="cd" data-due="${cdTarget(e)}">${countdownHTML(cdTarget(e))}</div>
+      <div class="sub">${live ? tr('endsAt', fmtTime(cdTarget(e))) : e.type === 'assignment' ? tr('submitBy', whenShort(e.due)) : whenLine(e)}</div>
       ${heroMore(e)}</div></div>`;
 }
 function heroGo(step) {
@@ -1350,7 +1365,7 @@ function viewSubjects() {
 function viewSubject() {
   const s = subj(state.subjectId); if (!s) { state.subjectId = null; return viewHome(); }
   const evs = liveEvents().filter(e => e.subjectId === s.id);
-  const up = evs.filter(e => new Date(e.due) > Date.now()), past = evs.filter(e => new Date(e.due) <= Date.now()).reverse();
+  const up = evs.filter(e => endOf(e) > Date.now()), past = evs.filter(e => endOf(e) <= Date.now()).reverse();
   const notes = liveNotices().filter(n => n.subjectId === s.id).sort((a, b) => new Date(b.posted) - new Date(a.posted));
   return `<button class="btn" id="back" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
     <div class="banner" style="background:${col(s)}">
@@ -1392,6 +1407,8 @@ function render() {
   if (state.tab === 'notices' && !state.subjectId && u) { lastSeenNotices = Date.now(); store.save('ch_seen', lastSeenNotices); }
 }
 setInterval(() => document.querySelectorAll('.cd[data-due]').forEach(el => { el.innerHTML = countdownHTML(el.dataset.due); }), 1000);
+// Refresh the lists every minute so a quiz switches to "Happening now" and then off the page on time.
+setInterval(() => { if (!document.querySelector('#modalRoot > *') && !document.activeElement?.matches?.('input, textarea, select')) render(); }, 60000);
 
 /* ---------- Subject editor ---------- */
 function openEditor(subject) {
@@ -1876,12 +1893,13 @@ function openFromLink() {
 
 /* ---------- Student detail view ---------- */
 function openDetail(e) {
-  const s = subj(e.subjectId), past = new Date(e.due) < Date.now();
+  const s = subj(e.subjectId), past = endOf(e) < Date.now(), live = isLiveNow(e);
   const root = showModal(`
     <div class="detail-top" style="background:${col(s)}">
       <div class="k">${isRTL() ? TYPES[e.type] : TYPES[e.type].toUpperCase()} · <bdi>${isRTL() ? esc(s.name) : esc(s.name).toUpperCase()}</bdi></div>
       <h3 dir="auto">${esc(e.title)}</h3>
-      ${past ? `<div style="font-weight:600">${tr('passed')}</div>` : `<div class="cd" data-due="${e.due}">${countdownHTML(e.due)}</div>`}
+      ${live ? `<div style="font-weight:700">${tr('liveNow')} · ${tr('endsAt', fmtTime(cdTarget(e)))}</div>` : ''}
+      ${past ? `<div style="font-weight:600">${tr('passed')}</div>` : `<div class="cd" data-due="${cdTarget(e)}">${countdownHTML(cdTarget(e))}</div>`}
     </div>
     ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>${tr('starts')}</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : tr('openNow')}</span></div>` : ''}
     <div class="kv"><span>${e.type === 'assignment' ? tr('due') : tr('when')}</span><span>${tr('dateAt', fullDate(e.due), fmtTime(e.due))}</span></div>
