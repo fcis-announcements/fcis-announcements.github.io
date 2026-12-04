@@ -242,15 +242,39 @@
   .ph-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; }
   .ph.add { border: 1.5px dashed var(--line); color: var(--muted); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; text-align: center; }
   .ph.add b { font-size: 24px; font-weight: 400; line-height: 1; }
-  .row .clip { font-size: 14px; color: var(--muted); margin-inline-start: 6px; vertical-align: -1px; }
+  .files-tag { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(143,136,240,.15); color: #B9B4FF; font-size: 11px; font-weight: 600; vertical-align: 2px; white-space: nowrap; }
+  .files-tag .ti { font-size: 13px; }
+  /* Share (WhatsApp logo, works with any app) */
+  .share-go { background: #25D366 !important; color: #0B2E17 !important; font-weight: 600; text-decoration: none; }
+  .share-go .ti, .n-share .ti { font-size: 18px; }
+  .post-only { background: var(--accent); color: #fff; font-weight: 600; }
+  .actions.new-post { flex-wrap: wrap; }
+  .actions.new-post .sp { display: none; }
+  .actions.new-post #save, .actions.new-post #saveShare { flex: 1 1 0; justify-content: center; padding: 12px 10px; white-space: nowrap; }
+  .actions.new-post #cancel { order: 3; flex-basis: 100%; justify-content: center; background: none; color: var(--muted); padding: 6px; }
+  .n-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .n-share { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: rgba(37,211,102,.12); color: #4ADE80; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .m-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 16px; }
+  .m-head h2 { margin: 0 !important; }
+  .notice.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .share-prev { display: block; width: 100%; border-radius: 14px; }
+  .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .share-grid .btn { justify-content: center; text-decoration: none; color: var(--text); background: var(--card-2); }
+  .sn-ic { width: 48px; height: 48px; border-radius: 50%; background: rgba(37,211,102,.15); color: #4ADE80; display: grid; place-items: center; font-size: 26px; margin-bottom: 12px; }
   .ph.pdf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; background: var(--card-2); }
   .ph.pdf .ti { font-size: 28px; color: #FF6B6B; }
   .ph.pdf span { font-size: 10px; line-height: 1.25; color: var(--muted); text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
   .files { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-  .file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--card-2); border-radius: 12px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; }
-  .file .ti-file-type-pdf { font-size: 22px; color: #FF6B6B; flex-shrink: 0; }
-  .file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file .ti-external-link { color: var(--muted); flex-shrink: 0; }
+  .file { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; background: rgba(255,107,107,.10); border: 1px solid rgba(255,107,107,.45); border-radius: 14px; color: var(--text); text-decoration: none; transition: background .15s, border-color .15s; }
+  .file:hover, .file:active { background: rgba(255,107,107,.18); border-color: #FF6B6B; }
+  .file-ic { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,107,107,.2); display: grid; place-items: center; flex-shrink: 0; }
+  .file-ic .ti { font-size: 24px; color: #FF6B6B; }
+  .file-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  [dir="rtl"] .file-tx b { text-align: right; }
+  .file-tx b { text-align: left; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-tx small { font-size: 12px; font-weight: 600; color: #FF9B9B; }
+  .file > .ti-external-link { font-size: 18px; color: #FF9B9B; flex-shrink: 0; }
+  [dir="rtl"] .file { padding: 10px 10px 10px 14px; }
   .notice .thumb.pdf { background: var(--card-2); display: grid; place-items: center; }
   .notice .thumb.pdf .ti { font-size: 30px; color: #FF6B6B; }
   .ph-hint { font-size: 12px; color: var(--faint); margin: -10px 0 16px; }
@@ -551,8 +575,8 @@ const demoApi = {
   async removePhotos() {},
   async saveSubject(x, isNew) { subjects = isNew ? [...subjects, { ...x, id: 's' + Date.now() }] : subjects.map(s => s.id === x.id ? { ...x } : s); this.persist(); },
   async deleteSubject(id) { subjects = subjects.filter(s => s.id !== id); events = events.filter(e => e.subjectId !== id); notices = notices.filter(n => n.subjectId !== id); this.persist(); },
-  async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, id }); this.persist(); },
-  async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
+  async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, id }); this.persist(); return [{ id }]; },
+  async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); return [{ id }]; },
   async deleteItem(table, id) {
     if (table === 'events') events = events.filter(e => e.id !== id);
     else if (table === 'finals') finals = finals.filter(f => f.id !== id);
@@ -661,7 +685,14 @@ const STR = {
     subjectAdded: 'Subject added', subjectSaved: 'Subject saved', subjectDeleted: 'Subject deleted',
     errPhoto: "One of the photos couldn't be read. Try a JPG or PNG photo.", errPdfBig: 'That PDF is bigger than 20 MB. Try a smaller one.', errEventFilesOff: "Files on deadlines aren't turned on in the database yet. Run deadline-files-setup.sql in Supabase first.", attached: n => `${n} file${n === 1 ? '' : 's'} attached`, files: 'Files', errPdfOff: "PDFs aren't turned on in the database yet. Run pdf-setup.sql in Supabase first.", errNotAllowed: "You're not allowed to do that. Log out and log in again.",
     errSave: "Couldn't save. Check your internet connection and try again.",
-    readMore: 'Read more', showLess: 'Show less',
+    readMore: 'Read more', showLess: 'Show less', tapToOpenPdf: 'PDF · Tap to open',
+    share: 'Share', postHereOnly: 'Post here only', postAndShare: 'Post and share',
+    shareNoticeHead: s => s ? `Notice · ${s}` : 'Notice', shareOpen: files => files ? 'Details and files:' : 'Details:',
+    shareFiles: (p, i) => [p && (p === 1 ? '1 PDF' : p + ' PDFs'), i && (i === 1 ? '1 photo' : i + ' photos')].filter(Boolean).join(' and ') + ' attached',
+    shareReadyT: 'Posted. Share it now?', shareReadyP: 'Tap Share to send it on WhatsApp or any other app.',
+    shareSheetT: 'Share this post', shareSheetP: 'Copy the picture, then paste it in a WhatsApp chat. Or download it and send it from any app.',
+    copyPic: 'Copy picture', copyText: 'Copy text', downloadPic: 'Download', openWhatsApp: 'Open WhatsApp',
+    shareCopied: 'Copied', copyFail: "Couldn't copy. Try Download instead.", linkGone: "This post isn't available anymore.",
     feedback: 'Send feedback', feedbackSub: 'Ideas or problems? Tell us on WhatsApp', feedbackMsg: 'Feedback about FCIS Announcements:\n',
   },
   ar: {
@@ -741,7 +772,14 @@ const STR = {
     subjectAdded: 'تمت إضافة المادة', subjectSaved: 'تم حفظ المادة', subjectDeleted: 'تم حذف المادة',
     errPhoto: 'تعذّرت قراءة إحدى الصور. جرّب صورة JPG أو PNG.', errPdfBig: 'ملف PDF أكبر من 20 ميجابايت. جرّب ملفًا أصغر.', errEventFilesOff: 'الملفات على المواعيد غير مفعّلة في قاعدة البيانات بعد. شغّل deadline-files-setup.sql في Supabase أولًا.', attached: n => n === 1 ? 'ملف مرفق' : `${n} ملفات مرفقة`, files: 'الملفات', errPdfOff: 'ملفات PDF غير مفعّلة في قاعدة البيانات بعد. شغّل pdf-setup.sql في Supabase أولًا.', errNotAllowed: 'غير مسموح لك بذلك. سجّل الخروج ثم ادخل مرة أخرى.',
     errSave: 'تعذّر الحفظ. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
-    readMore: 'اقرأ المزيد', showLess: 'عرض أقل',
+    readMore: 'اقرأ المزيد', showLess: 'عرض أقل', tapToOpenPdf: 'PDF · اضغط للفتح',
+    share: 'مشاركة', postHereOnly: 'انشر هنا فقط', postAndShare: 'انشر وشارك',
+    shareNoticeHead: s => s ? `إعلان · ${s}` : 'إعلان', shareOpen: files => files ? 'التفاصيل والملفات:' : 'التفاصيل:',
+    shareFiles: (p, i) => 'مرفق ' + [p && (p === 1 ? 'ملف PDF' : p + ' ملفات PDF'), i && (i === 1 ? 'صورة' : i + ' صور')].filter(Boolean).join(' و'),
+    shareReadyT: 'تم النشر. تحب تشاركه دلوقتي؟', shareReadyP: 'اضغط مشاركة لإرساله على واتساب أو أي تطبيق تاني.',
+    shareSheetT: 'مشاركة المنشور', shareSheetP: 'انسخ الصورة والصقها في محادثة واتساب، أو حمّلها وابعتها من أي تطبيق.',
+    copyPic: 'نسخ الصورة', copyText: 'نسخ النص', downloadPic: 'تحميل', openWhatsApp: 'فتح واتساب',
+    shareCopied: 'تم النسخ', copyFail: 'تعذّر النسخ. جرّب التحميل.', linkGone: 'هذا المنشور لم يعد متاحًا.',
     feedback: 'ابعت رأيك', feedbackSub: 'عندك فكرة أو مشكلة؟ قولنا على واتساب', feedbackMsg: 'رأيي في FCIS Announcements:\n',
   },
 };
@@ -787,13 +825,14 @@ const unitWord = (kind, n) => {
   const ar = { min: ['دقيقة', 'دقيقتين', 'دقائق'], h: ['ساعة', 'ساعتين', 'ساعات'], d: ['يوم', 'يومين', 'أيام'], w: ['أسبوع', 'أسبوعين', 'أسابيع'] }[kind];
   return n === 1 ? ar[0] : n === 2 ? ar[1] : n <= 10 ? ar[2] : ar[0];
 };
-function leftBox(iso) {
+function leftParts(iso) {
   const ms = new Date(iso) - Date.now();
-  if (ms < 0) return `<b>✓</b><span>${tr('ended')}</span>`;
+  if (ms < 0) return ['✓', tr('ended')];
   const mins = Math.floor(ms / 60000), h = Math.floor(ms / 3600000), d = dayDiff(iso);
   const [n, kind] = mins < 60 ? [Math.max(1, mins), 'min'] : h < 24 ? [h, 'h'] : d < 14 ? [d, 'd'] : [Math.round(d / 7), 'w'];
-  return `<b>${n}</b><span>${unitWord(kind, n)}</span>`;
+  return [String(n), unitWord(kind, n)];
 }
+function leftBox(iso) { const [n, u] = leftParts(iso); return `<b>${n}</b><span>${u}</span>`; }
 function timeAgo(iso) {
   const m = (Date.now() - new Date(iso)) / 60000;
   if (m < 60) return tr('minAgo', Math.max(1, Math.round(m)));
@@ -1011,7 +1050,9 @@ function photosHTML(list) {
   const imgs = list.filter(p => !isPdf(p)), pdfs = list.filter(isPdf);
   return (imgs.length ? `<div class="photos ${imgs.length === 1 ? 'one' : ''}">${imgs.map(p => { const u = esc(photoUrl(p)); return `<img src="${u}" alt="${tr('photo')}" loading="lazy" data-photo="${u}">`; }).join('')}</div>` : '')
     + (pdfs.length ? `<div class="files">${pdfs.map(p => `<a class="file" href="${esc(photoUrl(p))}" target="_blank" rel="noopener">
-        <i class="ti ti-file-type-pdf" aria-hidden="true"></i><span dir="auto">${esc(pdfName(p))}</span><i class="ti ti-external-link" aria-hidden="true"></i></a>`).join('')}</div>` : '');
+        <span class="file-ic"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></span>
+        <span class="file-tx"><b dir="auto">${esc(pdfName(p).replace(/\.pdf$/i, ''))}</b><small>${tr('tapToOpenPdf')}</small></span>
+        <i class="ti ti-external-link" aria-hidden="true"></i></a>`).join('')}</div>` : '');
 }
 function photoPickerHTML(photos, max, label) {
   return `<label class="lbl">${label}</label>
@@ -1050,7 +1091,7 @@ function eventRow(e, showSubject = true, featured = false) {
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${e.photos?.length ? `<i class="ti ti-paperclip clip" aria-label="${tr('attached', e.photos.length)}"></i>` : ''}</div>
+      <div class="t">${featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
     <div class="left ${hot ? 'hot' : ''}">${leftBox(e.due)}</div>
@@ -1086,7 +1127,7 @@ function noticeCard(n, compact = false) {
         ${photos.length > 1 ? `<span class="more">+${photos.length - 1}</span>` : ''}</div>` : ''}
     </div>`;
   }
-  return `<div class="notice ${n.pinned ? 'pinned' : ''} ${state.admin ? 'click' : ''}" ${state.admin ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
+  return `<div class="notice ${n.pinned ? 'pinned' : ''} ${state.admin ? 'click' : ''}" id="notice-${esc(n.id)}" ${state.admin ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
     ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
     <div class="head">
       ${chip}
@@ -1096,6 +1137,7 @@ function noticeCard(n, compact = false) {
     <p class="nt" dir="auto">${esc(n.title)}</p>
     ${noticeBody(n)}
     ${photosHTML(n.photos)}
+    <div class="n-foot"><button class="n-share" data-share-notice="${esc(n.id)}"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('share')}</button></div>
   </div>`;
 }
 function header(title) {
@@ -1122,6 +1164,15 @@ const LANG_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" style="direction:l
 // Arrows that point "forward" (› in English, ‹ in Arabic).
 const fwd = () => isRTL() ? '‹' : '›';
 
+// Small tag on deadline rows when there's something to open: "View PDF", "View link", "View 2 links and PDF".
+function rowFilesTag(e) {
+  const files = e.photos || [];
+  const links = ((e.details || '').match(/(?:https?:\/\/|www\.)\S+/gi) || []).length;
+  const pdfs = files.filter(isPdf).length, photos = files.length - pdfs;
+  const parts = [links && ['link', links], pdfs && ['pdf', pdfs], photos && ['photo', photos]].filter(Boolean);
+  if (!parts.length) return '';
+  return `<span class="files-tag"><i class="ti ti-${pdfs ? 'file-type-pdf' : links ? 'link' : 'photo'}" aria-hidden="true"></i>${tr('viewParts', parts)}</span>`;
+}
 // Button on the big card names what's inside: "View details", "View details and PDF", "View details, 2 links and PDF".
 function heroMore(e) {
   const files = e.photos || [];
@@ -1481,7 +1532,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
   const draw = () => {
     const ev = isEvent(draft.kind);
     const root = showModal(`
-      <h2>${draft.kind === 'notice' ? (editing ? tr('editNotice') : tr('newNotice')) : (editing ? tr('editDeadline') : tr('newDeadline'))}</h2>
+      <div class="m-head"><h2>${draft.kind === 'notice' ? (editing ? tr('editNotice') : tr('newNotice')) : (editing ? tr('editDeadline') : tr('newDeadline'))}</h2>
+        ${editing ? `<button class="n-share" id="shareOld"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('share')}</button>` : ''}</div>
       <div class="seg">${['quiz', 'assignment', 'exam', 'notice'].map(k => `<button class="${draft.kind === k ? 'on' : ''}" data-kind="${k}">${k === 'notice' ? tr('notice') : TYPES[k]}</button>`).join('')}</div>
       <label class="lbl" for="fs">${tr('subject')}</label>
       <select class="field" id="fs">
@@ -1507,10 +1559,11 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       ${photoPickerHTML(draft.photos, 4, tr('photosOpt'))}
       ${!ev ? `<div class="toggle-row"><span>${tr('pinTop')}</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="${tr('pinTop')}"></button></div>` : ''}
       <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
-      <div class="actions">
+      <div class="actions ${editing ? '' : 'new-post'}">
         ${editing ? `<button class="btn danger" id="del"><i class="ti ti-trash"></i>${tr('del')}</button>` : ''}
         <span class="sp"></span><button class="btn" id="cancel">${tr('cancel')}</button>
-        <button class="btn primary" id="save">${editing ? tr('saveChanges') : tr('post')}</button>
+        <button class="btn ${editing ? 'primary' : 'post-only'}" id="save">${editing ? tr('saveChanges') : tr('postHereOnly')}</button>
+        ${editing ? '' : `<button class="btn share-go" id="saveShare"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('postAndShare')}</button>`}
       </div>`);
     const $ = id => root.querySelector(id);
     $('#fs').onchange = e => { draft.subjectId = e.target.value; };
@@ -1527,8 +1580,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     });
     $('#cancel').onclick = closeModal;
     const busy = (btn, label) => { root.querySelectorAll('.actions .btn').forEach(b => b.disabled = !!label); if (label) btn.textContent = label; };
-    const failSave = (btn, label, err) => { busy(btn, null); btn.textContent = label; $('#errSave').textContent = friendlyError(err); $('#errSave').hidden = false; };
-    $('#save').onclick = async () => {
+    const failSave = (btn, label, err) => { busy(btn, null); btn.innerHTML = label; $('#errSave').textContent = friendlyError(err); $('#errSave').hidden = false; };
+    const doSave = async andShare => {
       draft.title = draft.title.trim(); draft.text = draft.text.trim();
       let ok = true;
       if (!draft.title) { $('#errT').hidden = false; ok = false; }
@@ -1538,9 +1591,10 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       if (!ev && !draft.text) { $('#errX').hidden = false; ok = false; }
       if (ev && !draft.subjectId) { $('#errSave').textContent = tr('pickSubject'); $('#errSave').hidden = false; ok = false; }
       if (!ok) return;
-      const btn = $('#save'), label = btn.textContent;
+      const btn = $(andShare ? '#saveShare' : '#save'), label = btn.innerHTML;
       busy(btn, draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting'));
       const uploaded = [];
+      let saved = null; // what was saved, for "Post and share"
       try {
         const oldTable = item ? (item.type ? 'events' : 'notices') : null;
         const newTable = ev ? 'events' : 'notices';
@@ -1548,17 +1602,28 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         // Switching between a deadline and a notice moves it to the other table.
         if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
         const photos = await uploadDraftPhotos(draft.photos, uploaded);
-        if (ev) await api.saveEvent({ id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
-          opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id });
-        else {
-          await api.saveNotice({ id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos });
+        if (ev) {
+          const row = { id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
+            opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id };
+          const res = await api.saveEvent(row);
+          saved = { ...row, id: res?.[0]?.id || id };
+        } else {
+          const row = { id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos };
+          const res = await api.saveNotice(row);
+          saved = { ...row, id: res?.[0]?.id || id, posted: res?.[0]?.posted || row.posted || new Date().toISOString() };
         }
       } catch (err) { console.error(err); api.removePhotos(uploaded).catch(() => {}); return failSave(btn, label, err); }
       // Delete photo files that were removed from the post.
       const kept = draft.photos.filter(p => p.path).map(p => p.path);
       api.removePhotos((item?.photos || []).filter(p => !kept.includes(p))).catch(() => {});
-      closeModal(); await refresh(); toast(editing ? tr('changesSaved') : tr('posted'));
+      closeModal();
+      // Post and share: open the share menu right away (before reloading), while the tap still counts.
+      if (andShare && saved?.id) { shareItem(ev ? 'event' : 'notice', saved, { afterPost: true }); toast(tr('posted')); return refresh(); }
+      await refresh(); toast(editing ? tr('changesSaved') : tr('posted'));
     };
+    $('#save').onclick = () => doSave(false);
+    if (!editing) $('#saveShare').onclick = () => doSave(true);
+    else $('#shareOld').onclick = () => shareItem(item.type ? 'event' : 'notice', item);
     if (editing) $('#del').onclick = async () => {
       if (!confirm(tr('confirmDel', item.title))) return;
       const btn = $('#del'), label = btn.textContent;
@@ -1630,6 +1695,185 @@ function openFinalsComposer(item = null) {
   draw();
 }
 
+/* ---------- Share (WhatsApp logo, but works with any app) ----------
+   The picture is drawn on this phone at the moment Share is tapped and handed straight to the share menu.
+   Nothing is uploaded or saved anywhere, so it uses no storage. */
+const siteUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const shareLink = (kind, id) => `${siteUrl()}?${kind === 'notice' ? 'n' : 'e'}=${encodeURIComponent(id)}`;
+function shareCaption(kind, x) {
+  const s = x.subjectId ? subj(x.subjectId) : null, files = (x.photos || []).length > 0;
+  const lines = kind === 'notice'
+    ? [tr('shareNoticeHead', s ? s.name : ''), x.title, tr('shareOpen', files)]
+    : [`${TYPES[x.type]} · ${s?.name || ''}`, x.title, tr('dateAt', fullDate(x.due), fmtTime(x.due)), tr('shareOpen', files)];
+  return lines.join('\n') + '\n' + shareLink(kind, x.id);
+}
+function rrPath(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+// Draws the post like its row in the app, with the time left right now. Returns a PNG blob.
+async function sharePicture(kind, x) {
+  const rtl = isRTL(), S = 2, W = 600, P = 18;
+  const fam = rtl ? `'IBM Plex Sans Arabic', Inter, sans-serif` : `Inter, 'IBM Plex Sans Arabic', sans-serif`;
+  const F = (w, px) => `${w} ${px}px ${fam}`;
+  try { await Promise.race([Promise.all([F(800, 28), F(700, 20), F(600, 15), F(500, 13), F(400, 16), '800 20px Inter', '500 20px Inter'].map(f => document.fonts.load(f, 'Aب'))), new Promise(r => setTimeout(r, 1000))]); } catch {}
+  const cv = document.createElement('canvas'); cv.width = W * S; cv.height = 1100 * S;
+  const c = cv.getContext('2d'); c.scale(S, S);
+  const BX = (bx, w) => rtl ? W - bx - w : bx; // boxes are mirrored in Arabic
+  const box = (bx, by, w, h, r, fill) => { rrPath(c, BX(bx, w), by, w, h, r); c.fillStyle = fill; c.fill(); };
+  const fit = (t, maxW) => { t = String(t ?? ''); if (c.measureText(t).width <= maxW) return t; while (t && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+  const text = (t, tx, ty, font, color, maxW = W) => {
+    c.font = font; c.fillStyle = color; c.direction = rtl ? 'rtl' : 'ltr'; c.textAlign = 'start';
+    t = fit(t, maxW); c.fillText(t, rtl ? W - tx : tx, ty); return c.measureText(t).width;
+  };
+  // Each line of a post keeps its own direction (like dir="auto" in the app): Arabic lines sit on the right.
+  const isRtlText = t => { const m = String(t).match(/[A-Za-z֐-ࣿ]/); return !!m && /[֐-ࣿ]/.test(m[0]); };
+  const autoText = (t, tx, ty, font, color, maxW) => {
+    c.font = font; c.fillStyle = color; const r = isRtlText(t); c.direction = r ? 'rtl' : 'ltr';
+    t = fit(t, maxW); const left = BX(tx, maxW); c.textAlign = r ? 'right' : 'left'; c.fillText(t, r ? left + maxW : left, ty);
+  };
+  const center = (t, bx, ty, w, font, color) => { c.font = font; c.fillStyle = color; c.direction = 'ltr'; c.textAlign = 'center'; c.fillText(fit(t, w - 8), BX(bx, w) + w / 2, ty); };
+  const wrap = (t, font, maxW, max) => {
+    c.font = font; const out = [];
+    for (const para of String(t || '').split(/\r?\n/).filter(l => l.trim())) {
+      let line = '';
+      for (const word of para.trim().split(/\s+/)) {
+        const next = line ? line + ' ' + word : word;
+        if (!line || c.measureText(next).width <= maxW) line = next; else { out.push(line); line = word; }
+      }
+      out.push(line);
+      if (out.length > max) break;
+    }
+    if (out.length > max) { out.length = max; out[max - 1] += '…'; }
+    return out;
+  };
+  const s = x.subjectId ? subj(x.subjectId) : null, sc = s ? col(s) : '#8F88F0';
+  const pdfs = (x.photos || []).filter(isPdf).length, pics = (x.photos || []).length - pdfs;
+  const filesTxt = pdfs || pics ? tr('shareFiles', pdfs, pics) : '';
+  const cx = 16, cw = W - 32, top = 66, inner = cw - 2 * P;
+
+  // Header: logo (always left-to-right, like the app) and a type pill on the other side
+  c.direction = 'ltr'; c.textAlign = 'left';
+  c.font = '800 20px Inter, sans-serif'; const w1 = c.measureText('FCIS ').width;
+  c.font = '500 20px Inter, sans-serif'; const w2 = c.measureText('Announcements').width;
+  const lx = rtl ? W - 22 - w1 - w2 : 22;
+  c.font = '800 20px Inter, sans-serif'; c.fillStyle = '#F1EFE8'; c.fillText('FCIS ', lx, 44);
+  c.font = '500 20px Inter, sans-serif'; c.fillStyle = '#8A8F9C'; c.fillText('Announcements', lx + w1, 44);
+  const pill = kind === 'notice' ? tr('notice') : TYPES[x.type], pc = kind === 'notice' ? '#8F88F0' : x.type === 'exam' ? '#FF6B6B' : sc;
+  c.font = F(700, 13); const pw = c.measureText(pill).width + 26;
+  box(W - 22 - pw, 22, pw, 30, 15, pc + '2E'); center(pill, W - 22 - pw, 42, pw, F(700, 13), pc);
+
+  let y = top + P;
+  if (kind !== 'notice') {
+    // Badge, title, type · subject, date, and the time-left box (like the row in the app)
+    box(cx + P, y + 4, 64, 64, 16, sc + '26');
+    center(s?.code || '', cx + P, y + 42, 64, '800 16px Inter, sans-serif', sc);
+    const ms = new Date(x.due) - Date.now(), hot = ms > 0 && ms < 2 * 86400000;
+    const lbW = 86, lbX = cx + cw - P - lbW;
+    box(lbX, y + 2, lbW, 68, 16, hot ? 'rgba(255,107,107,.15)' : '#1F222A');
+    const [num, unit] = leftParts(x.due);
+    center(num, lbX, y + 37, lbW, F(800, 28), hot ? '#FF6B6B' : '#F1EFE8');
+    center(unit, lbX, y + 59, lbW, F(600, 13), hot ? '#FF6B6B' : '#8A8F9C');
+    const tx = cx + P + 64 + 14, tw = lbX - 12 - tx;
+    text(x.title, tx, y + 22, F(700, 19), '#F1EFE8', tw);
+    const wT = text(TYPES[x.type], tx, y + 46, F(700, 15), pc, tw);
+    text(' · ' + (s?.name || ''), tx + wT, y + 46, F(500, 15), '#8A8F9C', tw - wT);
+    text(`${fullDate(x.due)} · ${fmtTime(x.due)}`, tx, y + 69, F(600, 15), '#F1EFE8', tw);
+    y += 74;
+    const det = wrap(x.details, F(400, 15), inner, 3);
+    if (det.length) { y += 6; for (const l of det) { y += 23; autoText(l, cx + P, y, F(400, 15), '#B4B8C2', inner); } y += 6; }
+  } else {
+    // Subject chip and posted date, title, first lines of the text
+    const chip = s ? s.code : tr('general');
+    c.font = '800 13px Inter, sans-serif'; const chW = c.measureText(chip).width + 22;
+    box(cx + P, y, chW, 26, 13, sc + '26'); center(chip, cx + P, y + 18, chW, '800 13px ' + fam, sc);
+    const when = x.posted || new Date().toISOString();
+    text(`${fullDate(when)} · ${fmtTime(when)}`, cx + P + chW + 10, y + 18, F(500, 13), '#8A8F9C', inner - chW - 10);
+    y += 30;
+    for (const l of wrap(x.title, F(700, 20), inner, 2)) { y += 28; autoText(l, cx + P, y, F(700, 20), '#F1EFE8', inner); }
+    const body = wrap(x.body, F(400, 16), inner, 7);
+    if (body.length) { y += 6; for (const l of body) { y += 25; autoText(l, cx + P, y, F(400, 16), '#C9CCD4', inner); } }
+    y += 8;
+  }
+  if (filesTxt) {
+    c.font = F(600, 14); const fw = Math.min(inner, c.measureText(filesTxt).width + 28);
+    y += 12; box(cx + P, y, fw, 32, 16, pdfs ? 'rgba(255,107,107,.14)' : 'rgba(143,136,240,.16)');
+    text(filesTxt, cx + P + 14, y + 21, F(600, 14), pdfs ? '#FF9B9B' : '#B9B4FF', fw - 28); y += 32;
+  }
+  const bottom = y + P;
+  // Card and page background go underneath what was drawn
+  c.globalCompositeOperation = 'destination-over';
+  box(cx, top, cw, bottom - top, 20, '#17191F');
+  // Footer: the site address
+  c.globalCompositeOperation = 'source-over';
+  c.direction = 'ltr'; c.textAlign = rtl ? 'left' : 'right'; c.font = '500 13px Inter, sans-serif'; c.fillStyle = '#8A8F9C';
+  c.fillText(location.host || 'fcis-announcements.github.io', rtl ? 22 : W - 22, bottom + 30);
+  c.globalCompositeOperation = 'destination-over';
+  c.fillStyle = '#0E0F13'; c.fillRect(0, 0, W, 1100);
+  const H = bottom + 48, out = document.createElement('canvas'); out.width = W * S; out.height = H * S;
+  out.getContext('2d').drawImage(cv, 0, 0, W * S, H * S, 0, 0, W * S, H * S);
+  return new Promise(res => out.toBlob(res, 'image/png'));
+}
+async function shareItem(kind, x, opts = {}) {
+  if (!x) return;
+  const text = shareCaption(kind, x);
+  let file = null;
+  try { const blob = await sharePicture(kind, x); if (blob) file = new File([blob], `fcis-${kind}.png`, { type: 'image/png' }); }
+  catch (err) { console.warn('Share picture failed', err); }
+  if (file && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], text }); return; }
+    catch (err) {
+      if (err.name === 'AbortError') return; // they closed the share menu
+      // The phone wants a fresh tap (common right after posting): show a Share button for it.
+      if (err.name === 'NotAllowedError' && !opts.retry) return openShareNow(kind, x, opts.afterPost);
+      console.warn('Share failed', err);
+    }
+  }
+  openShareSheet(kind, text, file);
+}
+function openShareNow(kind, x, afterPost) {
+  const root = showModal(`<div class="sn-ic"><i class="ti ti-${afterPost ? 'check' : 'share'}" aria-hidden="true"></i></div>
+    <h2>${afterPost ? tr('shareReadyT') : tr('shareSheetT')}</h2><p class="muted-p">${tr('shareReadyP')}</p>
+    <div class="actions"><button class="btn" id="cancel">${tr('notNow')}</button><span class="sp"></span>
+      <button class="btn share-go" id="shareNow"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('share')}</button></div>`);
+  root.querySelector('#cancel').onclick = closeModal;
+  root.querySelector('#shareNow').onclick = () => { closeModal(); shareItem(kind, x, { retry: true }); };
+}
+// For computers without a share menu: copy or download the picture, or open WhatsApp with the text.
+function openShareSheet(kind, text, file) {
+  const url = file ? URL.createObjectURL(file) : '';
+  const canCopyPic = file && navigator.clipboard?.write && window.ClipboardItem;
+  const root = showModal(`<h2>${tr('shareSheetT')}</h2>
+    ${url ? `<img class="share-prev" src="${url}" alt="">` : ''}
+    <p class="muted-p" style="margin:12px 0 14px">${tr('shareSheetP')}</p>
+    <div class="share-grid">
+      ${canCopyPic ? `<button class="btn" id="cpPic"><i class="ti ti-photo" aria-hidden="true"></i>${tr('copyPic')}</button>` : ''}
+      ${url ? `<a class="btn" href="${url}" download="fcis-${kind}.png"><i class="ti ti-download" aria-hidden="true"></i>${tr('downloadPic')}</a>` : ''}
+      <button class="btn" id="cpText"><i class="ti ti-copy" aria-hidden="true"></i>${tr('copyText')}</button>
+      <a class="btn share-go" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('openWhatsApp')}</a>
+    </div>
+    <div class="actions" style="margin-top:16px"><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
+  const done = p => p.then(() => toast(tr('shareCopied'))).catch(() => toast(tr('copyFail')));
+  root.querySelector('#cancel').onclick = closeModal;
+  if (canCopyPic) root.querySelector('#cpPic').onclick = () => done(navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]));
+  root.querySelector('#cpText').onclick = () => done(navigator.clipboard.writeText(text));
+}
+// Opening a shared link (…/?e=<id> or …/?n=<id>) shows that post.
+function openFromLink() {
+  const q = new URLSearchParams(location.search), e = q.get('e'), n = q.get('n');
+  if (!e && !n) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (state.loadError) return;
+  if (e) {
+    const item = events.find(x => String(x.id) === e);
+    return item && subj(item.subjectId) ? openDetail(item) : toast(tr('linkGone'));
+  }
+  state.tab = 'notices'; state.subjectId = null; render();
+  const el = document.getElementById('notice-' + n);
+  if (!el) return toast(tr('linkGone'));
+  el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2500);
+}
+
 /* ---------- Student detail view ---------- */
 function openDetail(e) {
   const s = subj(e.subjectId), past = new Date(e.due) < Date.now();
@@ -1644,14 +1888,17 @@ function openDetail(e) {
     <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
     ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
     ${e.photos?.length ? `<div class="kv"><span>${tr('files')}</span><div>${photosHTML(e.photos)}</div></div>` : ''}
-    <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
+    <div class="actions" style="margin-top:18px"><button class="btn share-go" id="shareIt"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('share')}</button><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
   root.querySelector('#cancel').onclick = closeModal;
+  root.querySelector('#shareIt').onclick = () => shareItem('event', e);
 }
 
 /* ---------- Events ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('a.file')) return; // a PDF link opens on its own, without opening the post editor
+  const shn = t.closest('[data-share-notice]');
+  if (shn) return shareItem('notice', notices.find(x => String(x.id) === shn.dataset.shareNotice));
   const more = t.closest('[data-more]');
   if (more) { const id = more.dataset.more; expandedNotices.has(id) ? expandedNotices.delete(id) : expandedNotices.add(id); return render(); }
   if (t.closest('#langBtn')) return setLang(isRTL() ? 'en' : 'ar');
@@ -1702,6 +1949,7 @@ document.addEventListener('keydown', e => {
   const who = await api.checkAdmin().catch(() => null);
   state.admin = !!who; state.adminEmail = who || '';
   render();
+  openFromLink();
   // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
   if (pushSupported && remindPrefs.on && Notification.permission === 'granted' && LIVE && sb && CFG.vapidPublicKey) {
     pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
