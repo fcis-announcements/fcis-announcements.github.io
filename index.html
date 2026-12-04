@@ -247,6 +247,7 @@
   .row .left.live { background: rgba(37,211,102,.15); }
   .row .left.live b, .row .left.live span { color: #4ADE80; }
   .up-tag.live-tag { background: #25D366; color: #0B2E17; }
+  .end-hint { align-self: end; font-size: 12px; color: var(--muted); padding-bottom: 14px; line-height: 1.3; }
   .live-card { margin-top: 12px; padding: 14px 16px; border-radius: var(--radius); background: rgba(37,211,102,.10); border: 1.5px solid #25D366; cursor: pointer; }
   .lc-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
   .lc-top .live-pill { font-size: 11px; }
@@ -458,7 +459,7 @@ let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminE
   month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
 
 const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
-const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, photos: r.photos || [] });
+const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, endsAt: r.ends_at || null, photos: r.photos || [] });
 const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [] });
 const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted });
 
@@ -558,6 +559,7 @@ const liveApi = {
   saveEvent(x) {
     const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null };
     if (x.photos?.length || x.hadPhotos) row.photos = x.photos || []; // only send when used, so it works before deadline-files-setup.sql
+    if (x.endsAt || x.hadEnd) row.ends_at = x.endsAt || null; // only send when used, so it works before end-time-setup.sql
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
@@ -688,6 +690,7 @@ const STR = {
     postDeadline: 'Post a deadline or notice', uploadFinal: 'Upload final exam timetable', manageSubjects: 'Manage subjects', logOut: 'Log out',
     newDeadline: 'New deadline', editDeadline: 'Edit deadline', newNotice: 'New notice', editNotice: 'Edit notice',
     generalWhole: 'General (whole class)', title: 'Title', enterTitle: 'Enter a title.', startDate: 'Start date', dueDate: 'Due date', dueTime: 'Due time',
+    endTime: 'Ends at (optional)', endHintQuiz: 'Leave empty = 45 min', endHint: 'Shows "Happening now" until then',
     date: 'Date', time: 'Time', pickDateTime: 'Pick a date and time.', detailsOpt: 'Details (optional)', message: 'Message',
     detailsPh: 'Room, chapters, how to submit…', messagePh: 'Write the announcement for the class', writeMessage: 'Write a message.',
     photosOpt: 'Photos or PDFs (optional)', pinTop: 'Pin to the top', del: 'Delete', saveChanges: 'Save changes',
@@ -776,6 +779,7 @@ const STR = {
     postDeadline: 'نشر موعد أو إعلان', uploadFinal: 'رفع جدول الامتحانات النهائية', manageSubjects: 'إدارة المواد', logOut: 'تسجيل الخروج',
     newDeadline: 'موعد جديد', editDeadline: 'تعديل الموعد', newNotice: 'إعلان جديد', editNotice: 'تعديل الإعلان',
     generalWhole: 'عام (للدفعة كلها)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
+    endTime: 'ينتهي الساعة (اختياري)', endHintQuiz: 'لو فاضي = 45 دقيقة', endHint: 'يظهر "شغّال دلوقتي" لحد الوقت ده',
     date: 'التاريخ', time: 'الوقت', pickDateTime: 'اختر التاريخ والوقت.', detailsOpt: 'التفاصيل (اختياري)', message: 'نص الإعلان',
     detailsPh: 'القاعة، الفصول، طريقة التسليم…', messagePh: 'اكتب الإعلان للدفعة', writeMessage: 'اكتب نص الإعلان.',
     photosOpt: 'صور أو ملفات PDF (اختياري)', pinTop: 'تثبيت في الأعلى', del: 'حذف', saveChanges: 'حفظ التعديلات',
@@ -861,8 +865,13 @@ function timeAgo(iso) {
 const liveEvents = () => events.filter(e => subj(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
 // A quiz stays on the page for 45 minutes after it starts ("Happening now · 38 min left").
 const QUIZ_MINUTES = 45;
-function endOf(e) { return new Date(e.due).getTime() + (e.type === 'quiz' ? QUIZ_MINUTES * 60000 : 0); }
-function isLiveNow(e) { const now = Date.now(); return e.type === 'quiz' && now >= new Date(e.due).getTime() && now < endOf(e); }
+// The admin can pick the end time; a quiz with no end time stays 45 minutes.
+function endOf(e) {
+  const start = new Date(e.due).getTime();
+  if (e.endsAt && new Date(e.endsAt).getTime() > start) return new Date(e.endsAt).getTime();
+  return start + (e.type === 'quiz' ? QUIZ_MINUTES * 60000 : 0);
+}
+function isLiveNow(e) { const now = Date.now(); return e.type !== 'assignment' && now >= new Date(e.due).getTime() && now < endOf(e); }
 const cdTarget = e => isLiveNow(e) ? new Date(endOf(e)).toISOString() : e.due; // countdown to the end while it's running
 const upcoming = () => liveEvents().filter(e => endOf(e) > Date.now());
 const liveNotices = () => notices.filter(n => !n.subjectId || subj(n.subjectId));
@@ -1561,6 +1570,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     date: due ? toDateInput(due) : toDateInput(tomorrow),
     time: due ? toTimeInput(due) : '23:59',
     openDate: item?.opensAt ? toDateInput(new Date(item.opensAt)) : toDateInput(new Date()),
+    endTime: item?.endsAt ? toTimeInput(new Date(item.endsAt)) : '',
     pinned: !!item?.pinned,
     photos: (item?.photos || []).map(path => ({ path })),
   };
@@ -1588,6 +1598,9 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       : ev ? `<div class="half">
         <div><label class="lbl" for="fd">${tr('date')}</label><input class="field" id="fd" type="date" value="${draft.date}"></div>
         <div><label class="lbl" for="fh">${tr('time')}</label><input class="field" id="fh" type="time" value="${draft.time}"></div></div>
+        <div class="half">
+        <div><label class="lbl" for="fe">${tr('endTime')}</label><input class="field" id="fe" type="time" value="${draft.endTime}"></div>
+        <div class="end-hint">${draft.kind === 'quiz' ? tr('endHintQuiz') : tr('endHint')}</div></div>
         <div class="err" id="errD" hidden>${tr('pickDateTime')}</div>` : ''}
       <label class="lbl" for="fx">${ev ? tr('detailsOpt') : tr('message')}</label>
       <textarea class="field" id="fx" dir="auto" placeholder="${ev ? tr('detailsPh') : tr('messagePh')}">${esc(draft.text)}</textarea>
@@ -1607,6 +1620,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     $('#fx').oninput = e => { draft.text = e.target.value; $('#errX').hidden = true; };
     if (ev) { $('#fd').oninput = e => { draft.date = e.target.value; $('#errD').hidden = true; }; $('#fh').oninput = e => { draft.time = e.target.value; $('#errD').hidden = true; }; }
     if (draft.kind === 'assignment') $('#fo').oninput = e => { draft.openDate = e.target.value; $('#errD').hidden = true; };
+    if (ev && draft.kind !== 'assignment') $('#fe').oninput = e => { draft.endTime = e.target.value; };
     if (!ev) $('#pin').onclick = () => { draft.pinned = !draft.pinned; $('#pin').classList.toggle('on', draft.pinned); };
     bindPhotoPicker(root, draft.photos, 4, draw);
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
@@ -1639,7 +1653,15 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         if (oldTable && oldTable !== newTable) { await api.deleteItem(oldTable, id); id = null; }
         const photos = await uploadDraftPhotos(draft.photos, uploaded);
         if (ev) {
-          const row = { id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(),
+          // End time is on the same day; if it's earlier than the start, it means after midnight.
+          let endsAt = null;
+          if (draft.kind !== 'assignment' && draft.endTime) {
+            const st = new Date(`${draft.date}T${draft.time}`);
+            let en = new Date(`${draft.date}T${draft.endTime}`);
+            if (en <= st) en = new Date(en.getTime() + 86400000);
+            endsAt = en.toISOString();
+          }
+          const row = { id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(), endsAt, hadEnd: !!item?.endsAt && !!id,
             opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id };
           const res = await api.saveEvent(row);
           saved = { ...row, id: res?.[0]?.id || id };
