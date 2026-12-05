@@ -1,7 +1,4 @@
-// FCIS Announcements: connection settings.
-//
-// Leave both empty to run in DEMO MODE (sample data, saved only on this device).
-// Fill them in to connect to your Supabase database (see SETUP.md, step 3).
+﻿// FCIS Announcements v2: connection settings (same as class-hub/config.js).
 //
 // Use the "anon" / "publishable" key. It is safe to put in a website.
 // NEVER put the "service_role" / "secret" key here.

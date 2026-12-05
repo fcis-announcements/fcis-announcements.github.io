@@ -331,6 +331,23 @@
   .remind-card b { display: block; font-size: 14px; color: #E4E1FF; }
   .remind-card span.s { font-size: 12px; }
   .remind-card .x { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
+  .role-line { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; font-size: 13px; font-weight: 600; }
+  .role-line i { color: #A99BFF; font-size: 18px; }
+  .adm-list { display: grid; gap: 8px; margin-bottom: 6px; }
+  .adm-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; background: var(--bg); border: 0; border-radius: 14px; padding: 12px 14px; color: var(--text); font: inherit; cursor: pointer; }
+  .adm-row:disabled { cursor: default; color: var(--text); }
+  .adm-ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(143,136,240,.16); color: #A99BFF; font-size: 18px; flex-shrink: 0; }
+  .adm-b { flex: 1; min-width: 0; }
+  .adm-b b { display: block; font-size: 14px; }
+  .adm-b span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .adm-go { color: var(--muted); }
+  [dir="rtl"] .adm-go { transform: scaleX(-1); }
+  .adm-term { font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
+  .adm-term + .checklist .check-row.off .nm { text-decoration: none; color: var(--text); }
+  .toast.ok { display: inline-flex; align-items: center; gap: 8px; background: #16A34A; color: #fff; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: toastIn .2s ease-out; }
+  .toast.ok i { font-size: 20px; }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+  @media (prefers-reduced-motion: reduce) { .toast.ok { animation: none; } }
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 20; }
 
   /* Install app */
@@ -356,6 +373,63 @@
   .row .t { display: flex; align-items: center; gap: 8px; }
   .row .t .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .t .up-tag { flex-shrink: 0; margin: 0 !important; }
+
+  /* ---------- v2: student setup ---------- */
+  .setup { max-width: 520px; margin: 0 auto; padding-top: 6px; }
+  .setup-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin-bottom: 18px; }
+  .stepno { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .setup-h { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; line-height: 1.15; }
+  .setup-sub { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+  .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+  .choice-grid.small { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 12px; }
+  .choice { background: var(--card); border-radius: 18px; padding: 22px 12px; font-size: 17px; font-weight: 700; border: 1.5px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .choice small { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .choice-grid.small .choice { padding: 11px 4px; font-size: 13px; border-radius: 12px; }
+  .choice.on { background: #2A2550; color: #C9C4FF; border-color: var(--accent); }
+  .choice.on small { color: #A9A3FF; }
+  .checklist { background: var(--card); border-radius: var(--radius); padding: 2px 14px; }
+  .check-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border-bottom: 1px solid var(--line); text-align: start; font-size: 15px; }
+  .checklist .check-row:last-child, .xcol .check-row:last-child { border-bottom: none; }
+  .check-row .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--faint); flex-shrink: 0; display: grid; place-items: center; color: #0E0F13; font-size: 15px; }
+  .check-row.on .box { background: #5DCAA5; border-color: #5DCAA5; }
+  .check-row .nm { flex: 1; min-width: 0; }
+  .check-row.off .nm { color: var(--faint); text-decoration: line-through; }
+  .check-row .cd { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .check-row .dtag { font-size: 10px; color: var(--muted); background: var(--card-2); padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+  .extra-toggle { background: var(--card); border-radius: var(--radius); padding: 15px 14px; border: 1.5px solid var(--line); font-weight: 600; }
+  .extra-toggle.on { border-color: var(--accent); }
+  .extra-toggle.off .nm { text-decoration: none; color: var(--text); }
+  .xcols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .xcol { background: var(--card); border-radius: 16px; padding: 4px 12px; min-width: 0; }
+  .xcol h4 { margin: 10px 0 2px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .xcol .check-row { font-size: 13px; gap: 9px; padding: 10px 0; flex-wrap: wrap; }
+  .xcol .check-row .box { width: 20px; height: 20px; }
+  .xcol .check-row .cd { display: none; }
+  .xcol .check-row.off .nm { text-decoration: none; color: var(--text); }
+  .xempty { color: var(--faint); padding: 10px 0; }
+  .xcol .xcur { color: #A99BFF; }
+  .xcol.mine .xempty { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .setup-actions { display: flex; gap: 8px; margin-top: 20px; position: sticky; bottom: 14px; }
+  .setup-actions .btn.primary { padding: 13px 22px; font-size: 15px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .profile-bar { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card); border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; font-size: 13px; color: var(--muted); text-align: start; }
+  .profile-bar i { font-size: 18px; color: var(--accent); }
+  .profile-bar span:first-of-type { flex: 1; }
+  .profile-bar b { color: var(--text); }
+  .term-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #2A1F12; color: #FAC775; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+  .term-banner span { flex: 1; min-width: 150px; }
+  .term-banner .btn { padding: 7px 13px; font-size: 13px; }
+  .term-banner .btn.primary { background: #FAC775; color: #2A1F12; }
+  .not-taking { display: block; margin: 34px auto 0; color: var(--faint); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .view-switch { display: flex; align-items: center; gap: 4px; margin: -8px 0 16px; font-size: 12px; color: var(--muted); }
+  .view-switch span { margin-inline-end: 6px; }
+  .view-switch button { padding: 6px 12px; border-radius: 999px; background: var(--card); font-weight: 600; }
+  .view-switch button.on { background: #2A2550; color: #C9C4FF; }
+  .seg.two { grid-template-columns: 1fr 1fr; }
+  .seg.five { grid-template-columns: 1.6fr repeat(4, 1fr); }
+  .notice.dept { background: #1D1A38; }
+  .notice.quiet { background: transparent; border: 1px solid var(--line); }
+  .notice.quiet .nt { font-weight: 500; }
+  optgroup { color: var(--muted); }
 
   /* ---------- Arabic: right-to-left adjustments (only where the layout needs it) ---------- */
   [dir="rtl"] body { font-family: 'IBM Plex Sans Arabic', Inter, system-ui, sans-serif; }
@@ -396,6 +470,7 @@
 <div id="modalRoot"></div>
 
 <script src="config.js"></script>
+<script src="subjects-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ---------- Data ---------- */
@@ -406,14 +481,27 @@ const COLORS = {
 // Type names follow the chosen language (tr() is defined further down).
 const TYPES = { get quiz() { return tr('quiz'); }, get assignment() { return tr('assignment'); }, get exam() { return tr('exam'); } };
 
+// Departments exist only in years 3 and 4. A subject with no departments is for everyone in its year.
+const DEPTS = ['CS', 'IS', 'CSys', 'SC'];
+const DEPT_NAMES = {
+  en: { CS: 'Computer Science', IS: 'Information Systems', CSys: 'Computer Systems', SC: 'Scientific Computing' },
+  ar: { CS: 'علوم الحاسب', IS: 'نظم المعلومات', CSys: 'نظم الحاسبات', SC: 'الحسابات العلمية' },
+};
+const hasDepts = year => year >= 3;
+
 const DEFAULT_SUBJECTS = [
-  { id: 's1', name: 'Psychology', code: 'PSY', color: 'violet' },
-  { id: 's2', name: 'Calculus', code: 'CAL', color: 'coral' },
-  { id: 's3', name: 'English', code: 'ENG', color: 'teal' },
-  { id: 's4', name: 'Physics', code: 'PHY', color: 'blue' },
-  { id: 's5', name: 'Intro to computers', code: 'CMP', color: 'green' },
-  { id: 's6', name: 'Probability and statistics', code: 'STA', color: 'amber' },
+  { id: 's1', name: 'Psychology', code: 'PSY', color: 'violet', year: 1, term: 1, depts: [] },
+  { id: 's2', name: 'Calculus', code: 'CAL', color: 'coral', year: 1, term: 1, depts: [] },
+  { id: 's3', name: 'English', code: 'ENG', color: 'teal', year: 1, term: 1, depts: [] },
+  { id: 's4', name: 'Physics', code: 'PHY', color: 'blue', year: 1, term: 1, depts: [] },
+  { id: 's5', name: 'Intro to computers', code: 'CMP', color: 'green', year: 1, term: 1, depts: [] },
+  { id: 's6', name: 'Probability and statistics', code: 'STA', color: 'amber', year: 1, term: 1, depts: [] },
 ];
+// Demo only: the full starting list for all 4 years (live mode reads subjects from the database).
+const COLOR_CYCLE = ['violet', 'coral', 'teal', 'blue', 'pink', 'green', 'amber'];
+const DEMO_SUBJECTS = DEFAULT_SUBJECTS.concat((window.FCIS_SUBJECT_LIST || []).map(([year, term, name, code, depts], i) =>
+  ({ id: 'v' + (i + 1), name, code, color: COLOR_CYCLE[i % COLOR_CYCLE.length], year, term, depts })));
+const demoId = (year, code) => DEMO_SUBJECTS.find(s => s.year === year && s.code === code)?.id;
 
 // Sample data, dated relative to today so the demo always looks current.
 function at(days, h = 23, m = 59) { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.toISOString(); }
@@ -431,14 +519,30 @@ const EVENTS = [
   { id: 'e11', subjectId: 's1', type: 'exam', title: 'Psychology final exam', details: 'Multiple choice and short answers', due: at(40, 13, 0) },
   { id: 'e12', subjectId: 's4', type: 'exam', title: 'Physics final exam', details: 'Formula sheet allowed', due: at(45, 9, 0) },
   { id: 'e13', subjectId: 's2', type: 'assignment', title: 'Problem set 2', details: 'Already submitted', due: at(-3) },
+  // Other years (demo)
+  { id: 'e20', subjectId: demoId(2, 'OOP'), type: 'quiz', title: 'Quiz 2: inheritance', details: 'Lab 3, 20 minutes', due: at(2, 12, 0) },
+  { id: 'e21', subjectId: demoId(2, 'DB'), type: 'assignment', title: 'ER diagram for a library', details: 'Upload a PDF to the classroom', due: at(6), opensAt: at(-2, 0, 0) },
+  { id: 'e30', subjectId: demoId(3, 'NET'), type: 'assignment', title: 'Lab sheet 4', details: 'Wireshark capture + answers', due: at(0, 23, 59) },
+  { id: 'e31', subjectId: demoId(3, 'OS'), type: 'quiz', title: 'Quiz 2: scheduling', details: 'In the lecture', due: at(1, 11, 0) },
+  { id: 'e32', subjectId: demoId(3, 'DM'), type: 'assignment', title: 'Assignment 2: clustering', details: 'Python notebook', due: at(3) },
+  { id: 'e33', subjectId: demoId(3, 'COMP'), type: 'exam', title: 'Midterm exam', details: 'Hall 5, chapters 1 to 4', due: at(10, 9, 0) },
+  { id: 'e34', subjectId: demoId(3, 'SINF'), type: 'quiz', title: 'Quiz 1: estimation', details: '', due: at(4, 10, 0) },
+  { id: 'e40', subjectId: demoId(4, 'NN'), type: 'assignment', title: 'Project proposal', details: 'Teams of 4', due: at(5) },
 ];
 function ago(days) { return new Date(Date.now() - days * 86400000).toISOString(); }
+// General notices belong to one year (year), and in years 3–4 optionally one department (dept).
+// A general notice with no year is an old "whole class" one: hidden from students until an admin gives it a year.
 const NOTICES = [
-  { id: 'n1', subjectId: null, pinned: true, title: 'Final exam timetable coming next week', body: 'The department will publish the official final exam schedule. Dates in the calendar will be updated as soon as it is out.', posted: ago(0.15) },
+  { id: 'n1', subjectId: null, year: 1, dept: null, pinned: true, title: 'Final exam timetable coming next week', body: 'The department will publish the official final exam schedule. Dates in the calendar will be updated as soon as it is out.', posted: ago(0.15) },
   { id: 'n2', subjectId: 's1', title: 'Wednesday lecture moved to Hall C', body: 'Only for this week. Same time, 12:00.', posted: ago(0.5) },
-  { id: 'n3', subjectId: null, title: 'Student ID cards are ready', body: 'Pick them up at the registrar office, Sunday to Thursday, 9:00 to 14:00.', posted: ago(1.6) },
+  { id: 'n3', subjectId: null, year: 1, dept: null, title: 'Student ID cards are ready', body: 'Pick them up at the registrar office, Sunday to Thursday, 9:00 to 14:00.', posted: ago(1.6) },
   { id: 'n4', subjectId: 's5', title: 'Bring your laptops on Thursday', body: 'The lab computers are under maintenance.', posted: ago(2.3) },
-  { id: 'n5', subjectId: null, title: 'No classes on the 18th', body: 'Public holiday. Classes resume the next day.', posted: ago(4) },
+  { id: 'n5', subjectId: null, year: null, dept: null, title: 'No classes on the 18th', body: 'Public holiday. Classes resume the next day.', posted: ago(4) },
+  { id: 'n30', subjectId: demoId(3, 'DM'), title: 'Data Mining lab moved to Tuesday', body: 'Same time, Lab 5.', posted: ago(0.05) },
+  { id: 'n31', subjectId: null, year: 3, dept: 'CS', title: 'Section groups for 2nd term', body: 'The CS section groups are posted on the department board.', posted: ago(1) },
+  { id: 'n32', subjectId: null, year: 3, dept: null, title: 'Practical exams start Dec 19', body: 'For all Year 3 departments. Check your lab schedule.', posted: ago(2) },
+  { id: 'n33', subjectId: null, year: 3, dept: 'IS', title: 'IS seminar on Thursday', body: 'Hall 2, 12:00.', posted: ago(1.2) },
+  { id: 'n20', subjectId: null, year: 2, dept: null, title: 'Year 2 timetable updated', body: 'The Monday OOP lecture is now at 10:00.', posted: ago(0.8) },
 ];
 
 const store = {
@@ -453,14 +557,15 @@ const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 const sb = LIVE && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
 
 let subjects = [], events = [], notices = [], finals = [];
+let settings = { currentTerm: 1 };   // set by admins (the owner, after Phase 2): which term is running now
 let lastSeenNotices = store.load('ch_seen', 0);
 const now0 = new Date();
-let state = { tab: 'home', subjectId: null, editing: false, admin: false, adminEmail: '', loading: true, loadError: false,
+let state = { tab: 'home', subjectId: null, editing: false, setup: null, viewAll: false, subYear: 1, subTerm: 1, admin: false, adminEmail: '', loading: true, loadError: false,
   month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
 
-const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color });
+const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color, year: r.year || 1, term: r.term || 1, depts: r.departments || [] });
 const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, endsAt: r.ends_at || null, photos: r.photos || [] });
-const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [] });
+const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [], year: r.year ?? null, dept: r.department ?? null });
 const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted });
 
 // A photo is stored as a file path in the "photos" bucket (or, in demo mode, as the image data itself).
@@ -524,16 +629,20 @@ async function write(q) {
 const liveApi = {
   async loadAll() {
     if (!sb) throw new Error('Supabase library failed to load');
-    const [s, e, n, f] = await Promise.all([
-      sb.from('subjects').select('*').order('position').order('created_at'),
+    const [s, e, n, f, st] = await Promise.all([
+      sb.from('subjects').select('*').order('year').order('term').order('position').order('created_at'),
       sb.from('events').select('*').order('due'),
       sb.from('notices').select('*').order('posted', { ascending: false }),
       sb.from('finals').select('*').order('posted', { ascending: false }),
+      sb.from('settings').select('*'),
     ]);
     const err = s.error || e.error || n.error; if (err) throw err;
     subjects = s.data.map(fromSubject); events = e.data.map(fromEvent); notices = n.data.map(fromNotice);
     finals = f.error ? [] : f.data.map(fromFinal); // finals table may not exist yet on older setups
+    const term = (st.data || []).find(r => r.key === 'current_term');
+    settings = { currentTerm: Number(term?.value) === 2 ? 2 : 1 };
   },
+  saveSetting: (key, value) => write(sb.from('settings').upsert({ key, value: String(value) })),
   saveFinal(x) {
     const row = { title: x.title, note: x.note, photos: x.photos };
     return x.id ? write(sb.from('finals').update(row).eq('id', x.id)) : write(sb.from('finals').insert(row));
@@ -552,9 +661,11 @@ const liveApi = {
     return path;
   },
   async removePhotos(paths) { if (paths?.length) await sb.storage.from('photos').remove(paths); },
-  saveSubject: (x, isNew) => isNew
-    ? write(sb.from('subjects').insert({ name: x.name, code: x.code, color: x.color, position: subjects.length + 1 }))
-    : write(sb.from('subjects').update({ name: x.name, code: x.code, color: x.color }).eq('id', x.id)),
+  saveSubject(x, isNew) {
+    const row = { name: x.name, code: x.code, color: x.color, year: x.year, term: x.term, departments: hasDepts(x.year) ? x.depts : [] };
+    return isNew ? write(sb.from('subjects').insert({ ...row, position: subjects.length + 1 }))
+      : write(sb.from('subjects').update(row).eq('id', x.id));
+  },
   deleteSubject: id => write(sb.from('subjects').delete().eq('id', id)),
   saveEvent(x) {
     const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null };
@@ -563,7 +674,8 @@ const liveApi = {
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
-    const row = { subject_id: x.subjectId || null, title: x.title, body: x.body, pinned: x.pinned };
+    const row = { subject_id: x.subjectId || null, title: x.title, body: x.body, pinned: x.pinned,
+      year: x.subjectId ? null : x.year, department: x.subjectId ? null : x.dept || null };
     if (x.photos?.length || x.id) row.photos = x.photos || []; // only send when used, so older databases keep working
     if (x.posted) row.posted = x.posted;
     return x.id ? write(sb.from('notices').update(row).eq('id', x.id)) : write(sb.from('notices').insert(row));
@@ -578,16 +690,42 @@ const liveApi = {
     const { data, error } = await sb.rpc('is_admin');
     return !error && data ? session.user.email : null;
   },
+  // What this admin may do (owner / year admin / subject admin). Read from their own row in "admins".
+  async myPerms() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return NOPERM;
+    const { data, error } = await sb.from('admins').select('owner, years, subjects').eq('user_id', session.user.id).maybeSingle();
+    // Before v2-roles-setup.sql runs there are no roles yet: every admin can do everything, like the old site.
+    if (error) return { owner: true, years: [], subjects: [], legacy: true };
+    if (!data) return NOPERM;
+    return { owner: !!data.owner, years: data.years || [], subjects: data.subjects || [] };
+  },
+  // Adding / changing / removing admin logins goes through the "manage-admins" server function.
+  async adminsCall(body) {
+    const { data, error } = await sb.functions.invoke('manage-admins', { body });
+    if (error) {
+      let code = '';
+      try { code = (await error.context.json()).error || ''; } catch {}
+      throw adminErr(code || 'unreachable');
+    }
+    return data;
+  },
+  listAdmins() { return this.adminsCall({ action: 'list' }); },
+  saveAdmin(x) { return this.adminsCall({ action: x.id ? 'update' : 'create', id: x.id, username: x.username, password: x.password || undefined, years: x.years, subjects: x.subjects }); },
+  deleteAdmin(id) { return this.adminsCall({ action: 'delete', id }); },
 };
+function adminErr(code) { const e = new Error(code); e.adminCode = code; return e; }
 
 const demoApi = {
-  persist() { store.save('ch_subjects_v2', subjects); store.save('ch_events_v1', events); store.save('ch_notices_v1', notices); store.save('ch_finals_v1', finals); },
+  // v2 demo data uses its own keys, so it never mixes with the old site's demo data on the same computer.
+  persist() { store.save('v2_subjects', subjects); store.save('v2_events', events); store.save('v2_notices', notices); store.save('v2_finals', finals); store.save('v2_settings', settings); },
   async loadAll() {
     if (this.loaded) return; // after the first load, the in-memory copy is the source of truth
-    subjects = store.load('ch_subjects_v2', DEFAULT_SUBJECTS); events = store.load('ch_events_v1', EVENTS); notices = store.load('ch_notices_v1', NOTICES);
-    finals = store.load('ch_finals_v1', []);
+    subjects = store.load('v2_subjects', DEMO_SUBJECTS); events = store.load('v2_events', EVENTS); notices = store.load('v2_notices', NOTICES);
+    finals = store.load('v2_finals', []); settings = store.load('v2_settings', { currentTerm: 1 });
     this.loaded = true;
   },
+  async saveSetting(key, value) { if (key === 'current_term') settings.currentTerm = Number(value); this.persist(); },
   async saveFinal(x) { const id = x.id || 'f' + Date.now(); finals = finals.filter(f => f.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
   uploadPhoto: blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }),
   uploadPdf: file => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); }),
@@ -595,7 +733,12 @@ const demoApi = {
   async saveSubject(x, isNew) { subjects = isNew ? [...subjects, { ...x, id: 's' + Date.now() }] : subjects.map(s => s.id === x.id ? { ...x } : s); this.persist(); },
   async deleteSubject(id) { subjects = subjects.filter(s => s.id !== id); events = events.filter(e => e.subjectId !== id); notices = notices.filter(n => n.subjectId !== id); this.persist(); },
   async saveEvent(x) { const id = x.id || 'e' + Date.now(); events = events.filter(e => e.id !== id).concat({ ...x, id }); this.persist(); return [{ id }]; },
-  async saveNotice(x) { const id = x.id || 'n' + Date.now(); notices = notices.filter(n => n.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); return [{ id }]; },
+  async saveNotice(x) {
+    const id = x.id || 'n' + Date.now();
+    const aud = x.subjectId ? { year: null, dept: null } : { year: x.year, dept: x.dept || null };
+    notices = notices.filter(n => n.id !== id).concat({ ...x, ...aud, id, posted: x.posted || new Date().toISOString() }); this.persist();
+    return [{ id }];
+  },
   async deleteItem(table, id) {
     if (table === 'events') events = events.filter(e => e.id !== id);
     else if (table === 'finals') finals = finals.filter(f => f.id !== id);
@@ -604,9 +747,56 @@ const demoApi = {
   },
   // Demo only: NOT secure. Real accounts are used once config.js is filled in.
   who: store.load('ch_admin', false) || null,
-  async signIn(email, password) { if (password !== 'admin') throw new Error('Invalid login credentials'); this.who = email || 'demo'; store.save('ch_admin', this.who); },
+  // Demo admins live in this browser. "owner" / "admin" is the owner; any other name + "admin" also logs in as owner.
+  admins() { return store.load('v2_demo_admins', [{ id: 'a0', username: 'owner', password: 'admin', owner: true, years: [], subjects: [] }]); },
+  me() { const u = emailToUsername(this.who || ''); return this.admins().find(a => a.username === u); },
+  async signIn(email, password) {
+    const u = emailToUsername(email).toLowerCase(), a = this.admins().find(x => x.username === u);
+    if (a ? a.password !== password : password !== 'admin') throw new Error('Invalid login credentials');
+    this.who = email || 'demo'; store.save('ch_admin', this.who);
+  },
   async signOut() { this.who = null; store.save('ch_admin', false); },
   async checkAdmin() { return this.who; },
+  async myPerms() { const a = this.me(); return a ? { owner: !!a.owner, years: a.years || [], subjects: a.subjects || [] } : { owner: true, years: [], subjects: [] }; },
+  // Same rules as the manage-admins server function.
+  async rules() {
+    const p = await this.myPerms();
+    const mine = id => p.owner || p.years.includes(subj(id)?.year);
+    return { p, mine, fully: a => p.owner || (!a.owner && !a.years.length && a.subjects.every(mine)),
+      visible: a => p.owner || a.username === emailToUsername(this.who) || (!a.owner && !a.years.length && a.subjects.some(mine)) };
+  },
+  async listAdmins() {
+    const { visible, fully } = await this.rules(), meU = emailToUsername(this.who);
+    return { admins: this.admins().filter(visible).map(a => ({ id: a.id, username: a.username, owner: a.owner, years: a.years, subjects: a.subjects,
+      isMe: a.username === meU, canManage: fully(a) && a.username !== meU })) };
+  },
+  async saveAdmin(x) {
+    const { p, mine } = await this.rules(), list = this.admins();
+    if (x.password && x.password.length < 6) throw adminErr('bad_password');
+    if (!x.id) {
+      const u = (x.username || '').trim().toLowerCase();
+      if (!/^[a-z0-9._-]{2,30}$/.test(u)) throw adminErr('bad_username');
+      if (!x.password) throw adminErr('bad_password');
+      if (list.some(a => a.username === u)) throw adminErr('username_taken');
+      const subs = (x.subjects || []).filter(mine);
+      if (!p.owner && !subs.length) throw adminErr('pick_subject');
+      list.push({ id: 'a' + Date.now(), username: u, password: x.password, owner: false, years: p.owner ? x.years || [] : [], subjects: subs });
+    } else {
+      const t = list.find(a => a.id === x.id);
+      if (!t || (t.owner && !p.owner)) throw adminErr('not_allowed');
+      if (p.owner) { t.years = x.years || []; t.subjects = x.subjects || []; }
+      else t.subjects = [...new Set([...t.subjects.filter(id => !mine(id)), ...(x.subjects || []).filter(mine)])];
+      if (x.password) t.password = x.password;
+    }
+    store.save('v2_demo_admins', list);
+  },
+  async deleteAdmin(id) {
+    const { p, mine } = await this.rules();
+    let list = this.admins(); const t = list.find(a => a.id === id);
+    if (!t || t.owner) throw adminErr('not_allowed');
+    if (p.owner || t.subjects.every(mine)) list = list.filter(a => a.id !== id); else t.subjects = t.subjects.filter(s => !mine(s));
+    store.save('v2_demo_admins', list);
+  },
 };
 
 const api = LIVE ? liveApi : demoApi;
@@ -619,6 +809,7 @@ async function refresh() {
   catch (e) { console.error(e); state.loadError = true; }
   state.loading = false;
   render();
+  if (!state.loadError) addNewDefaults();
 }
 
 /* ---------- Language (English / Arabic) ----------
@@ -689,7 +880,7 @@ const STR = {
     loggedIn: 'Logged in as admin', loggedOut: 'Logged out', loggedInAs: e => `Logged in as ${e}`, demoChanges: 'Demo mode: changes are saved only on this device.',
     postDeadline: 'Post a deadline or notice', uploadFinal: 'Upload final exam timetable', manageSubjects: 'Manage subjects', logOut: 'Log out',
     newDeadline: 'New deadline', editDeadline: 'Edit deadline', newNotice: 'New notice', editNotice: 'Edit notice',
-    generalWhole: 'General (whole class)', title: 'Title', enterTitle: 'Enter a title.', startDate: 'Start date', dueDate: 'Due date', dueTime: 'Due time',
+    generalWhole: 'General (a year or department)', title: 'Title', enterTitle: 'Enter a title.', startDate: 'Start date', dueDate: 'Due date', dueTime: 'Due time',
     endTime: 'Ends at (optional)', endHintQuiz: 'Leave empty = 45 min', endHint: 'Shows "Happening now" until then',
     date: 'Date', time: 'Time', pickDateTime: 'Pick a date and time.', detailsOpt: 'Details (optional)', message: 'Message',
     detailsPh: 'Room, chapters, how to submit…', messagePh: 'Write the announcement for the class', writeMessage: 'Write a message.',
@@ -715,6 +906,37 @@ const STR = {
     copyPic: 'Copy picture', copyText: 'Copy text', downloadPic: 'Download', openWhatsApp: 'Open WhatsApp',
     shareCopied: 'Copied', copyFail: "Couldn't copy. Try Download instead.", linkGone: "This post isn't available anymore.",
     feedback: 'Send feedback', feedbackSub: 'Ideas or problems? Tell us on WhatsApp', feedbackMsg: 'Feedback about FCIS Announcements:\n',
+    roleOwner: 'Owner (full access)', roleYear: y => `Year admin: ${y}`, roleSubjects: s => `Subjects: ${s}`, roleNone: 'No permissions yet',
+    noPermsHint: 'Your login works, but you have no permissions yet. Ask the owner or your year admin to give you your subjects.',
+    noPermsBanner: 'Admin mode. You have no permissions yet. Ask the owner or your year admin.',
+    adminsTitle: 'Admins', adminsIntroOwner: 'Add admins and choose what each one manages. Year admins can add subject admins for their own year.',
+    adminsIntroYear: 'Add subject admins for your year and choose their subjects.',
+    addAdmin: 'Add admin', you: 'you', newPwOpt: 'New password (optional)',
+    pwShareHint: 'Send them the username and password yourself. They can log in right away.',
+    yearAdminOf: 'Year admin of', yearAdminHint: 'Manages everything in that year and can add its subject admins.',
+    subjectAdminOf: 'Subjects they post for', alreadyWholeYear: 'They are already year admin of this year, so they have all its subjects.',
+    adminAdded: 'Admin added', adminSaved: 'Saved', adminRemoved: 'Admin removed',
+    confirmDelAdmin: u => `Remove ${u}? They won't be able to log in any more.`, confirmTakeSubjects: u => `Take your year's subjects away from ${u}?`,
+    errBadUser: 'Usernames can only use English letters, numbers, dots, - and _ (2 to 30 characters).', errBadPw: 'The password needs at least 6 characters.',
+    errUserTaken: 'That username is already taken.', errPickSubject: 'Pick at least one subject.', errAdminNotAllowed: "You're not allowed to change this admin.",
+    adminsFail: "Couldn't reach the admins service. Check your internet. If it keeps happening, the manage-admins function isn't deployed yet.",
+    curTermTag: 'Current term', curTermNote: 'Your current term. These subjects are already in your list.',
+    yearN: y => `Year ${y}`, termN: t => t === 2 ? '2nd term' : '1st term', stepOf: (a, b) => `Step ${a} of ${b}`,
+    setupIntro: 'See only your own subjects and announcements. Takes 30 seconds, no login, saved on this phone.',
+    qYear: 'Which year are you in?', qDept: 'Your department', qSubjects: 'Your subjects this term',
+    mySubjectsHint: x => `${x}. Untick any you've already passed.`, noSubjectsYet: 'No subjects added for this term yet.',
+    qExtraTitle: 'Anything from another year?', qExtra: 'Are you taking subjects from another year?',
+    extraHint: 'Pick the year, then tick the subjects you take.', continueBtn: 'Continue',
+    setupDone: "You're all set", saved: 'Saved', savedDevice: 'Saved on this device', newSubjectAdded: x => `New subject added: ${x}`,
+    newTermQ: 'New term: update your subjects?', updateBtn: 'Update', nSubjects: n => `${n} ${n === 1 ? 'subject' : 'subjects'}`,
+    notTaking: 'Not taking this subject?', notTakingConfirm: x => `Remove "${x}" from your subjects? You can add it back from My subjects.`,
+    removedMine: 'Removed from your subjects', noYear: 'No year', editMine: 'My subjects',
+    showing: 'Showing', viewMine: 'My subjects', viewAll: 'Everything',
+    yearField: 'Year', termField: 'Term', deptsField: 'Departments', deptsHint: 'None ticked = every department in this year.',
+    audience: 'Who is it for?', wholeYear: 'Whole year', pickYear: 'Pick which year this announcement is for.',
+    noYearHint: 'Students won’t see this until you pick a year.', unassignedTitle: 'Not assigned to a year · hidden from students',
+    currentTerm: t => `Current term: ${t}`, switchTo: t => `Switch to ${t}`,
+    confirmTerm: t => `Start the ${t} for the whole site? Students will be asked to update their subjects.`, termSwitched: t => `Now in the ${t}`,
   },
   ar: {
     appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'EN', switchLang: 'Switch to English',
@@ -778,7 +1000,7 @@ const STR = {
     loggedIn: 'تم الدخول كأدمن', loggedOut: 'تم تسجيل الخروج', loggedInAs: e => `مسجّل الدخول باسم ${e}`, demoChanges: 'وضع التجربة: التغييرات تُحفظ على هذا الجهاز فقط.',
     postDeadline: 'نشر موعد أو إعلان', uploadFinal: 'رفع جدول الامتحانات النهائية', manageSubjects: 'إدارة المواد', logOut: 'تسجيل الخروج',
     newDeadline: 'موعد جديد', editDeadline: 'تعديل الموعد', newNotice: 'إعلان جديد', editNotice: 'تعديل الإعلان',
-    generalWhole: 'عام (للدفعة كلها)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
+    generalWhole: 'عام (فرقة أو قسم)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
     endTime: 'ينتهي الساعة (اختياري)', endHintQuiz: 'لو فاضي = 45 دقيقة', endHint: 'يظهر "شغّال دلوقتي" لحد الوقت ده',
     date: 'التاريخ', time: 'الوقت', pickDateTime: 'اختر التاريخ والوقت.', detailsOpt: 'التفاصيل (اختياري)', message: 'نص الإعلان',
     detailsPh: 'القاعة، الفصول، طريقة التسليم…', messagePh: 'اكتب الإعلان للدفعة', writeMessage: 'اكتب نص الإعلان.',
@@ -804,6 +1026,37 @@ const STR = {
     copyPic: 'نسخ الصورة', copyText: 'نسخ النص', downloadPic: 'تحميل', openWhatsApp: 'فتح واتساب',
     shareCopied: 'تم النسخ', copyFail: 'تعذّر النسخ. جرّب التحميل.', linkGone: 'هذا المنشور لم يعد متاحًا.',
     feedback: 'ابعت رأيك', feedbackSub: 'عندك فكرة أو مشكلة؟ قولنا على واتساب', feedbackMsg: 'رأيي في FCIS Announcements:\n',
+    roleOwner: 'المالك (كل الصلاحيات)', roleYear: y => `أدمن ${y}`, roleSubjects: s => `المواد: ${s}`, roleNone: 'مفيش صلاحيات لسه',
+    noPermsHint: 'حسابك شغال، بس لسه مالكش صلاحيات. اطلب من المالك أو أدمن الفرقة يديك موادك.',
+    noPermsBanner: 'وضع الأدمن. لسه مالكش صلاحيات، اطلبها من المالك أو أدمن الفرقة.',
+    adminsTitle: 'الأدمنز', adminsIntroOwner: 'ضيف أدمنز واختار كل واحد يدير إيه. أدمن الفرقة يقدر يضيف أدمنز مواد لفرقته.',
+    adminsIntroYear: 'ضيف أدمنز مواد لفرقتك واختار موادهم.',
+    addAdmin: 'إضافة أدمن', you: 'إنت', newPwOpt: 'كلمة سر جديدة (اختياري)',
+    pwShareHint: 'ابعتله اسم المستخدم وكلمة السر بنفسك. يقدر يدخل على طول.',
+    yearAdminOf: 'أدمن فرقة', yearAdminHint: 'يدير كل حاجة في الفرقة دي ويقدر يضيف أدمنز موادها.',
+    subjectAdminOf: 'المواد اللي بينشر لها', alreadyWholeYear: 'هو أدمن الفرقة دي بالفعل، يعني عنده كل موادها.',
+    adminAdded: 'تمت إضافة الأدمن', adminSaved: 'تم الحفظ', adminRemoved: 'تم حذف الأدمن',
+    confirmDelAdmin: u => `حذف ${u}؟ مش هيقدر يدخل تاني.`, confirmTakeSubjects: u => `شيل مواد فرقتك من ${u}؟`,
+    errBadUser: 'اسم المستخدم حروف إنجليزي وأرقام و . و - و _ بس (من 2 لـ 30 حرف).', errBadPw: 'كلمة السر لازم 6 حروف على الأقل.',
+    errUserTaken: 'اسم المستخدم ده متاخد قبل كده.', errPickSubject: 'اختار مادة واحدة على الأقل.', errAdminNotAllowed: 'مش مسموح لك تعدّل الأدمن ده.',
+    adminsFail: 'تعذّر الوصول لخدمة الأدمنز. اتأكد من النت. لو فضلت المشكلة، يبقى manage-admins لسه ما اتعملهاش deploy.',
+    curTermTag: 'الترم الحالي', curTermNote: 'ده ترمك الحالي، ومواده موجودة عندك بالفعل.',
+    yearN: y => `الفرقة ${['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة'][y] || y}`, termN: t => t === 2 ? 'الترم الثاني' : 'الترم الأول', stepOf: (a, b) => `خطوة ${a} من ${b}`,
+    setupIntro: 'شوف موادك وإعلاناتك بس. بتاخد 30 ثانية، من غير تسجيل دخول، وبتتحفظ على الموبايل ده.',
+    qYear: 'إنت في أنهي فرقة؟', qDept: 'قسمك', qSubjects: 'موادك الترم ده',
+    mySubjectsHint: x => `${x}. شيل علامة أي مادة نجحت فيها قبل كده.`, noSubjectsYet: 'لسه مفيش مواد مضافة للترم ده.',
+    qExtraTitle: 'عندك مواد من فرقة تانية؟', qExtra: 'بتدرس مواد من فرقة تانية؟',
+    extraHint: 'اختار الفرقة، وبعدين علّم على المواد اللي بتدرسها.', continueBtn: 'متابعة',
+    setupDone: 'كده تمام', saved: 'تم الحفظ', savedDevice: 'تم الحفظ على جهازك', newSubjectAdded: x => `تمت إضافة مادة جديدة: ${x}`,
+    newTermQ: 'ترم جديد: تحدّث موادك؟', updateBtn: 'تحديث', nSubjects: n => `${n} ${n === 1 ? 'مادة' : n <= 10 ? 'مواد' : 'مادة'}`,
+    notTaking: 'مش بتدرس المادة دي؟', notTakingConfirm: x => `تشيل "${x}" من موادك؟ تقدر ترجّعها من "موادي".`,
+    removedMine: 'اتشالت من موادك', noYear: 'بدون فرقة', editMine: 'موادي',
+    showing: 'عرض', viewMine: 'موادي', viewAll: 'الكل',
+    yearField: 'الفرقة', termField: 'الترم', deptsField: 'الأقسام', deptsHint: 'من غير اختيار = كل أقسام الفرقة.',
+    audience: 'الإعلان ده لمين؟', wholeYear: 'الفرقة كلها', pickYear: 'اختار الفرقة اللي الإعلان ده ليها.',
+    noYearHint: 'الطلاب مش هيشوفوه غير لما تختار فرقة.', unassignedTitle: 'مش مرتبط بفرقة · مخفي عن الطلاب',
+    currentTerm: t => `الترم الحالي: ${t}`, switchTo: t => `حوّل لـ${t}`,
+    confirmTerm: t => `تبدأ ${t} للموقع كله؟ الطلاب هيتطلب منهم يحدّثوا موادهم.`, termSwitched: t => `دلوقتي في ${t}`,
   },
 };
 const tr = (k, ...a) => { const v = STR[lang][k] ?? STR.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
@@ -862,7 +1115,52 @@ function timeAgo(iso) {
   if (m < 1440) return tr('hrAgo', Math.round(m / 60));
   const d = Math.round(m / 1440); return d === 1 ? tr('yesterday') : tr('daysAgo', d);
 }
-const liveEvents = () => events.filter(e => subj(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
+/* ---------- My subjects (saved on this phone, no login) ----------
+   profile = { year, dept, picked: [subject ids], known: [ids of defaults already offered], term }
+   picked = this term's defaults the student kept + extra subjects from other years. */
+let profile = store.load('v2_profile', null);
+function saveProfile(p) { profile = p; store.save('v2_profile', p); syncReminders(); }
+// The subjects a student in this year/department gets by default for a term.
+const defaultsFor = (year, dept, term) => subjects.filter(s => s.year === year && s.term === term
+  && (!hasDepts(year) || !s.depts.length || s.depts.includes(dept)));
+const pickedSet = () => new Set(profile?.picked || []);
+// Admins can switch between "my subjects" and "everything" (to find and edit any post).
+const seeAll = () => state.admin && state.viewAll;
+/* ---------- Admin roles ----------
+   Owner: everything. Year admin: everything in their year(s) + adds subject admins for it.
+   Subject admin: posts only for their subject(s). The database enforces the same rules (v2-roles-setup.sql). */
+const NOPERM = { owner: false, years: [], subjects: [] };
+const perm = () => state.perm || NOPERM;
+const isOwner = () => state.admin && perm().owner;
+const canYear = y => state.admin && (perm().owner || (y != null && perm().years.includes(y)));
+function canSubject(id) {
+  if (!state.admin || !id) return false;
+  const p = perm();
+  if (p.owner || p.subjects.includes(id)) return true;
+  const s = subj(id); return !!s && p.years.includes(s.year);
+}
+const canNotice = n => n.subjectId ? canSubject(n.subjectId) : canYear(n.year);
+const canGeneral = () => state.admin && (perm().owner || perm().years.length > 0);   // year admins and the owner
+const canPostAny = () => canGeneral() || (state.admin && perm().subjects.length > 0);
+const allowedYears = () => [1, 2, 3, 4].filter(canYear);
+const firstAllowedSubject = () => (mySubjects().find(s => canSubject(s.id)) || subjects.find(s => canSubject(s.id)))?.id || '';
+function roleText(p) {
+  if (p.owner) return tr('roleOwner');
+  const parts = [];
+  if (p.years.length) parts.push(tr('roleYear', p.years.map(yearLabel).join(', ')));
+  const codes = p.subjects.map(id => subj(id)?.code).filter(Boolean);
+  if (codes.length) parts.push(tr('roleSubjects', codes.join(', ')));
+  return parts.join(' · ') || tr('roleNone');
+}
+const isMine = subjectId => seeAll() || pickedSet().has(subjectId);
+// A general notice reaches its year; in years 3–4 a department notice reaches only that department.
+const noticeForMe = n => n.subjectId ? isMine(n.subjectId)
+  : seeAll() || (!!profile && n.year === profile.year && (!n.dept || n.dept === profile.dept));
+const mySubjects = () => subjects.filter(s => pickedSet().has(s.id));
+const yearLabel = y => tr('yearN', y);
+const audienceLabel = n => n.year ? (n.dept ? `${n.dept} · ${yearLabel(n.year)}` : yearLabel(n.year)) : tr('noYear');
+
+const liveEvents = () => events.filter(e => subj(e.subjectId) && isMine(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
 // A quiz stays on the page for 45 minutes after it starts ("Happening now · 38 min left").
 const QUIZ_MINUTES = 45;
 // The admin can pick the end time; a quiz with no end time stays 45 minutes.
@@ -874,7 +1172,7 @@ function endOf(e) {
 function isLiveNow(e) { const now = Date.now(); return e.type !== 'assignment' && now >= new Date(e.due).getTime() && now < endOf(e); }
 const cdTarget = e => isLiveNow(e) ? new Date(endOf(e)).toISOString() : e.due; // countdown to the end while it's running
 const upcoming = () => liveEvents().filter(e => endOf(e) > Date.now());
-const liveNotices = () => notices.filter(n => !n.subjectId || subj(n.subjectId));
+const liveNotices = () => notices.filter(n => (!n.subjectId || subj(n.subjectId)) && noticeForMe(n));
 const unreadCount = () => liveNotices().filter(n => new Date(n.posted).getTime() > lastSeenNotices).length;
 
 function countdownHTML(iso) {
@@ -920,8 +1218,15 @@ async function savePrefsToServer(sub, prefs) {
   const { error } = await sb.rpc('save_push_subscription', {
     p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth,
     p_offsets: prefs.offsets, p_types: prefs.types, p_notify_new: prefs.notifyNew,
+    // v2: reminders only for this student's subjects, and new-announcement alerts only for their year/department.
+    p_subjects: profile?.picked || [], p_year: profile?.year || null, p_dept: profile?.dept || null,
   });
   if (error) throw error;
+}
+// Called when the student changes their subjects: the reminder server gets the new list.
+function syncReminders() {
+  if (!(pushSupported && remindPrefs.on && LIVE && sb && CFG.vapidPublicKey) || Notification.permission !== 'granted') return;
+  pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
 }
 async function pushUnsubscribe() {
   const reg = await getSW();
@@ -1128,7 +1433,7 @@ function eventRow(e, showSubject = true, featured = false) {
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
     <div class="left ${hot ? 'hot' : ''} ${live ? 'live' : ''}">${live ? `<b>${Math.max(1, Math.ceil((endOf(e) - Date.now()) / 60000))}</b><span>${tr('minLeft')}</span>` : leftBox(e.due)}</div>
-    ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
+    ${canSubject(e.subjectId) ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
   </div>`;
 }
 // Long announcements are cut to about 8 lines with a "Read more" button, so older posts stay easy to find.
@@ -1144,7 +1449,8 @@ function noticeBody(n) {
 function noticeCard(n, compact = false) {
   const s = n.subjectId ? subj(n.subjectId) : null, c = s ? col(s) : '#8F88F0';
   const isNew = new Date(n.posted).getTime() > lastSeenNotices;
-  const chip = `<span class="chip" style="background:${c}26;color:${c}">${s ? `<bdi>${esc(s.code)}</bdi>` : tr('general')}</span>`;
+  // General notices show who they're for: "Year 3" (whole year, quieter) or "CS · Year 3" (department, highlighted).
+  const chip = `<span class="chip" style="background:${c}26;color:${c}">${s ? `<bdi>${esc(s.code)}</bdi>` : `<bdi>${esc(audienceLabel(n))}</bdi>`}</span>`;
   if (compact) {
     // Home page version: title, 2 lines of text, small photo thumbnail. Tap to open all notices.
     const photos = n.photos || [];
@@ -1160,8 +1466,9 @@ function noticeCard(n, compact = false) {
         ${photos.length > 1 ? `<span class="more">+${photos.length - 1}</span>` : ''}</div>` : ''}
     </div>`;
   }
-  return `<div class="notice ${n.pinned ? 'pinned' : ''} ${state.admin ? 'click' : ''}" id="notice-${esc(n.id)}" ${state.admin ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
-    ${state.admin ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
+  const ed = canNotice(n);
+  return `<div class="notice ${n.pinned ? 'pinned' : ''} ${!s && hasDepts(n.year) ? (n.dept ? 'dept' : 'quiet') : ''} ${ed ? 'click' : ''}" id="notice-${esc(n.id)}" ${ed ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
+    ${ed ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
     <div class="head">
       ${chip}
       ${n.pinned ? `<span>${tr('pinned')}</span> · ` : ''}<span>${timeAgo(n.posted)}</span>
@@ -1182,7 +1489,9 @@ function header(title) {
       <button class="icon-btn bell-btn" id="remindBtn" aria-label="${tr('reminders')}">${ALARM_SVG}</button>
       <button class="icon-btn bell-btn" data-go="notices" aria-label="${tr('notices')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>${u ? `<span class="dot-badge">${u}</span>` : ''}</button>
     </div></div>
-    ${state.admin ? `<div class="admin-banner"><i class="ti ti-shield-check"></i>${tr('adminBanner')}</div>` : ''}
+    ${state.admin ? `<div class="admin-banner"><i class="ti ti-shield-check"></i><span style="flex:1">${canPostAny() ? tr('adminBanner') : tr('noPermsBanner')}</span></div>
+      <div class="view-switch" role="group" aria-label="${tr('showing')}"><span>${tr('showing')}</span>
+        <button class="${state.viewAll ? '' : 'on'}" data-view="mine">${tr('viewMine')}</button><button class="${state.viewAll ? 'on' : ''}" data-view="all">${tr('viewAll')}</button></div>` : ''}
     ${title ? `<h1 class="page">${title}</h1>` : ''}`;
 }
 
@@ -1216,6 +1525,119 @@ function heroMore(e) {
   const parts = [hasText && ['details', 1], links && ['link', links], pdfs && ['pdf', pdfs], photos && ['photo', photos]].filter(Boolean);
   const icon = pdfs ? 'file-type-pdf' : links ? 'link' : photos && !hasText ? 'photo' : 'file-text';
   return `<span class="hero-more"><i class="ti ti-${icon}" aria-hidden="true"></i>${tr('viewParts', parts)} ${fwd()}</span>`;
+}
+
+/* ---------- Student setup: year → department (years 3–4) → this term's subjects → other years ----------
+   Shown the first time someone opens the site, and from "My subjects" to change anything later. */
+function startSetup({ newTerm = false } = {}) {
+  const term = settings.currentTerm, p = profile;
+  const extra = new Set();
+  let keep = null; // null = every default subject ticked
+  if (p) {
+    const ownNow = new Set(defaultsFor(p.year, p.dept, term).map(s => s.id));
+    const ownBefore = new Set(defaultsFor(p.year, p.dept, p.term || term).map(s => s.id));
+    p.picked.forEach(id => { if (!ownNow.has(id) && !ownBefore.has(id) && subj(id)) extra.add(id); });
+    if (!newTerm) keep = new Set(p.picked.filter(id => ownNow.has(id)));
+  }
+  state.setup = { step: newTerm ? 3 : 1, year: p?.year || null, dept: p?.dept || null, term, keep, extra,
+    extraOn: extra.size > 0, extraYear: null, editing: !!p };
+  scrollTo(0, 0); render();
+}
+function setupSteps(su) { return hasDepts(su.year) ? 4 : 3; }
+function setupStepNo(su) { return su.step === 1 ? 1 : su.step === 2 ? 2 : hasDepts(su.year) ? su.step : su.step - 1; }
+function checkRow(s, on, attr, showTerm = false) {
+  return `<button class="check-row ${on ? 'on' : 'off'}" ${attr}="${s.id}" role="checkbox" aria-checked="${on}">
+    <span class="box">${on ? '<i class="ti ti-check"></i>' : ''}</span>
+    <span class="nm" dir="auto">${esc(s.name)}</span>
+    ${s.depts.length && showTerm ? `<span class="dtag">${s.depts.join(' · ')}</span>` : ''}
+    <span class="cd"><bdi>${esc(s.code)}</bdi></span></button>`;
+}
+function viewSetup() {
+  const su = state.setup, total = setupSteps(su);
+  const head = (title, sub = '') => `<div class="setup-top">
+      ${su.editing || su.step > 1 ? `<button class="btn" id="suBack"><i class="ti ti-arrow-left"></i>${su.step === 1 ? tr('cancel') : tr('back')}</button>` : '<span></span>'}
+      <span class="stepno">${su.year ? tr('stepOf', setupStepNo(su), total) : ''}</span></div>
+    <h1 class="setup-h">${title}</h1>${sub ? `<p class="setup-sub">${sub}</p>` : ''}`;
+  if (su.step === 1) return `<div class="setup">${head(tr('qYear'), tr('setupIntro'))}
+    <div class="choice-grid">${[1, 2, 3, 4].map(y => `<button class="choice ${su.year === y ? 'on' : ''}" data-su-year="${y}">${yearLabel(y)}</button>`).join('')}</div></div>`;
+  if (su.step === 2) return `<div class="setup">${head(tr('qDept'))}
+    <div class="choice-grid two">${DEPTS.map(d => `<button class="choice ${su.dept === d ? 'on' : ''}" data-su-dept="${d}"><b>${d}</b><small>${DEPT_NAMES[lang][d]}</small></button>`).join('')}</div></div>`;
+  if (su.step === 3) {
+    const list = defaultsFor(su.year, su.dept, su.term);
+    const keep = su.keep || new Set(list.map(s => s.id));
+    return `<div class="setup">${head(tr('qSubjects'), tr('mySubjectsHint', `${yearLabel(su.year)}${hasDepts(su.year) ? ' · ' + su.dept : ''} · ${tr('termN', su.term)}`))}
+      ${list.length ? `<div class="checklist">${list.map(s => checkRow(s, keep.has(s.id), 'data-su-keep')).join('')}</div>`
+        : `<div class="empty checklist">${tr('noSubjectsYet')}</div>`}
+      <div class="setup-actions"><span class="sp"></span><button class="btn primary" id="suNext">${tr('continueBtn')} ${fwd()}</button></div></div>`;
+  }
+  // Step 4: subjects from other years (or this year's other term)
+  const own = new Set(defaultsFor(su.year, su.dept, su.term).map(s => s.id));
+  const ey = su.extraYear || su.year;
+  const col = t => {
+    const list = subjects.filter(s => s.year === ey && s.term === t && !own.has(s.id));
+    // Your own year's current term is already in your list, so say so instead of showing an empty column.
+    const mine = ey === su.year && t === su.term;
+    return `<div class="xcol ${mine ? 'mine' : ''}"><h4>${tr('termN', t)}${mine ? ` · <span class="xcur">${tr('curTermTag')}</span>` : ''}</h4>${mine ? `<div class="xempty">${tr('curTermNote')}</div>` : ''}
+      ${list.length ? list.map(s => checkRow(s, su.extra.has(s.id), 'data-su-extra', true)).join('') : mine ? '' : `<div class="xempty">${tr('noSubjectsYet')}</div>`}</div>`;
+  };
+  return `<div class="setup">${head(tr('qExtraTitle'))}
+    <button class="check-row extra-toggle ${su.extraOn ? 'on' : 'off'}" id="suExtraOn" role="checkbox" aria-checked="${su.extraOn}">
+      <span class="box">${su.extraOn ? '<i class="ti ti-check"></i>' : ''}</span><span class="nm">${tr('qExtra')}</span></button>
+    ${su.extraOn ? `<p class="setup-sub" style="margin-top:14px">${tr('extraHint')}</p>
+      <div class="choice-grid small">${[1, 2, 3, 4].map(y => `<button class="choice ${ey === y ? 'on' : ''}" data-su-ey="${y}">${yearLabel(y)}${[...su.extra].some(id => subj(id)?.year === y) ? ' •' : ''}</button>`).join('')}</div>
+      <div class="xcols">${col(1)}${col(2)}</div>` : ''}
+    <div class="setup-actions"><span class="sp"></span><button class="btn primary" id="suDone"><i class="ti ti-check"></i>${tr('done')}</button></div></div>`;
+}
+function setupClick(t) {
+  const su = state.setup; if (!su) return false;
+  const y = t.closest('[data-su-year]');
+  if (y) { const v = +y.dataset.suYear; if (v !== su.year) { su.year = v; su.dept = hasDepts(v) ? su.dept : null; su.keep = null; } su.step = hasDepts(v) ? 2 : 3; scrollTo(0, 0); render(); return true; }
+  const d = t.closest('[data-su-dept]');
+  if (d) { if (d.dataset.suDept !== su.dept) { su.dept = d.dataset.suDept; su.keep = null; } su.step = 3; scrollTo(0, 0); render(); return true; }
+  const k = t.closest('[data-su-keep]');
+  if (k) {
+    if (!su.keep) su.keep = new Set(defaultsFor(su.year, su.dept, su.term).map(s => s.id));
+    const id = k.dataset.suKeep; su.keep.has(id) ? su.keep.delete(id) : su.keep.add(id); render(); return true;
+  }
+  if (t.closest('#suNext')) { su.step = 4; scrollTo(0, 0); render(); return true; }
+  if (t.closest('#suExtraOn')) { su.extraOn = !su.extraOn; if (!su.extraOn) su.extra.clear(); render(); return true; }
+  const ey = t.closest('[data-su-ey]'); if (ey) { su.extraYear = +ey.dataset.suEy; render(); return true; }
+  const x = t.closest('[data-su-extra]');
+  if (x) { const id = x.dataset.suExtra; su.extra.has(id) ? su.extra.delete(id) : su.extra.add(id); render(); return true; }
+  if (t.closest('#suBack')) {
+    if (su.step === 1) state.setup = null;
+    else su.step = su.step === 3 ? (hasDepts(su.year) ? 2 : 1) : su.step - 1;
+    scrollTo(0, 0); render(); return true;
+  }
+  if (t.closest('#suDone')) {
+    const defaults = defaultsFor(su.year, su.dept, su.term).map(s => s.id);
+    const keep = su.keep || new Set(defaults);
+    const own = new Set(defaults);
+    const picked = [...defaults.filter(id => keep.has(id)), ...[...su.extra].filter(id => !own.has(id))];
+    const wasNew = !profile;
+    saveProfile({ year: su.year, dept: hasDepts(su.year) ? su.dept : null, picked, known: defaults, term: su.term });
+    state.setup = null; state.tab = 'home'; state.subjectId = null; scrollTo(0, 0); render();
+    toast(tr('savedDevice'), 'ok');
+    return true;
+  }
+  return false;
+}
+// After loading: add default subjects created since the student set up (unless they untick them later).
+function addNewDefaults() {
+  if (!profile || state.setup) return;
+  const known = new Set(profile.known || []);
+  const fresh = defaultsFor(profile.year, profile.dept, profile.term || settings.currentTerm).filter(s => !known.has(s.id));
+  if (!fresh.length) return;
+  saveProfile({ ...profile, picked: [...new Set([...profile.picked, ...fresh.map(s => s.id)])], known: [...known, ...fresh.map(s => s.id)] });
+  toast(tr('newSubjectAdded', fresh.map(s => s.code).join(', ')));
+}
+const newTermWaiting = () => profile && (profile.term || 1) !== settings.currentTerm && store.load('v2_term_skip', 0) !== settings.currentTerm;
+function profileBar() {
+  if (!profile) return '';
+  const label = `${yearLabel(profile.year)}${profile.dept ? ' · ' + profile.dept : ''}`;
+  return `${newTermWaiting() ? `<div class="term-banner"><i class="ti ti-calendar-event"></i><span>${tr('newTermQ')}</span>
+      <button class="btn" id="termSkip">${tr('notNow')}</button><button class="btn primary" id="termUpdate">${tr('updateBtn')}</button></div>` : ''}
+    <button class="profile-bar" id="editMine"><i class="ti ti-school"></i><span><b>${label}</b> · ${tr('nSubjects', mySubjects().length)}</span><span class="link">${tr('edit')}</span></button>`;
 }
 
 // Big card on Home: shows one task at a time and moves to the next every 5 seconds, with a line per task
@@ -1289,8 +1711,8 @@ function viewHome() {
   const keep = heroItems.findIndex(e => e.id === heroId);
   const hero = next ? heroHTML(keep < 0 ? 0 : keep) : `<div class="hero empty">${tr('nothingDueHero')}</div>`;
 
-  return header() + hero + liveCards + `
-    <div class="pills">${subjects.map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
+  return header() + profileBar() + hero + liveCards + `
+    <div class="pills">${mySubjects().map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
     ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${tr('finalsUp')}</b><span dir="auto">${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
     ${showInstallCard() ? `<button class="remind-card install-card" id="installCard">
         <span class="ic"><i class="ti ti-download"></i></span>
@@ -1352,7 +1774,12 @@ function viewCalendar() {
 
 function viewNotices() {
   const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.posted) - new Date(a.posted));
-  return header(tr('notices')) + (list.length ? list.map(n => noticeCard(n)).join('') : `<div class="empty">${tr('noNotices')}</div>`);
+  // Old "whole class" notices have no year yet: only admins see them, so they can give each one a year.
+  const noYear = isOwner() ? notices.filter(n => !n.subjectId && !n.year).sort((a, b) => new Date(b.posted) - new Date(a.posted)) : [];
+  const shown = list.filter(n => !noYear.includes(n));
+  return header(tr('notices'))
+    + (noYear.length ? `<div class="section" style="margin-top:0;color:var(--danger)">${tr('unassignedTitle')}</div>${noYear.map(n => noticeCard(n)).join('')}<div class="section">${tr('notices')}</div>` : '')
+    + (shown.length ? shown.map(n => noticeCard(n)).join('') : `<div class="empty">${tr('noNotices')}</div>`);
 }
 
 const importantList = () => [...finals].sort((a, b) => new Date(b.posted) - new Date(a.posted));
@@ -1361,9 +1788,9 @@ function viewFinals() {
   const exams = upcoming().filter(e => e.type === 'exam');
   return `<button class="btn" data-go="home" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
     <h1 class="page">${tr('finalsTitle')}</h1>
-    ${state.admin ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>${tr('uploadTimetable')}</button>` : ''}
+    ${canGeneral() ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>${tr('uploadTimetable')}</button>` : ''}
     ${list.length ? list.map(f => `<div class="final">
-        ${state.admin ? `<button class="edit-btn" data-final="${f.id}" aria-label="${tr('edit')}"><i class="ti ti-pencil"></i></button>` : ''}
+        ${canGeneral() ? `<button class="edit-btn" data-final="${f.id}" aria-label="${tr('edit')}"><i class="ti ti-pencil"></i></button>` : ''}
         <p class="ft" dir="auto">${esc(f.title)}</p>
         <div class="fm">${tr('postedAgo', isRTL() ? timeAgo(f.posted) : timeAgo(f.posted).toLowerCase())} · ${tr('tapZoom')}</div>
         ${f.note ? `<div class="fn">${richText(f.note)}</div>` : ''}
@@ -1375,12 +1802,19 @@ function viewFinals() {
 }
 
 function viewSubjects() {
+  // Students see their own subjects; admins managing subjects browse every year and term.
+  const manage = canGeneral() && state.editing;
+  if (manage && !canYear(state.subYear)) state.subYear = allowedYears()[0] || 1;   // year admins only see their own year(s)
+  const list = manage ? subjects.filter(s => s.year === state.subYear && s.term === state.subTerm) : mySubjects();
   return header() + `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
       <h1 class="page" style="margin:0">${tr('subjects')}</h1>
-      ${state.admin ? `<button class="btn ${state.editing ? 'primary' : ''}" id="editToggle"><i class="ti ti-${state.editing ? 'check' : 'pencil'}"></i>${state.editing ? tr('done') : tr('editSubjects')}</button>` : ''}</div>
-    ${state.editing ? `<p style="color:var(--muted);font-size:13px;margin:-6px 0 14px">${tr('subjectsHint')}</p>` : ''}
-    <div class="grid">${subjects.map(s => {
+      ${canGeneral() ? `<button class="btn ${state.editing ? 'primary' : ''}" id="editToggle"><i class="ti ti-${state.editing ? 'check' : 'pencil'}"></i>${state.editing ? tr('done') : tr('editSubjects')}</button>`
+        : `<button class="btn" id="editMine"><i class="ti ti-pencil"></i>${tr('editMine')}</button>`}</div>
+    ${manage ? `<div class="seg">${allowedYears().map(y => `<button class="${state.subYear === y ? 'on' : ''}" data-sub-year="${y}">${yearLabel(y)}</button>`).join('')}</div>
+      <div class="seg two">${[1, 2].map(tm => `<button class="${state.subTerm === tm ? 'on' : ''}" data-sub-term="${tm}">${tr('termN', tm)}${settings.currentTerm === tm ? ' •' : ''}</button>`).join('')}</div>
+      <p style="color:var(--muted);font-size:13px;margin:-6px 0 14px">${tr('subjectsHint')}</p>` : ''}
+    <div class="grid">${list.map(s => {
       const nx = upcoming().find(e => e.subjectId === s.id);
       return `<button class="subject" data-subject="${s.id}" style="background:${col(s)};color:#fff">
         ${state.editing ? '<span class="pen"><i class="ti ti-pencil"></i></span>' : ''}
@@ -1399,11 +1833,12 @@ function viewSubject() {
     <div class="banner" style="background:${col(s)}">
       <div class="code"><bdi>${esc(s.code)}</bdi></div><h1 dir="auto">${esc(s.name)}</h1>
       <p>${tr('subjectCounts', up.length, notes.length)}</p>
-      ${state.admin ? `<div class="acts"><button class="btn" id="editThis"><i class="ti ti-pencil"></i>${tr('editSubject')}</button><button class="btn" data-compose="quiz" data-for="${s.id}"><i class="ti ti-plus"></i>${tr('postFor', `<bdi>${esc(s.code)}</bdi>`)}</button></div>` : ''}</div>
+      ${canSubject(s.id) ? `<div class="acts">${canYear(s.year) ? `<button class="btn" id="editThis"><i class="ti ti-pencil"></i>${tr('editSubject')}</button>` : ''}<button class="btn" data-compose="quiz" data-for="${s.id}"><i class="ti ti-plus"></i>${tr('postFor', `<bdi>${esc(s.code)}</bdi>`)}</button></div>` : ''}</div>
     <div class="section">${tr('upcoming')}</div>
     <div class="panel">${up.length ? up.map(e => eventRow(e, false)).join('') : `<div class="empty">${tr('nothingForSubject')}</div>`}</div>
     ${notes.length ? `<div class="section">${tr('notices')}</div>${notes.map(n => noticeCard(n)).join('')}` : ''}
-    ${past.length ? `<div class="section">${tr('past')}</div><div class="panel">${past.map(e => eventRow(e, false)).join('')}</div>` : ''}`;
+    ${past.length ? `<div class="section">${tr('past')}</div><div class="panel">${past.map(e => eventRow(e, false)).join('')}</div>` : ''}
+    ${pickedSet().has(s.id) ? `<button class="not-taking" id="notTaking">${tr('notTaking')}</button>` : ''}`;
 }
 
 /* ---------- Render ---------- */
@@ -1414,6 +1849,14 @@ function render() {
       ? `<div class="empty" style="padding:60px 10px">${tr('loading')}</div>`
       : `<div class="empty" style="padding:50px 10px">${tr('loadFail')}<br><br><button class="btn" id="retry">${tr('tryAgain')}</button></div>`);
     document.getElementById('tabs').innerHTML = '';
+    return;
+  }
+  // First visit (or "My subjects"): the setup steps take the whole screen.
+  if (!profile && !state.setup) return startSetup();
+  if (state.setup) {
+    app.innerHTML = viewSetup();
+    document.getElementById('tabs').innerHTML = '';
+    document.getElementById('fab')?.remove();
     return;
   }
   app.innerHTML = state.subjectId ? viewSubject()
@@ -1428,9 +1871,9 @@ function render() {
   document.getElementById('tabs').innerHTML = tabs.map(([k, ic, l]) =>
     `<button class="${state.tab === k && onPage ? 'on' : ''}" data-go="${k}"><i class="ti ti-${ic}"></i>${l}${k === 'notices' && u ? `<span class="dot-badge">${u}</span>` : ''}</button>`).join('');
   let fab = document.getElementById('fab');
-  if (state.admin && !fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; document.body.appendChild(fab); }
+  if (canPostAny() && !fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; document.body.appendChild(fab); }
   if (fab) fab.innerHTML = `<i class="ti ti-plus"></i>${tr('post')}`;
-  if (!state.admin && fab) fab.remove();
+  if (!canPostAny() && fab) fab.remove();
   // Opening the notices tab marks them read (the dots stay visible until you leave).
   if (state.tab === 'notices' && !state.subjectId && u) { lastSeenNotices = Date.now(); store.save('ch_seen', lastSeenNotices); }
 }
@@ -1441,7 +1884,8 @@ setInterval(() => { if (!document.querySelector('#modalRoot > *') && !document.a
 /* ---------- Subject editor ---------- */
 function openEditor(subject) {
   const isNew = !subject;
-  const draft = subject ? { ...subject } : { id: 's' + Date.now(), name: '', code: '', color: 'pink' };
+  const draft = subject ? { ...subject, depts: [...(subject.depts || [])] }
+    : { id: 's' + Date.now(), name: '', code: '', color: 'pink', year: state.subYear, term: state.subTerm, depts: [] };
   const root = document.getElementById('modalRoot');
   const close = () => { root.innerHTML = ''; };
   const draw = () => {
@@ -1453,6 +1897,15 @@ function openEditor(subject) {
         <div><label class="lbl" for="cd2">${tr('shortCode')}</label><input class="field" id="cd2" dir="ltr" value="${esc(draft.code)}" placeholder="CHM" maxlength="4"></div>
       </div>
       <div class="err" id="err" hidden></div>
+      <div class="half">
+        <div><label class="lbl" for="sy">${tr('yearField')}</label>
+          <select class="field" id="sy">${allowedYears().map(y => `<option value="${y}" ${draft.year === y ? 'selected' : ''}>${yearLabel(y)}</option>`).join('')}</select></div>
+        <div><label class="lbl" for="stm">${tr('termField')}</label>
+          <select class="field" id="stm">${[1, 2].map(tm => `<option value="${tm}" ${draft.term === tm ? 'selected' : ''}>${tr('termN', tm)}</option>`).join('')}</select></div>
+      </div>
+      ${hasDepts(draft.year) ? `<label class="lbl">${tr('deptsField')}</label>
+        <div class="chips" style="margin-bottom:6px">${DEPTS.map(d => `<button class="opt ${draft.depts.includes(d) ? 'on' : ''}" data-dep="${d}">${d}</button>`).join('')}</div>
+        <p class="ph-hint" style="margin:0 0 16px">${tr('deptsHint')}</p>` : ''}
       <label class="lbl">${tr('color')}</label>
       <div class="swatches">${Object.entries(COLORS).map(([k, v]) => `<button class="swatch ${draft.color === k ? 'on' : ''}" data-color="${k}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>
       <div class="actions">${isNew ? '' : `<button class="btn danger" id="del"><i class="ti ti-trash"></i>${tr('del')}</button>`}<span class="sp"></span>
@@ -1462,6 +1915,11 @@ function openEditor(subject) {
     nm.oninput = () => { draft.name = nm.value; root.querySelector('#pvName').textContent = nm.value || tr('subjectNamePh'); err.hidden = true; };
     cd.oninput = () => { draft.code = cd.value.toUpperCase(); cd.value = draft.code; root.querySelector('#pvCode').textContent = draft.code || 'ABC'; err.hidden = true; };
     root.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { draft.color = b.dataset.color; draw(); });
+    root.querySelector('#sy').onchange = e => { draft.year = +e.target.value; if (!hasDepts(draft.year)) draft.depts = []; draw(); };
+    root.querySelector('#stm').onchange = e => { draft.term = +e.target.value; };
+    root.querySelectorAll('[data-dep]').forEach(b => b.onclick = () => {
+      const d = b.dataset.dep; draft.depts = draft.depts.includes(d) ? draft.depts.filter(x => x !== d) : [...draft.depts, d]; draw();
+    });
     root.querySelector('#cancel').onclick = close;
     root.querySelector('#overlay').onclick = e => { if (e.target.id === 'overlay') close(); };
     const save = root.querySelector('#save');
@@ -1495,9 +1953,11 @@ function showModal(html) {
   return root;
 }
 function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
-function toast(msg) {
-  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 1800);
+function toast(msg, kind) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div'); el.className = 'toast' + (kind === 'ok' ? ' ok' : ''); el.setAttribute('role', 'status');
+  if (kind === 'ok') el.innerHTML = `<i class="ti ti-circle-check-filled" aria-hidden="true"></i>${esc(msg)}`; else el.textContent = msg;
+  document.body.appendChild(el); setTimeout(() => el.remove(), kind === 'ok' ? 2600 : 1800);
 }
 const pad = n => String(n).padStart(2, '0');
 const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1530,7 +1990,8 @@ function openLogin() {
     catch (e) { return fail(/invalid/i.test(e.message) ? tr('wrongPw') : tr('cantLogin')); }
     const who = await api.checkAdmin().catch(() => null);
     if (!who) { await api.signOut(); return fail(tr('notAdmin')); }
-    state.admin = true; state.adminEmail = who; closeModal(); render(); toast(tr('loggedIn'));
+    state.admin = true; state.adminEmail = who; state.perm = await api.myPerms().catch(() => NOPERM);
+    closeModal(); render(); toast(tr('loggedIn'));
   };
   em.oninput = pw.oninput = () => { err.hidden = true; };
   pw.onkeydown = em.onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -1540,20 +2001,157 @@ function openLogin() {
 }
 async function logout() {
   await api.signOut().catch(() => {});
-  state.admin = false; state.adminEmail = ''; state.editing = false; closeModal(); render(); toast(tr('loggedOut'));
+  state.admin = false; state.adminEmail = ''; state.perm = null; state.editing = false; closeModal(); render(); toast(tr('loggedOut'));
 }
 function openAdminMenu() {
   const item = 'style="justify-content:flex-start;padding:14px 16px;border-radius:14px;background:var(--bg)"';
   const root = showModal(`
     <h2>${tr('admin')}</h2>
-    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">${LIVE ? tr('loggedInAs', `<bdi>${esc(emailToUsername(state.adminEmail))}</bdi>`) : tr('demoChanges')}</p>
+    <p style="color:var(--muted);font-size:13px;margin:-8px 0 12px">${LIVE ? tr('loggedInAs', `<bdi>${esc(emailToUsername(state.adminEmail))}</bdi>`) : tr('demoChanges')}</p>
+    <div class="role-line"><i class="ti ti-${perm().owner ? 'crown' : 'shield-check'}" aria-hidden="true"></i><span>${esc(roleText(perm()))}</span></div>
+    ${canPostAny() ? '' : `<p class="ph-hint" style="margin:0 0 14px">${tr('noPermsHint')}</p>`}
     <div style="display:grid;gap:8px">
-      <button class="btn" data-compose="quiz" ${item}><i class="ti ti-plus"></i>${tr('postDeadline')}</button>
-      <button class="btn" id="newFinal" ${item}><i class="ti ti-upload"></i>${tr('uploadFinal')}</button>
-      <button class="btn" data-go="subjects" data-editing="1" ${item}><i class="ti ti-layout-grid"></i>${tr('manageSubjects')}</button>
+      ${canPostAny() ? `<button class="btn" data-compose="quiz" ${item}><i class="ti ti-plus"></i>${tr('postDeadline')}</button>` : ''}
+      ${canGeneral() ? `<button class="btn" id="newFinal" ${item}><i class="ti ti-upload"></i>${tr('uploadFinal')}</button>
+      <button class="btn" data-go="subjects" data-editing="1" ${item}><i class="ti ti-layout-grid"></i>${tr('manageSubjects')}</button>` : ''}
+      ${canGeneral() && !perm().legacy ? `<button class="btn" id="openAdmins" ${item}><i class="ti ti-users"></i>${tr('adminsTitle')}</button>` : ''}
+      ${!isOwner() ? '' : `<button class="btn" id="termSwitch" ${item}><i class="ti ti-calendar-event"></i><span style="flex:1;text-align:start">${tr('currentTerm', tr('termN', settings.currentTerm))}</span><span class="link">${tr('switchTo', tr('termN', settings.currentTerm === 1 ? 2 : 1))}</span></button>`}
       <button class="btn danger" id="logout" ${item}><i class="ti ti-logout"></i>${tr('logOut')}</button>
     </div>`);
   root.querySelector('#logout').onclick = logout;
+}
+
+/* ---------- Admins screen (owner + year admins) ---------- */
+function adminSummary(a) { return roleText({ owner: a.owner, years: a.years || [], subjects: a.subjects || [] }); }
+function adminErrText(e) {
+  const c = e?.adminCode;
+  return c === 'bad_username' ? tr('errBadUser') : c === 'bad_password' ? tr('errBadPw') : c === 'username_taken' ? tr('errUserTaken')
+    : c === 'pick_subject' ? tr('errPickSubject') : c === 'not_allowed' || c === 'not_logged_in' ? tr('errAdminNotAllowed') : tr('adminsFail');
+}
+// Owner edits anyone but themselves; a year admin edits admins who aren't the owner or another year admin.
+const canEditAdmin = a => !a.isMe && !a.owner && (isOwner() || !(a.years || []).length);
+async function openAdmins() {
+  let data = null, err = '';
+  const draw = () => {
+    if (!document.querySelector('#modalRoot .adm-screen') && data) return; // closed meanwhile
+    const list = (data?.admins || []).slice().sort((a, b) => (b.owner - a.owner) || ((b.years || []).length - (a.years || []).length) || a.username.localeCompare(b.username));
+    const root = showModal(`<div class="adm-screen">
+      <h2>${tr('adminsTitle')}</h2>
+      <p class="ph-hint" style="margin:-6px 0 14px">${isOwner() ? tr('adminsIntroOwner') : tr('adminsIntroYear')}</p>
+      ${err ? `<div class="err" style="margin:0 0 12px">${esc(err)}</div>` : ''}
+      ${!data && !err ? `<div class="empty">${tr('loading')}</div>` : ''}
+      ${data ? `<div class="adm-list">${list.map(a => `
+        <button class="adm-row" ${canEditAdmin(a) ? `data-adm="${esc(a.id)}"` : 'disabled'}>
+          <span class="adm-ic"><i class="ti ti-${a.owner ? 'crown' : (a.years || []).length ? 'shield-check' : 'user'}" aria-hidden="true"></i></span>
+          <span class="adm-b"><b><bdi>${esc(a.username)}</bdi>${a.isMe ? ` · ${tr('you')}` : ''}</b><span>${esc(adminSummary(a))}</span></span>
+          ${canEditAdmin(a) ? '<i class="ti ti-chevron-right adm-go" aria-hidden="true"></i>' : ''}
+        </button>`).join('')}</div>` : ''}
+      <div class="actions"><span class="sp"></span><button class="btn" id="admClose">${tr('close')}</button>
+        <button class="btn primary" id="admAdd"><i class="ti ti-user-plus"></i>${tr('addAdmin')}</button></div></div>`);
+    root.querySelector('#admClose').onclick = closeModal;
+    root.querySelector('#admAdd').onclick = () => openAdminEditor(null);
+    root.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => openAdminEditor(data.admins.find(a => a.id === b.dataset.adm)));
+  };
+  showModal(`<div class="adm-screen"></div>`); draw();
+  try { data = await api.listAdmins(); } catch (e) { console.error(e); err = adminErrText(e); }
+  draw();
+}
+function openAdminEditor(a) {
+  const isNew = !a, owner = isOwner();
+  const pickYears = owner ? [1, 2, 3, 4] : allowedYears();
+  const d = { username: a?.username || '', password: '', years: [...(a?.years || [])], subjects: new Set(a?.subjects || []) };
+  const firstYear = [...d.subjects].map(id => subj(id)?.year).find(y => pickYears.includes(y));
+  d.pickYear = firstYear || pickYears[0] || 1;
+  const draw = () => {
+    const root = showModal(`
+      <h2>${isNew ? tr('addAdmin') : `<bdi>${esc(a.username)}</bdi>`}</h2>
+      ${isNew ? `<label class="lbl" for="aun">${tr('username')}</label>
+        <input class="field" id="aun" dir="ltr" value="${esc(d.username)}" placeholder="ahmed" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">` : ''}
+      <label class="lbl" for="apw">${isNew ? tr('password') : tr('newPwOpt')}</label>
+      <input class="field" id="apw" type="text" dir="ltr" value="${esc(d.password)}" autocomplete="new-password" maxlength="72">
+      ${isNew ? `<p class="ph-hint" style="margin:-6px 0 16px">${tr('pwShareHint')}</p>` : ''}
+      ${owner ? `<label class="lbl">${tr('yearAdminOf')}</label>
+        <div class="chips" style="margin-bottom:6px">${[1, 2, 3, 4].map(y => `<button class="opt ${d.years.includes(y) ? 'on' : ''}" data-ay="${y}">${yearLabel(y)}</button>`).join('')}</div>
+        <p class="ph-hint" style="margin:0 0 16px">${tr('yearAdminHint')}</p>` : ''}
+      <label class="lbl">${tr('subjectAdminOf')}</label>
+      ${pickYears.length > 1 ? `<div class="seg">${pickYears.map(y => {
+        const n = [...d.subjects].filter(id => subj(id)?.year === y).length;
+        return `<button class="${d.pickYear === y ? 'on' : ''}" data-apy="${y}">${yearLabel(y)}${n ? ` · ${n}` : ''}</button>`;
+      }).join('')}</div>` : ''}
+      ${d.years.includes(d.pickYear) ? `<p class="ph-hint" style="margin:0 0 12px">${tr('alreadyWholeYear')}</p>` : ''}
+      ${[1, 2].map(tm => {
+        const list = subjects.filter(s => s.year === d.pickYear && s.term === tm);
+        return list.length ? `<div class="adm-term">${tr('termN', tm)}</div><div class="checklist">${list.map(s => checkRow(s, d.subjects.has(s.id), 'data-as', true)).join('')}</div>` : '';
+      }).join('')}
+      <div class="err" id="aerr" hidden style="margin:12px 0 0"></div>
+      <div class="actions" style="margin-top:16px">${isNew ? '' : `<button class="btn danger" id="adel"><i class="ti ti-trash"></i>${tr('del')}</button>`}<span class="sp"></span>
+        <button class="btn" id="aback">${tr('cancel')}</button><button class="btn primary" id="asave">${isNew ? tr('add') : tr('save')}</button></div>`);
+    const $ = s => root.querySelector(s), err = $('#aerr');
+    const showErr = m => { err.textContent = m; err.hidden = false; };
+    if ($('#aun')) $('#aun').oninput = e => { d.username = e.target.value; err.hidden = true; };
+    $('#apw').oninput = e => { d.password = e.target.value; err.hidden = true; };
+    root.querySelectorAll('[data-ay]').forEach(b => b.onclick = () => { const y = +b.dataset.ay; d.years = d.years.includes(y) ? d.years.filter(x => x !== y) : [...d.years, y].sort(); draw(); });
+    root.querySelectorAll('[data-apy]').forEach(b => b.onclick = () => { d.pickYear = +b.dataset.apy; draw(); });
+    root.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { const id = b.dataset.as; d.subjects.has(id) ? d.subjects.delete(id) : d.subjects.add(id); draw(); });
+    $('#aback').onclick = openAdmins;
+    $('#asave').onclick = async () => {
+      d.username = d.username.trim().toLowerCase();
+      if (isNew && !/^[a-z0-9._-]{2,30}$/.test(d.username)) return showErr(tr('errBadUser'));
+      if ((isNew || d.password) && d.password.length < 6) return showErr(tr('errBadPw'));
+      if (!owner && ![...d.subjects].some(canSubject)) return showErr(tr('errPickSubject'));
+      const btn = $('#asave'); btn.disabled = true; btn.textContent = tr('saving');
+      try { await api.saveAdmin({ id: a?.id, username: d.username, password: d.password, years: d.years, subjects: [...d.subjects] }); }
+      catch (e) { console.error(e); btn.disabled = false; btn.textContent = isNew ? tr('add') : tr('save'); return showErr(adminErrText(e)); }
+      toast(isNew ? tr('adminAdded') : tr('adminSaved'), 'ok');
+      openAdmins();
+    };
+    const del = $('#adel');
+    if (del) del.onclick = async () => {
+      const partial = !owner && (a.subjects || []).some(id => !canSubject(id));   // they also have other years' subjects
+      if (!confirm(partial ? tr('confirmTakeSubjects', a.username) : tr('confirmDelAdmin', a.username))) return;
+      del.disabled = true;
+      try { await api.deleteAdmin(a.id); }
+      catch (e) { console.error(e); del.disabled = false; return showErr(adminErrText(e)); }
+      toast(tr('adminRemoved'), 'ok');
+      openAdmins();
+    };
+  };
+  draw();
+  document.querySelector('#aun')?.focus();
+}
+
+/* ---------- Picking a subject / an audience in the post form ---------- */
+// Subjects this admin may post for, grouped by year and term, with their own subjects first.
+function subjectOptions(selected) {
+  const opt = s => `<option value="${s.id}" ${selected === s.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.code)}${s.depts.length ? ' · ' + s.depts.join('/') : ''})</option>`;
+  const ok = s => canSubject(s.id) || s.id === selected;
+  const mine = mySubjects().filter(ok);
+  let html = mine.length ? `<optgroup label="${tr('viewMine')}">${mine.map(opt).join('')}</optgroup>` : '';
+  for (const y of [1, 2, 3, 4]) for (const tm of [1, 2]) {
+    const list = subjects.filter(s => s.year === y && s.term === tm && ok(s));
+    if (list.length) html += `<optgroup label="${yearLabel(y)} · ${tr('termN', tm)}">${list.map(opt).join('')}</optgroup>`;
+  }
+  return html;
+}
+// General announcements: one year, and in years 3–4 the whole year or one department.
+function audienceHTML(d) {
+  return `<label class="lbl">${tr('audience')}</label>
+    <div class="seg" style="margin-bottom:10px">${[1, 2, 3, 4].filter(y => canYear(y) || d.year === y).map(y => `<button type="button" class="${d.year === y ? 'on' : ''}" data-aud-year="${y}">${yearLabel(y)}</button>`).join('')}</div>
+    ${d.year && hasDepts(d.year) ? `<div class="seg five" style="margin-bottom:18px"><button type="button" class="${!d.dept ? 'on' : ''}" data-aud-dept="">${tr('wholeYear')}</button>${DEPTS.map(x => `<button type="button" class="${d.dept === x ? 'on' : ''}" data-aud-dept="${x}">${x}</button>`).join('')}</div>` : ''}
+    ${!d.year ? `<p class="ph-hint" style="margin:-4px 0 16px;color:var(--danger)">${tr('noYearHint')}</p>` : '<div style="height:8px"></div>'}`;
+}
+function bindAudience(root, d, redraw) {
+  root.querySelectorAll('[data-aud-year]').forEach(b => b.onclick = () => { d.year = +b.dataset.audYear; if (!hasDepts(d.year)) d.dept = null; redraw(); });
+  root.querySelectorAll('[data-aud-dept]').forEach(b => b.onclick = () => { d.dept = b.dataset.audDept || null; redraw(); });
+}
+
+/* ---------- Owner: start the next term ---------- */
+async function switchTerm() {
+  const next = settings.currentTerm === 1 ? 2 : 1;
+  if (!confirm(tr('confirmTerm', tr('termN', next)))) return;
+  try { await api.saveSetting('current_term', next); }
+  catch (e) { console.error(e); return toast(friendlyError(e)); }
+  closeModal(); await refresh(); toast(tr('termSwitched', tr('termN', next)));
 }
 
 /* ---------- Composer: post or edit a deadline / notice ---------- */
@@ -1564,7 +2162,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
   const due = item?.due ? new Date(item.due) : null;
   const draft = {
     kind: item ? (item.type || 'notice') : kind,
-    subjectId: item ? (item.subjectId || '') : (forSubject || (kind === 'notice' ? '' : subjects[0]?.id || '')),
+    subjectId: item ? (item.subjectId || '') : ((canSubject(forSubject) && forSubject) || (kind === 'notice' && canGeneral() ? '' : firstAllowedSubject())),
+    year: item ? item.year ?? null : (canYear(profile?.year) ? profile.year : allowedYears()[0] || null), dept: item?.dept || null,
     title: item?.title || '',
     text: item ? (item.details ?? item.body ?? '') : '',
     date: due ? toDateInput(due) : toDateInput(tomorrow),
@@ -1583,9 +2182,10 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       <div class="seg">${['quiz', 'assignment', 'exam', 'notice'].map(k => `<button class="${draft.kind === k ? 'on' : ''}" data-kind="${k}">${k === 'notice' ? tr('notice') : TYPES[k]}</button>`).join('')}</div>
       <label class="lbl" for="fs">${tr('subject')}</label>
       <select class="field" id="fs">
-        ${!ev ? `<option value="" ${draft.subjectId === '' ? 'selected' : ''}>${tr('generalWhole')}</option>` : ''}
-        ${subjects.map(s => `<option value="${s.id}" ${draft.subjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+        ${!ev && (canGeneral() || (editing && !item.subjectId)) ? `<option value="" ${draft.subjectId === '' ? 'selected' : ''}>${tr('generalWhole')}</option>` : ''}
+        ${subjectOptions(draft.subjectId)}
       </select>
+      ${!ev && !draft.subjectId ? audienceHTML(draft) : ''}
       <label class="lbl" for="ft">${tr('title')}</label>
       <input class="field" id="ft" dir="auto" value="${esc(draft.title)}" placeholder="${placeholders[draft.kind]}" maxlength="80">
       <div class="err" id="errT" hidden>${tr('enterTitle')}</div>
@@ -1615,7 +2215,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         ${editing ? '' : `<button class="btn share-go" id="saveShare"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('postAndShare')}</button>`}
       </div>`);
     const $ = id => root.querySelector(id);
-    $('#fs').onchange = e => { draft.subjectId = e.target.value; };
+    $('#fs').onchange = e => { draft.subjectId = e.target.value; draw(); };
+    bindAudience(root, draft, draw);
     $('#ft').oninput = e => { draft.title = e.target.value; $('#errT').hidden = true; };
     $('#fx').oninput = e => { draft.text = e.target.value; $('#errX').hidden = true; };
     if (ev) { $('#fd').oninput = e => { draft.date = e.target.value; $('#errD').hidden = true; }; $('#fh').oninput = e => { draft.time = e.target.value; $('#errD').hidden = true; }; }
@@ -1625,7 +2226,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     bindPhotoPicker(root, draft.photos, 4, draw);
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
       draft.kind = b.dataset.kind;
-      if (isEvent(draft.kind) && !draft.subjectId) draft.subjectId = subjects[0]?.id || '';
+      if ((isEvent(draft.kind) || !canGeneral()) && !draft.subjectId) draft.subjectId = firstAllowedSubject();
       draw();
     });
     $('#cancel').onclick = closeModal;
@@ -1640,6 +2241,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       else if (draft.kind === 'assignment' && new Date(`${draft.openDate}T00:00`) > new Date(`${draft.date}T${draft.time}`)) { $('#errD').textContent = tr('startBeforeDue'); $('#errD').hidden = false; ok = false; }
       if (!ev && !draft.text) { $('#errX').hidden = false; ok = false; }
       if (ev && !draft.subjectId) { $('#errSave').textContent = tr('pickSubject'); $('#errSave').hidden = false; ok = false; }
+      if (!ev && !draft.subjectId && !draft.year) { $('#errSave').textContent = tr('pickYear'); $('#errSave').hidden = false; ok = false; }
       if (!ok) return;
       const btn = $(andShare ? '#saveShare' : '#save'), label = btn.innerHTML;
       busy(btn, draft.photos.some(p => p.file) ? tr('uploadingPhotos') : editing ? tr('saving') : tr('posting'));
@@ -1666,7 +2268,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
           const res = await api.saveEvent(row);
           saved = { ...row, id: res?.[0]?.id || id };
         } else {
-          const row = { id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos };
+          const row = { id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos,
+            year: draft.year, dept: hasDepts(draft.year) ? draft.dept : null };
           const res = await api.saveNotice(row);
           saved = { ...row, id: res?.[0]?.id || id, posted: res?.[0]?.posted || row.posted || new Date().toISOString() };
         }
@@ -1961,8 +2564,23 @@ document.addEventListener('click', e => {
   const more = t.closest('[data-more]');
   if (more) { const id = more.dataset.more; expandedNotices.has(id) ? expandedNotices.delete(id) : expandedNotices.add(id); return render(); }
   if (t.closest('#langBtn')) return setLang(isRTL() ? 'en' : 'ar');
+  if (state.setup && !t.closest('#modalRoot') && setupClick(t)) return;
+  if (t.closest('#editMine')) return startSetup();
+  if (t.closest('#termUpdate')) return startSetup({ newTerm: true });
+  if (t.closest('#termSkip')) { store.save('v2_term_skip', settings.currentTerm); return render(); }
+  const vw = t.closest('[data-view]'); if (vw) { state.viewAll = vw.dataset.view === 'all'; return render(); }
+  if (t.closest('#notTaking')) {
+    const s = subj(state.subjectId);
+    if (!s || !confirm(tr('notTakingConfirm', s.name))) return;
+    saveProfile({ ...profile, picked: profile.picked.filter(id => id !== s.id) });
+    state.subjectId = null; render(); return toast(tr('removedMine'));
+  }
+  if (t.closest('#termSwitch') && isOwner()) return switchTerm();
+  if (t.closest('#openAdmins') && canGeneral()) return openAdmins();
+  const sy = t.closest('[data-sub-year]'); if (sy) { state.subYear = +sy.dataset.subYear; return render(); }
+  const st = t.closest('[data-sub-term]'); if (st) { state.subTerm = +st.dataset.subTerm; return render(); }
   const go = t.closest('[data-go]');
-  if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && state.admin; scrollTo(0, 0); return render(); }
+  if (go) { closeModal(); state.tab = go.dataset.go; state.subjectId = null; state.editing = !!go.dataset.editing && canGeneral(); scrollTo(0, 0); return render(); }
   if (t.closest('#adminBtn')) return state.admin ? openAdminMenu() : openLogin();
   if (t.closest('a.lnk')) return; // links open normally (new tab), even inside clickable cards
   const ph = t.closest('[data-photo]'); if (ph) return openViewer(ph.dataset.photo);
@@ -1970,15 +2588,15 @@ document.addEventListener('click', e => {
   if (t.closest('#installHintX')) { installHintClosed = true; store.save('ch_install_closed', true); return render(); }
   if (t.closest('#installCard')) return openInstall();
   if (t.closest('#remindBtn') || t.closest('#remindCard')) return openReminders();
-  if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
-  if (t.closest('#newFinal') && state.admin) return openFinalsComposer();
-  const fe = t.closest('[data-final]'); if (fe && state.admin) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
-  const cp = t.closest('[data-compose]'); if (cp && state.admin) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
+  if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId && canGeneral() ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
+  if (t.closest('#newFinal') && canGeneral()) return openFinalsComposer();
+  const fe = t.closest('[data-final]'); if (fe && canGeneral()) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
+  const cp = t.closest('[data-compose]'); if (cp && canPostAny()) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
   const hm = t.closest('.hero.multi'); if (hm && heroTap(hm, e)) return;
   const ev = t.closest('[data-event]');
-  if (ev) { const item = events.find(x => x.id === ev.dataset.event); return state.admin ? openComposer(null, item) : openDetail(item); }
+  if (ev) { const item = events.find(x => x.id === ev.dataset.event); return item && canSubject(item.subjectId) ? openComposer(null, item) : openDetail(item); }
   const nt = t.closest('[data-notice]');
-  if (nt && state.admin) return openComposer(null, notices.find(x => x.id === nt.dataset.notice));
+  if (nt) { const n = notices.find(x => x.id === nt.dataset.notice); if (n && canNotice(n)) return openComposer(null, n); }
   const sb = t.closest('[data-subject]');
   if (sb) { if (state.editing) return openEditor(subj(sb.dataset.subject)); state.subjectId = sb.dataset.subject; scrollTo(0, 0); return render(); }
   const day = t.closest('[data-day]'); if (day) { state.selDay = day.dataset.day; return render(); }
@@ -1991,9 +2609,9 @@ document.addEventListener('click', e => {
   }
   if (t.closest('#retry')) { state.loading = true; render(); return refresh(); }
   if (t.closest('#back')) { state.subjectId = null; return render(); }
-  if (t.closest('#editThis')) return openEditor(subj(state.subjectId));
-  if (t.closest('#editToggle')) { state.editing = !state.editing; return render(); }
-  if (t.closest('#addSubject')) return openEditor(null);
+  if (t.closest('#editThis') && canYear(subj(state.subjectId)?.year)) return openEditor(subj(state.subjectId));
+  if (t.closest('#editToggle') && canGeneral()) { state.editing = !state.editing; return render(); }
+  if (t.closest('#addSubject') && canGeneral()) return openEditor(null);
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
@@ -2007,6 +2625,7 @@ document.addEventListener('keydown', e => {
   await refresh();
   const who = await api.checkAdmin().catch(() => null);
   state.admin = !!who; state.adminEmail = who || '';
+  state.perm = who ? await api.myPerms().catch(() => NOPERM) : null;
   render();
   openFromLink();
   // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
@@ -2025,7 +2644,7 @@ document.addEventListener('keydown', e => {
     .subscribe();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(); });
   sb.auth.onAuthStateChange(evt => {
-    if (evt === 'SIGNED_OUT' && state.admin) { state.admin = false; state.adminEmail = ''; state.editing = false; render(); }
+    if (evt === 'SIGNED_OUT' && state.admin) { state.admin = false; state.adminEmail = ''; state.perm = null; state.editing = false; render(); }
   });
 })();
 </script>
