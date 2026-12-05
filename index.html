@@ -107,6 +107,37 @@
   .row .m .when { color: #D9DCE3; font-weight: 600; font-size: 13px; }
   .row.past .left b { font-size: 16px; }
   .row.past { opacity: .45; }
+  .row.done { opacity: .6; }
+  .row.done .tt { text-decoration: line-through; }
+  .up-tag.done-tag { background: #16A34A; display: inline-flex; align-items: center; gap: 3px; }
+  .row .left.warn { background: rgba(245,158,11,.16); }
+  .row .left.warn b, .row .left.warn span { color: #F59E0B; }
+  .row .left.ok { background: rgba(34,197,94,.14); }
+  .row .left.ok b, .row .left.ok span { color: #22C55E; }
+  .sub-row { align-items: flex-start; transition: background .2s; }
+  .sub-row .tick { width: 26px; height: 26px; flex-shrink: 0; margin-top: 2px; border-radius: 8px; border: 2px solid var(--muted); background: none; color: #fff;
+    display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+  .sub-row .tick::before { content: ''; position: absolute; inset: -9px; }
+  .sub-row .tick { position: relative; }
+  .sub-row .tick.on { background: #16A34A; border-color: #16A34A; }
+  .sub-row .tick i { font-size: 18px; }
+  .sub-row .sub-m { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; }
+  .sub-row .sub-m .d { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .sub-bar { height: 5px; border-radius: 3px; background: var(--card-2); margin-top: 8px; overflow: hidden; }
+  .sub-bar i { display: block; height: 100%; border-radius: 3px; }
+  .sub-dates { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .sub-dates span { white-space: nowrap; }
+  .row.sub-row .t { flex-wrap: wrap; row-gap: 4px; white-space: normal; }
+  .row.sub-row .t .tt { white-space: normal; flex-basis: 100%; overflow-wrap: anywhere; }
+  .sub-state { font-size: 13px; font-weight: 600; color: #22C55E; margin-top: 2px; }
+  .sub-row.ticked .tt { text-decoration: line-through; color: var(--muted); }
+  .sub-row.just { background: rgba(22,163,74,.12); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .done-link { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; padding: 6px; cursor: pointer; }
+  .done-link i { font-size: 16px; color: #22C55E; }
+  .done-panel { margin-top: 6px; }
+  .toast.undo { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .toast.undo button { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 4px; }
+  .tick-btn.on { color: #22C55E; }
   .type-tag { font-weight: 600; }
   .panel { background: var(--card); border-radius: var(--radius); padding: 4px 16px; }
   .empty { color: var(--muted); text-align: center; padding: 22px 10px; font-size: 14px; }
@@ -847,6 +878,9 @@ const STR = {
     otherSteps: '<ol><li>Open your browser menu (<b>⋮</b> or <b>⋯</b>)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Open <b>FCIS</b> from your home screen and turn on reminders with the ⏰ button</li></ol>',
     latestNotice: 'Latest notice', allNotices: 'All notices', thisWeek: 'This week', calendar: 'Calendar',
     nothingThisWeek: 'Nothing due this week.', bigDates: 'Big dates ahead', openCalendar: 'Open calendar', upNext: 'Up next',
+    toSubmit: 'Assignments to submit', markSubmitted: 'Mark as submitted', submittedTag: 'Submitted', unmarkSubmitted: 'Undo',
+    markedSubmitted: 'Marked as submitted', undo: 'Undo', doneCount: n => `${n} submitted`, showDone: 'Show', hideDone: 'Hide',
+    nothingElseWeek: 'Nothing else due this week.', openedOn: d => `Opened ${d}`, dueOn: d => `Due ${d}`,
     general: 'GENERAL', pinned: 'Pinned', isNew: 'New', photo: 'Photo',
     prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'This month', today: 'Today', tomorrow: 'Tomorrow',
     legendDue: 'Something due, colored by subject', legendExam: 'Mid day', nothingDay: 'Nothing on this day.',
@@ -968,6 +1002,9 @@ const STR = {
     otherSteps: '<ol><li>افتح قائمة المتصفح (<b>⋮</b> أو <b>⋯</b>)</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وفعّل التذكيرات من زر ⏰</li></ol>',
     latestNotice: 'آخر إعلان', allNotices: 'كل الإعلانات', thisWeek: 'هذا الأسبوع', calendar: 'التقويم',
     nothingThisWeek: 'لا يوجد شيء مطلوب هذا الأسبوع.', bigDates: 'مواعيد مهمة قادمة', openCalendar: 'افتح التقويم', upNext: 'القادم',
+    toSubmit: 'تسليمات مطلوبة', markSubmitted: 'علّم إنه اتسلّم', submittedTag: 'اتسلّم', unmarkSubmitted: 'تراجع',
+    markedSubmitted: 'اتعلّم إنه اتسلّم', undo: 'تراجع', doneCount: n => `${n} اتسلّم`, showDone: 'اعرض', hideDone: 'اخفي',
+    nothingElseWeek: 'مفيش حاجة تانية مطلوبة الأسبوع ده.', openedOn: d => `فتح ${d}`, dueOn: d => `آخر معاد ${d}`,
     general: 'عام', pinned: 'مثبّت', isNew: 'جديد', photo: 'صورة',
     prevMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', thisMonth: 'هذا الشهر', today: 'اليوم', tomorrow: 'غدًا',
     legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم ميد', nothingDay: 'لا يوجد شيء في هذا اليوم.',
@@ -1179,6 +1216,19 @@ function endOf(e) {
 function isLiveNow(e) { const now = Date.now(); return e.type !== 'assignment' && now >= new Date(e.due).getTime() && now < endOf(e); }
 const cdTarget = e => isLiveNow(e) ? new Date(endOf(e)).toISOString() : e.due; // countdown to the end while it's running
 const upcoming = () => liveEvents().filter(e => endOf(e) > Date.now());
+
+/* ---------- Assignments to submit: personal ticks, saved on this phone only ---------- */
+let doneIds = new Set(store.load('v2_done', []));
+const isDone = e => e.type === 'assignment' && doneIds.has(e.id);
+// Started (or has no start date) and not due yet.
+const isOpenAssignment = e => e.type === 'assignment' && !notOpenYet(e) && new Date(e.due) > Date.now();
+function setDone(id, on) {
+  on ? doneIds.add(id) : doneIds.delete(id);
+  // Forget ticks for deadlines that are gone or over.
+  if (events.length) doneIds = new Set([...doneIds].filter(x => events.some(e => e.id === x && new Date(e.due) > Date.now())));
+  store.save('v2_done', [...doneIds]);
+  syncReminders(); // the reminder server skips ticked assignments
+}
 const liveNotices = () => notices.filter(n => (!n.subjectId || subj(n.subjectId)) && noticeForMe(n));
 const unreadCount = () => liveNotices().filter(n => new Date(n.posted).getTime() > lastSeenNotices).length;
 
@@ -1222,12 +1272,17 @@ async function pushSubscribe() {
 }
 async function savePrefsToServer(sub, prefs) {
   const j = sub.toJSON();
-  const { error } = await sb.rpc('save_push_subscription', {
+  const args = {
     p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth,
     p_offsets: prefs.offsets, p_types: prefs.types, p_notify_new: prefs.notifyNew,
     // v2: reminders only for this student's subjects, and new-announcement alerts only for their year/department.
     p_subjects: profile?.picked || [], p_year: profile?.year || null, p_dept: profile?.dept || null,
-  });
+    // Assignments ticked as submitted on this phone: no more reminders for them.
+    p_done: [...doneIds].slice(0, 200),
+  };
+  let { error } = await sb.rpc('save_push_subscription', args);
+  // Before submitted-setup.sql is run the server doesn't know p_done yet: save without it.
+  if (error && /p_done|function|schema cache/i.test(error.message || '')) { delete args.p_done; ({ error } = await sb.rpc('save_push_subscription', args)); }
   if (error) throw error;
 }
 // Called when the student changes their subjects: the reminder server gets the new list.
@@ -1430,18 +1485,64 @@ function openViewer(url) {
 
 /* ---------- Pieces ---------- */
 function eventRow(e, showSubject = true, featured = false) {
-  const s = subj(e.subjectId), c = col(s), past = endOf(e) < Date.now(), live = isLiveNow(e);
-  const hot = !past && !live && (new Date(e.due) - Date.now()) < 86400000 * 2;
-  return `<div class="row click ${past ? 'past' : ''} ${featured ? 'featured' : ''}" data-event="${e.id}" role="button" tabindex="0"
+  const s = subj(e.subjectId), c = col(s), past = endOf(e) < Date.now(), live = isLiveNow(e), done = isDone(e);
+  const hot = !past && !live && !done && (new Date(e.due) - Date.now()) < 86400000 * 2;
+  return `<div class="row click ${past ? 'past' : ''} ${done ? 'done' : ''} ${featured ? 'featured' : ''}" data-event="${e.id}" role="button" tabindex="0"
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${live ? `<span class="up-tag live-tag">${tr('liveTag')}</span>` : featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
+      <div class="t">${done ? `<span class="up-tag done-tag"><i class="ti ti-check" aria-hidden="true"></i>${tr('submittedTag')}</span>` : live ? `<span class="up-tag live-tag">${tr('liveTag')}</span>` : featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
     <div class="left ${hot ? 'hot' : ''} ${live ? 'live' : ''}">${live ? `<b>${Math.max(1, Math.ceil((endOf(e) - Date.now()) / 60000))}</b><span>${tr('minLeft')}</span>` : leftBox(e.due)}</div>
     ${canSubject(e.subjectId) ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
   </div>`;
+}
+// A row in "Assignments to submit": a tick box, the title, a bar showing how much of the time has gone, and days left.
+function submitRow(e) {
+  const s = subj(e.subjectId), c = col(s), done = isDone(e), just = submitJust === e.id;
+  const due = new Date(e.due).getTime(), opened = e.opensAt ? new Date(e.opensAt).getTime() : null, left = due - Date.now();
+  const pct = opened && due > opened ? Math.round(Math.min(100, Math.max(4, (Date.now() - opened) / (due - opened) * 100))) : null;
+  const tone = done ? '' : left < 86400000 * 2 ? 'hot' : left <= 86400000 * 3 ? 'warn' : 'ok';
+  return `<div class="row click sub-row ${done ? 'ticked' : ''} ${just ? 'just' : ''}" data-event="${e.id}" role="button" tabindex="0">
+    <button class="tick ${done ? 'on' : ''}" data-tick="${e.id}" role="checkbox" aria-checked="${done}" aria-label="${esc(tr('markSubmitted'))}: ${esc(e.title)}">${done ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</button>
+    <div class="body">
+      <div class="m sub-m"><span class="d" style="background:${c}"></span><bdi>${esc(s.name)}</bdi></div>
+      <div class="t"><span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
+      ${done ? `<div class="sub-state">${tr('submittedTag')}</div>` : `
+      ${pct != null ? `<div class="sub-bar" aria-hidden="true"><i style="width:${pct}%;background:${c}"></i></div>` : ''}
+      <div class="sub-dates">${opened ? `<span>${tr('openedOn', fmtDate(e.opensAt))}</span>` : '<span></span>'}<span>${tr('dueOn', whenShort(e.due))}</span></div>`}
+    </div>
+    ${done ? '' : `<div class="left ${tone}">${leftBox(e.due)}</div>`}
+  </div>`;
+}
+let submitJust = null, submitJustTimer = null, showDone = false;
+function submitSectionHTML(open, doneOpen) {
+  const list = open.filter(e => !isDone(e) || submitJust === e.id);
+  const ticked = doneOpen.filter(e => submitJust !== e.id);
+  if (!list.length && !ticked.length) return '';
+  return `${list.length ? `<div class="section">${tr('toSubmit')}</div><div class="panel">${list.map(submitRow).join('')}</div>` : ''}
+    ${ticked.length ? `<button class="done-link" id="toggleDone" aria-expanded="${showDone}"><i class="ti ti-circle-check" aria-hidden="true"></i>${tr('doneCount', ticked.length)} · ${showDone ? tr('hideDone') : tr('showDone')}</button>
+      ${showDone ? `<div class="panel done-panel">${ticked.map(submitRow).join('')}</div>` : ''}` : ''}`;
+}
+function tickAssignment(id) {
+  const on = !doneIds.has(id);
+  setDone(id, on);
+  clearTimeout(submitJustTimer);
+  if (on) {
+    // Show it ticked for a moment, then it leaves the list.
+    submitJust = id;
+    submitJustTimer = setTimeout(() => { submitJust = null; render(); }, 1200);
+    undoToast(tr('markedSubmitted'), () => { clearTimeout(submitJustTimer); submitJust = null; setDone(id, false); render(); });
+  } else submitJust = null;
+  render();
+}
+function undoToast(msg, undo) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div'); el.className = 'toast undo'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${esc(msg)}</span><button>${tr('undo')}</button>`;
+  el.querySelector('button').onclick = () => { el.remove(); undo(); };
+  document.body.appendChild(el); setTimeout(() => el.remove(), 5000);
 }
 // Long announcements are cut to about 8 lines with a "Read more" button, so older posts stay easy to find.
 const expandedNotices = new Set();
@@ -1714,13 +1815,16 @@ function liveCardHTML(e) {
 }
 function viewHome() {
   const all = upcoming(), liveCards = all.filter(isLiveNow).map(liveCardHTML).join('');
-  const up = all.filter(e => !isLiveNow(e)), next = up[0];
-  // The item in the big card is also listed here (highlighted), so the list is complete.
-  const thisWeek = up.filter((e, i) => i === 0 || dayDiff(e.due) <= 7);
+  // Assignments ticked as submitted leave Home (the big card and This week); they stay in the Calendar.
+  const up = all.filter(e => !isLiveNow(e) && !isDone(e)), next = up[0];
+  const openA = all.filter(isOpenAssignment), doneOpen = openA.filter(isDone);
+  const weekAll = up.filter((e, i) => i === 0 || dayDiff(e.due) <= 7);
+  // Open assignments are listed in "Assignments to submit", so This week doesn't repeat them.
+  const thisWeek = weekAll.filter(e => !isOpenAssignment(e));
   const bigDates = up.filter(e => e.type === 'exam' && dayDiff(e.due) > 7).slice(0, 3);
   const latest = liveNotices().sort((a, b) => new Date(b.posted) - new Date(a.posted))[0];
   // The big card rotates through up to 5 of this week's tasks (the first one always, even if later).
-  heroItems = thisWeek.slice(0, HERO_MAX);
+  heroItems = weekAll.slice(0, HERO_MAX);
   const keep = heroItems.findIndex(e => e.id === heroId);
   const hero = next ? heroHTML(keep < 0 ? 0 : keep) : `<div class="hero empty">${tr('nothingDueHero')}</div>`;
 
@@ -1736,8 +1840,9 @@ function viewHome() {
         <span><b>${tr('remindCardTitle')}</b><span class="s">${tr('remindCardSub')}</span></span>
         <span class="x" id="remindHintX" aria-label="${tr('hide')}">×</span></button>` : ''}
     ${latest ? `<div class="section">${tr('latestNotice')} <button class="link" data-go="notices">${tr('allNotices')}</button></div>${noticeCard(latest, true)}` : ''}
+    ${submitSectionHTML(openA, doneOpen)}
     <div class="section">${tr('thisWeek')} <button class="link" data-go="calendar">${tr('calendar')}</button></div>
-    <div class="panel">${thisWeek.length ? thisWeek.map((e, i) => eventRow(e, true, i === 0)).join('') : `<div class="empty">${tr('nothingThisWeek')}</div>`}</div>
+    <div class="panel">${thisWeek.length ? thisWeek.map(e => eventRow(e, true, e.id === next?.id)).join('') : `<div class="empty">${openA.some(e => !isDone(e)) ? tr('nothingElseWeek') : tr('nothingThisWeek')}</div>`}</div>
     ${bigDates.length ? `<div class="section">${tr('bigDates')} <button class="link" data-go="calendar">${tr('openCalendar')}</button></div>
     <div class="panel">${bigDates.map(e => eventRow(e)).join('')}</div>` : ''}
     ${feedbackButton()}`;
@@ -2148,8 +2253,14 @@ function subjectOptions(selected) {
 }
 // General announcements: one year, and in years 3–4 the whole year or one department.
 function audienceHTML(d) {
+  // A year admin with only one year doesn't need to pick it: it's set for them and the row is hidden.
+  // (Years 3–4 still show the "whole year / department" choice.)
+  const ys = [1, 2, 3, 4].filter(y => canYear(y) || d.year === y);
+  const oneYear = ys.length === 1;
+  if (oneYear && d.year !== ys[0]) { d.year = ys[0]; if (!hasDepts(d.year)) d.dept = null; }
+  if (oneYear && !hasDepts(d.year)) return '';
   return `<label class="lbl">${tr('audience')}</label>
-    <div class="seg" style="margin-bottom:10px">${[1, 2, 3, 4].filter(y => canYear(y) || d.year === y).map(y => `<button type="button" class="${d.year === y ? 'on' : ''}" data-aud-year="${y}">${yearLabel(y)}</button>`).join('')}</div>
+    ${oneYear ? '' : `<div class="seg" style="margin-bottom:10px">${ys.map(y => `<button type="button" class="${d.year === y ? 'on' : ''}" data-aud-year="${y}">${yearLabel(y)}</button>`).join('')}</div>`}
     ${d.year && hasDepts(d.year) ? `<div class="seg five" style="margin-bottom:18px"><button type="button" class="${!d.dept ? 'on' : ''}" data-aud-dept="">${tr('wholeYear')}</button>${DEPTS.map(x => `<button type="button" class="${d.dept === x ? 'on' : ''}" data-aud-dept="${x}">${x}</button>`).join('')}</div>` : ''}
     ${!d.year ? `<p class="ph-hint" style="margin:-4px 0 16px;color:var(--danger)">${tr('noYearHint')}</p>` : '<div style="height:8px"></div>'}`;
 }
@@ -2563,9 +2674,12 @@ function openDetail(e) {
     <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
     ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
     ${e.photos?.length ? `<div class="kv"><span>${tr('files')}</span><div>${photosHTML(e.photos)}</div></div>` : ''}
+    ${e.type === 'assignment' && !past ? `<button class="btn tick-btn ${isDone(e) ? 'on' : ''}" id="tickIt" style="margin-top:14px;width:100%"><i class="ti ti-${isDone(e) ? 'circle-check' : 'square'}" aria-hidden="true"></i>${isDone(e) ? tr('submittedTag') + ' · ' + tr('unmarkSubmitted') : tr('markSubmitted')}</button>` : ''}
     <div class="actions" style="margin-top:18px"><button class="btn share-go" id="shareIt"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('share')}</button><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
   root.querySelector('#cancel').onclick = closeModal;
   root.querySelector('#shareIt').onclick = () => shareItem('event', e);
+  const tk = root.querySelector('#tickIt');
+  if (tk) tk.onclick = () => { setDone(e.id, !doneIds.has(e.id)); submitJust = null; render(); openDetail(e); };
 }
 
 /* ---------- Events ---------- */
@@ -2605,6 +2719,8 @@ document.addEventListener('click', e => {
   if (t.closest('#newFinal') && canGeneral()) return openFinalsComposer();
   const fe = t.closest('[data-final]'); if (fe && canGeneral()) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
   const cp = t.closest('[data-compose]'); if (cp && canPostAny()) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
+  const tk = t.closest('[data-tick]'); if (tk) return tickAssignment(tk.dataset.tick);
+  if (t.closest('#toggleDone')) { showDone = !showDone; return render(); }
   const hm = t.closest('.hero.multi'); if (hm && heroTap(hm, e)) return;
   const ev = t.closest('[data-event]');
   if (ev) { const item = events.find(x => x.id === ev.dataset.event); return item && canSubject(item.subjectId) ? openComposer(null, item) : openDetail(item); }
