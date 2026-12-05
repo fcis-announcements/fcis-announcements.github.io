@@ -404,6 +404,12 @@
   .row .t { display: flex; align-items: center; gap: 8px; }
   .row .t .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .t .up-tag { flex-shrink: 0; margin: 0 !important; }
+  /* Phones: show the whole title, subject and time; a row only gets taller when it needs to. */
+  .row .t { flex-wrap: wrap; row-gap: 4px; white-space: normal; overflow: visible; }
+  .row .t .tt { white-space: normal; overflow: visible; overflow-wrap: break-word; min-width: auto; }
+  .row .t .files-tag { margin: 0; }
+  .row .m { white-space: normal; overflow: visible; line-height: 1.45; }
+  .row .m .when, .row .m bdi { white-space: nowrap; }
 
   /* ---------- v2: student setup ---------- */
   .setup { max-width: 520px; margin: 0 auto; padding-top: 6px; }
