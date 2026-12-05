@@ -14,7 +14,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(d.title || 'FCIS Announcements', {
     body: d.body || '',
     icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    badge: 'badge.png',   // small status-bar icon: white shape on transparent (Android only uses its outline)
     tag: d.tag || undefined,
     renotify: !!d.tag,
     vibrate: [200, 100, 200],
