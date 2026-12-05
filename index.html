@@ -407,6 +407,11 @@
   .xcol .check-row .cd { display: none; }
   .xcol .check-row.off .nm { text-decoration: none; color: var(--text); }
   .xempty { color: var(--faint); padding: 10px 0; }
+  .xq { font-size: 17px; font-weight: 700; margin: 4px 0 12px; }
+  .choice-grid.yn .choice { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; }
+  .choice-grid.yn .choice i { font-size: 20px; }
+  .yn-hint { font-size: 13px; color: var(--muted); }
+  #suDone:disabled { opacity: .35; cursor: default; }
   .xcol .xcur { color: #A99BFF; }
   .xcol.mine .xempty { color: var(--muted); font-size: 13px; line-height: 1.4; }
   .setup-actions { display: flex; gap: 8px; margin-top: 20px; position: sticky; bottom: 14px; }
@@ -920,6 +925,7 @@ const STR = {
     errBadUser: 'Usernames can only use English letters, numbers, dots, - and _ (2 to 30 characters).', errBadPw: 'The password needs at least 6 characters.',
     errUserTaken: 'That username is already taken.', errPickSubject: 'Pick at least one subject.', errAdminNotAllowed: "You're not allowed to change this admin.",
     adminsFail: "Couldn't reach the admins service. Check your internet. If it keeps happening, the manage-admins function isn't deployed yet.",
+    yesBtn: 'Yes', noBtn: 'No', pickYesNo: 'Pick Yes or No first',
     curTermTag: 'Current term', curTermNote: 'Your current term. These subjects are already in your list.',
     yearN: y => `Year ${y}`, termN: t => t === 2 ? '2nd term' : '1st term', stepOf: (a, b) => `Step ${a} of ${b}`,
     setupIntro: 'See only your own subjects and announcements. Takes 30 seconds, no login, saved on this phone.',
@@ -1040,6 +1046,7 @@ const STR = {
     errBadUser: 'اسم المستخدم حروف إنجليزي وأرقام و . و - و _ بس (من 2 لـ 30 حرف).', errBadPw: 'كلمة السر لازم 6 حروف على الأقل.',
     errUserTaken: 'اسم المستخدم ده متاخد قبل كده.', errPickSubject: 'اختار مادة واحدة على الأقل.', errAdminNotAllowed: 'مش مسموح لك تعدّل الأدمن ده.',
     adminsFail: 'تعذّر الوصول لخدمة الأدمنز. اتأكد من النت. لو فضلت المشكلة، يبقى manage-admins لسه ما اتعملهاش deploy.',
+    yesBtn: 'أيوه', noBtn: 'لا', pickYesNo: 'اختار أيوه أو لا الأول',
     curTermTag: 'الترم الحالي', curTermNote: 'ده ترمك الحالي، ومواده موجودة عندك بالفعل.',
     yearN: y => `الفرقة ${['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة'][y] || y}`, termN: t => t === 2 ? 'الترم الثاني' : 'الترم الأول', stepOf: (a, b) => `خطوة ${a} من ${b}`,
     setupIntro: 'شوف موادك وإعلاناتك بس. بتاخد 30 ثانية، من غير تسجيل دخول، وبتتحفظ على الموبايل ده.',
@@ -1540,7 +1547,8 @@ function startSetup({ newTerm = false } = {}) {
     if (!newTerm) keep = new Set(p.picked.filter(id => ownNow.has(id)));
   }
   state.setup = { step: newTerm ? 3 : 1, year: p?.year || null, dept: p?.dept || null, term, keep, extra,
-    extraOn: extra.size > 0, extraYear: null, editing: !!p };
+    // "Subjects from another year?": null = not answered yet (new students must pick Yes or No).
+    extraOn: extra.size > 0 ? true : p ? false : null, extraYear: null, editing: !!p };
   scrollTo(0, 0); render();
 }
 function setupSteps(su) { return hasDepts(su.year) ? 4 : 3; }
@@ -1581,12 +1589,15 @@ function viewSetup() {
       ${list.length ? list.map(s => checkRow(s, su.extra.has(s.id), 'data-su-extra', true)).join('') : mine ? '' : `<div class="xempty">${tr('noSubjectsYet')}</div>`}</div>`;
   };
   return `<div class="setup">${head(tr('qExtraTitle'))}
-    <button class="check-row extra-toggle ${su.extraOn ? 'on' : 'off'}" id="suExtraOn" role="checkbox" aria-checked="${su.extraOn}">
-      <span class="box">${su.extraOn ? '<i class="ti ti-check"></i>' : ''}</span><span class="nm">${tr('qExtra')}</span></button>
+    <p class="xq">${tr('qExtra')}</p>
+    <div class="choice-grid two yn" role="radiogroup" aria-label="${tr('qExtra')}">
+      <button class="choice ${su.extraOn === true ? 'on' : ''}" data-su-yn="1" role="radio" aria-checked="${su.extraOn === true}"><i class="ti ti-check" aria-hidden="true"></i>${tr('yesBtn')}</button>
+      <button class="choice ${su.extraOn === false ? 'on' : ''}" data-su-yn="0" role="radio" aria-checked="${su.extraOn === false}"><i class="ti ti-x" aria-hidden="true"></i>${tr('noBtn')}</button>
+    </div>
     ${su.extraOn ? `<p class="setup-sub" style="margin-top:14px">${tr('extraHint')}</p>
       <div class="choice-grid small">${[1, 2, 3, 4].map(y => `<button class="choice ${ey === y ? 'on' : ''}" data-su-ey="${y}">${yearLabel(y)}${[...su.extra].some(id => subj(id)?.year === y) ? ' •' : ''}</button>`).join('')}</div>
       <div class="xcols">${col(1)}${col(2)}</div>` : ''}
-    <div class="setup-actions"><span class="sp"></span><button class="btn primary" id="suDone"><i class="ti ti-check"></i>${tr('done')}</button></div></div>`;
+    <div class="setup-actions">${su.extraOn == null ? `<span class="yn-hint">${tr('pickYesNo')}</span>` : ''}<span class="sp"></span><button class="btn primary" id="suDone" ${su.extraOn == null ? 'disabled' : ''}><i class="ti ti-check"></i>${tr('done')}</button></div></div>`;
 }
 function setupClick(t) {
   const su = state.setup; if (!su) return false;
@@ -1600,7 +1611,8 @@ function setupClick(t) {
     const id = k.dataset.suKeep; su.keep.has(id) ? su.keep.delete(id) : su.keep.add(id); render(); return true;
   }
   if (t.closest('#suNext')) { su.step = 4; scrollTo(0, 0); render(); return true; }
-  if (t.closest('#suExtraOn')) { su.extraOn = !su.extraOn; if (!su.extraOn) su.extra.clear(); render(); return true; }
+  const yn = t.closest('[data-su-yn]');
+  if (yn) { su.extraOn = yn.dataset.suYn === '1'; if (!su.extraOn) su.extra.clear(); render(); return true; }
   const ey = t.closest('[data-su-ey]'); if (ey) { su.extraYear = +ey.dataset.suEy; render(); return true; }
   const x = t.closest('[data-su-extra]');
   if (x) { const id = x.dataset.suExtra; su.extra.has(id) ? su.extra.delete(id) : su.extra.add(id); render(); return true; }
@@ -1610,6 +1622,7 @@ function setupClick(t) {
     scrollTo(0, 0); render(); return true;
   }
   if (t.closest('#suDone')) {
+    if (su.extraOn == null) return true; // answer Yes or No first
     const defaults = defaultsFor(su.year, su.dept, su.term).map(s => s.id);
     const keep = su.keep || new Set(defaults);
     const own = new Set(defaults);
