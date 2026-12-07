@@ -138,6 +138,8 @@
   .toast.undo { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }
   .toast.undo button { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 4px; }
   .tick-btn.on { color: #22C55E; }
+  .notify-row .nt-l { display: block; }
+  .notify-row .nt-h { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 400; }
   .type-tag { font-weight: 600; }
   .panel { background: var(--card); border-radius: var(--radius); padding: 4px 16px; }
   .empty { color: var(--muted); text-align: center; padding: 22px 10px; font-size: 14px; }
@@ -713,6 +715,7 @@ const liveApi = {
     const row = { subject_id: x.subjectId, type: x.type, title: x.title, details: x.details, due: x.due, opens_at: x.opensAt || null };
     if (x.photos?.length || x.hadPhotos) row.photos = x.photos || []; // only send when used, so it works before deadline-files-setup.sql
     if (x.endsAt || x.hadEnd) row.ends_at = x.endsAt || null; // only send when used, so it works before end-time-setup.sql
+    if (x.silent) row.silent = true; // owner only: post without the "New ..." notification
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
@@ -720,6 +723,7 @@ const liveApi = {
       year: x.subjectId ? null : x.year, department: x.subjectId ? null : x.dept || null };
     if (x.photos?.length || x.id) row.photos = x.photos || []; // only send when used, so older databases keep working
     if (x.posted) row.posted = x.posted;
+    if (x.silent) row.silent = true; // owner only: post without the "New notice" notification
     return x.id ? write(sb.from('notices').update(row).eq('id', x.id)) : write(sb.from('notices').insert(row));
   },
   deleteItem: (table, id) => write(sb.from(table).delete().eq('id', id)),
@@ -884,6 +888,7 @@ const STR = {
     otherSteps: '<ol><li>Open your browser menu (<b>⋮</b> or <b>⋯</b>)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Open <b>FCIS</b> from your home screen and turn on reminders with the ⏰ button</li></ol>',
     latestNotice: 'Latest notice', allNotices: 'All notices', thisWeek: 'This week', calendar: 'Calendar',
     nothingThisWeek: 'Nothing due this week.', bigDates: 'Big dates ahead', openCalendar: 'Open calendar', upNext: 'Up next',
+    notifyToggle: 'Send a notification', notifyOnHint: 'Students who turned on reminders get an alert.', notifyOffHint: 'Posts quietly: no phone gets an alert.',
     toSubmit: 'Assignments to submit', markSubmitted: 'Mark as submitted', submittedTag: 'Submitted', unmarkSubmitted: 'Undo',
     markedSubmitted: 'Marked as submitted', undo: 'Undo', doneCount: n => `${n} submitted`, showDone: 'Show', hideDone: 'Hide',
     nothingElseWeek: 'Nothing else due this week.', openedOn: d => `Opened ${d}`, dueOn: d => `Due ${d}`,
@@ -1008,6 +1013,7 @@ const STR = {
     otherSteps: '<ol><li>افتح قائمة المتصفح (<b>⋮</b> أو <b>⋯</b>)</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وفعّل التذكيرات من زر ⏰</li></ol>',
     latestNotice: 'آخر إعلان', allNotices: 'كل الإعلانات', thisWeek: 'هذا الأسبوع', calendar: 'التقويم',
     nothingThisWeek: 'لا يوجد شيء مطلوب هذا الأسبوع.', bigDates: 'مواعيد مهمة قادمة', openCalendar: 'افتح التقويم', upNext: 'القادم',
+    notifyToggle: 'ابعت إشعار', notifyOnHint: 'اللي مفعّلين التذكيرات هيوصلهم إشعار.', notifyOffHint: 'هينزل بهدوء: مفيش موبايل هيوصله إشعار.',
     toSubmit: 'تسليمات مطلوبة', markSubmitted: 'علّم إنه اتسلّم', submittedTag: 'اتسلّم', unmarkSubmitted: 'تراجع',
     markedSubmitted: 'اتعلّم إنه اتسلّم', undo: 'تراجع', doneCount: n => `${n} اتسلّم`, showDone: 'اعرض', hideDone: 'اخفي',
     nothingElseWeek: 'مفيش حاجة تانية مطلوبة الأسبوع ده.', openedOn: d => `فتح ${d}`, dueOn: d => `آخر معاد ${d}`,
@@ -2302,6 +2308,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     endTime: item?.endsAt ? toTimeInput(new Date(item.endsAt)) : '',
     pinned: !!item?.pinned,
     photos: (item?.photos || []).map(path => ({ path })),
+    notify: true, // owner only, new posts only: off = post quietly
   };
   const placeholders = { quiz: tr('phQuiz'), assignment: tr('phAssignment'), exam: tr('phExam'), notice: tr('phNotice') };
   const draw = () => {
@@ -2337,6 +2344,8 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       <div class="err" id="errX" hidden>${tr('writeMessage')}</div>
       ${photoPickerHTML(draft.photos, 4, tr('photosOpt'))}
       ${!ev ? `<div class="toggle-row"><span>${tr('pinTop')}</span><button class="switch ${draft.pinned ? 'on' : ''}" id="pin" role="switch" aria-checked="${draft.pinned}" aria-label="${tr('pinTop')}"></button></div>` : ''}
+      ${!editing && isOwner() ? `<div class="toggle-row notify-row"><span><span class="nt-l">${tr('notifyToggle')}</span><span class="nt-h">${draft.notify ? tr('notifyOnHint') : tr('notifyOffHint')}</span></span>
+        <button class="switch ${draft.notify ? 'on' : ''}" id="notifySw" role="switch" aria-checked="${draft.notify}" aria-label="${tr('notifyToggle')}"></button></div>` : ''}
       <div class="err" id="errSave" hidden style="margin:0 0 12px"></div>
       <div class="actions ${editing ? '' : 'new-post'}">
         ${editing ? `<button class="btn danger" id="del"><i class="ti ti-trash"></i>${tr('del')}</button>` : ''}
@@ -2353,6 +2362,11 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     if (draft.kind === 'assignment') $('#fo').oninput = e => { draft.openDate = e.target.value; $('#errD').hidden = true; };
     if (ev && draft.kind !== 'assignment') $('#fe').oninput = e => { draft.endTime = e.target.value; };
     if (!ev) $('#pin').onclick = () => { draft.pinned = !draft.pinned; $('#pin').classList.toggle('on', draft.pinned); };
+    if ($('#notifySw')) $('#notifySw').onclick = () => {
+      draft.notify = !draft.notify;
+      $('#notifySw').classList.toggle('on', draft.notify); $('#notifySw').setAttribute('aria-checked', draft.notify);
+      root.querySelector('.notify-row .nt-h').textContent = draft.notify ? tr('notifyOnHint') : tr('notifyOffHint');
+    };
     bindPhotoPicker(root, draft.photos, 4, draw);
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
       draft.kind = b.dataset.kind;
@@ -2394,12 +2408,13 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
             endsAt = en.toISOString();
           }
           const row = { id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(), endsAt, hadEnd: !!item?.endsAt && !!id,
-            opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id };
+            opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id,
+            silent: !editing && isOwner() && !draft.notify };
           const res = await api.saveEvent(row);
           saved = { ...row, id: res?.[0]?.id || id };
         } else {
           const row = { id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos,
-            year: draft.year, dept: hasDepts(draft.year) ? draft.dept : null };
+            year: draft.year, dept: hasDepts(draft.year) ? draft.dept : null, silent: !editing && isOwner() && !draft.notify };
           const res = await api.saveNotice(row);
           saved = { ...row, id: res?.[0]?.id || id, posted: res?.[0]?.posted || row.posted || new Date().toISOString() };
         }
