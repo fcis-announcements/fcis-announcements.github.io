@@ -143,6 +143,24 @@
   .empty-year .ic i { font-size: 28px; color: var(--muted); }
   .empty-year h2 { font-size: 19px; margin: 0 0 8px; }
   .empty-year p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 auto; max-width: 320px; }
+  .grp-tag { display: inline-flex; align-items: center; flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: rgba(143,136,240,.18); color: #B9B4FF; font-size: 11px; font-weight: 700; margin-inline-end: 6px; white-space: nowrap; }
+  .grp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .grp-chip { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .grp-chip.on { border-color: #8F88F0; background: rgba(143,136,240,.18); color: #C9C5FF; }
+  .grp-chip.add { border-style: dashed; color: var(--muted); }
+  .grp-chip i { font-size: 14px; }
+  .grp-hint { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  .grp-hint.some { color: #22C55E; font-weight: 600; }
+  .grp-year { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .grp-year .gy-head { display: flex; justify-content: space-between; align-items: center; }
+  .grp-year .gy-head span { font-size: 12px; color: var(--muted); }
+  .grp-year .gy-head span.on { color: #22C55E; font-weight: 600; }
+  .choice.all-groups { width: 100%; margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .choice.all-groups i { font-size: 20px; }
+  .choice.all-groups small { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .group-card { background: var(--card); border: 1.5px solid #8F88F0; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; display: grid; gap: 4px; }
+  .group-card span { font-size: 13px; color: var(--muted); }
+  .group-card .gc-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .notify-row .nt-l { display: block; }
   .notify-row .nt-h { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 400; }
   .type-tag { font-weight: 600; }
@@ -537,6 +555,10 @@ const DEPT_NAMES = {
   ar: { CS: 'علوم الحاسب', IS: 'نظم المعلومات', CSys: 'نظم الحاسبات', SC: 'الحسابات العلمية' },
 };
 const hasDepts = year => year >= 3;
+// Groups (same subjects, different doctors/times). The owner edits them per year in Admin → Groups.
+const DEFAULT_GROUPS = { 1: [1, 2, 3, 4] };
+const yearGroups = y => ((settings.groups || DEFAULT_GROUPS)[y] || []).slice().sort((a, b) => a - b);
+const hasGroups = y => yearGroups(y).length > 0;
 
 const DEFAULT_SUBJECTS = [
   { id: 's1', name: 'Psychology', code: 'PSY', color: 'violet', year: 1, term: 1, depts: [] },
@@ -613,8 +635,8 @@ let state = { tab: 'home', subjectId: null, editing: false, setup: null, viewAll
   month: new Date(now0.getFullYear(), now0.getMonth(), 1), selDay: dayKey(now0) };
 
 const fromSubject = r => ({ id: r.id, name: r.name, code: r.code, color: r.color, year: r.year || 1, term: r.term || 1, depts: r.departments || [] });
-const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, endsAt: r.ends_at || null, photos: r.photos || [] });
-const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [], year: r.year ?? null, dept: r.department ?? null });
+const fromEvent = r => ({ id: r.id, subjectId: r.subject_id, type: r.type, title: r.title, details: r.details || '', due: r.due, opensAt: r.opens_at || null, endsAt: r.ends_at || null, photos: r.photos || [], groups: r.groups || [] });
+const fromNotice = r => ({ id: r.id, subjectId: r.subject_id, title: r.title, body: r.body, pinned: r.pinned, posted: r.posted, photos: r.photos || [], year: r.year ?? null, dept: r.department ?? null, groups: r.groups || [] });
 const fromFinal = r => ({ id: r.id, title: r.title, note: r.note || '', photos: r.photos || [], posted: r.posted });
 
 // A photo is stored as a file path in the "photos" bucket (or, in demo mode, as the image data itself).
@@ -689,7 +711,9 @@ const liveApi = {
     subjects = s.data.map(fromSubject); events = e.data.map(fromEvent); notices = n.data.map(fromNotice);
     finals = f.error ? [] : f.data.map(fromFinal); // finals table may not exist yet on older setups
     const term = (st.data || []).find(r => r.key === 'current_term');
-    settings = { currentTerm: Number(term?.value) === 2 ? 2 : 1 };
+    const grp = (st.data || []).find(r => r.key === 'groups');
+    let groups = null; try { groups = grp ? JSON.parse(grp.value) : null; } catch { groups = null; }
+    settings = { currentTerm: Number(term?.value) === 2 ? 2 : 1, groups: groups || DEFAULT_GROUPS };
   },
   saveSetting: (key, value) => write(sb.from('settings').upsert({ key, value: String(value) })),
   saveFinal(x) {
@@ -721,6 +745,7 @@ const liveApi = {
     if (x.photos?.length || x.hadPhotos) row.photos = x.photos || []; // only send when used, so it works before deadline-files-setup.sql
     if (x.endsAt || x.hadEnd) row.ends_at = x.endsAt || null; // only send when used, so it works before end-time-setup.sql
     if (x.silent) row.silent = true; // owner only: post without the "New ..." notification
+    if (x.groups?.length || x.hadGroups) row.groups = x.groups || []; // empty = everyone
     return x.id ? write(sb.from('events').update(row).eq('id', x.id)) : write(sb.from('events').insert(row));
   },
   saveNotice(x) {
@@ -729,6 +754,7 @@ const liveApi = {
     if (x.photos?.length || x.id) row.photos = x.photos || []; // only send when used, so older databases keep working
     if (x.posted) row.posted = x.posted;
     if (x.silent) row.silent = true; // owner only: post without the "New notice" notification
+    if (x.groups?.length || x.hadGroups) row.groups = x.groups || []; // empty = everyone
     return x.id ? write(sb.from('notices').update(row).eq('id', x.id)) : write(sb.from('notices').insert(row));
   },
   deleteItem: (table, id) => write(sb.from(table).delete().eq('id', id)),
@@ -776,7 +802,7 @@ const demoApi = {
     finals = store.load('v2_finals', []); settings = store.load('v2_settings', { currentTerm: 1 });
     this.loaded = true;
   },
-  async saveSetting(key, value) { if (key === 'current_term') settings.currentTerm = Number(value); this.persist(); },
+  async saveSetting(key, value) { if (key === 'current_term') settings.currentTerm = Number(value); if (key === 'groups') settings.groups = JSON.parse(value); this.persist(); },
   async saveFinal(x) { const id = x.id || 'f' + Date.now(); finals = finals.filter(f => f.id !== id).concat({ ...x, id, posted: x.posted || new Date().toISOString() }); this.persist(); },
   uploadPhoto: blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }),
   uploadPdf: file => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); }),
@@ -895,6 +921,13 @@ const STR = {
     otherSteps: '<ol><li>Open your browser menu (<b>⋮</b> or <b>⋯</b>)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Open <b>FCIS</b> from your home screen and turn on reminders with the ⏰ button</li></ol>',
     latestNotice: 'Latest notice', allNotices: 'All notices', thisWeek: 'This week', calendar: 'Calendar',
     nothingThisWeek: 'Nothing due this week.', bigDates: 'Big dates ahead', openCalendar: 'Open calendar', upNext: 'Up next',
+    qGroup: 'Which group are you in?', groupIntro: 'Some quizzes and deadlines are only for one group. Saved on this phone.',
+    groupN: g => `Group ${g}`, allGroups: 'Show all groups', allGroupsHint: "Not sure, or want to see every group's posts", allGroupsShort: 'All groups',
+    pickGroupTitle: 'Pick your group', pickGroupSub: y => `${y} now has groups. Pick yours to see only your group's quizzes and deadlines.`,
+    grpLabel: 'Only for some groups? (optional)', grpAll: 'All off = everyone in the year sees it.', grpOnly: list => `Only ${list} will see this`,
+    groupsMenu: 'Groups', groupsTitle: 'Groups per year', groupsKv: 'Groups',
+    groupsHint: 'Students in a year with groups pick theirs during setup. A year with no groups skips that question.',
+    groupsOff: 'No groups', nGroups: n => `${n} group${n === 1 ? '' : 's'}`, addGroup: 'Add group', removeGroup: g => `Remove ${g}`, groupsSaved: 'Groups saved',
     notifyToggle: 'Send a notification', notifyOnHint: 'Students who turned on reminders get an alert.', notifyOffHint: 'Posts quietly: no phone gets an alert.',
     toSubmit: 'Assignments to submit', markSubmitted: 'Mark as submitted', submittedTag: 'Submitted', unmarkSubmitted: 'Undo',
     markedSubmitted: 'Marked as submitted', undo: 'Undo', doneCount: n => `${n} submitted`, showDone: 'Show', hideDone: 'Hide',
@@ -1022,6 +1055,13 @@ const STR = {
     otherSteps: '<ol><li>افتح قائمة المتصفح (<b>⋮</b> أو <b>⋯</b>)</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b></li><li>افتح <b>FCIS</b> من الشاشة الرئيسية وفعّل التذكيرات من زر ⏰</li></ol>',
     latestNotice: 'آخر إعلان', allNotices: 'كل الإعلانات', thisWeek: 'هذا الأسبوع', calendar: 'التقويم',
     nothingThisWeek: 'لا يوجد شيء مطلوب هذا الأسبوع.', bigDates: 'مواعيد مهمة قادمة', openCalendar: 'افتح التقويم', upNext: 'القادم',
+    qGroup: 'إنت في أنهي جروب؟', groupIntro: 'فيه كويزات ومواعيد بتبقى لجروب واحد بس. هيتحفظ على الموبايل ده.',
+    groupN: g => `جروب ${g}`, allGroups: 'اعرض كل الجروبات', allGroupsHint: 'مش متأكد، أو عايز تشوف بتاع كل الجروبات', allGroupsShort: 'كل الجروبات',
+    pickGroupTitle: 'اختار الجروب بتاعك', pickGroupSub: y => `${y} بقى فيها جروبات. اختار جروبك عشان تشوف الكويزات والمواعيد بتاعته بس.`,
+    grpLabel: 'لجروبات معينة بس؟ (اختياري)', grpAll: 'لو كله مقفول = الفرقة كلها هتشوفه.', grpOnly: list => `${list} بس هيشوفوه`,
+    groupsMenu: 'الجروبات', groupsTitle: 'الجروبات لكل فرقة', groupsKv: 'الجروبات',
+    groupsHint: 'طلاب الفرقة اللي فيها جروبات بيختاروا جروبهم وهما بيظبطوا الموقع. الفرقة اللي مفيهاش جروبات مش هيتسألوا.',
+    groupsOff: 'مفيش جروبات', nGroups: n => `${n} جروب`, addGroup: 'ضيف جروب', removeGroup: g => `شيل ${g}`, groupsSaved: 'اتحفظت الجروبات',
     notifyToggle: 'ابعت إشعار', notifyOnHint: 'اللي مفعّلين التذكيرات هيوصلهم إشعار.', notifyOffHint: 'هينزل بهدوء: مفيش موبايل هيوصله إشعار.',
     toSubmit: 'تسليمات مطلوبة', markSubmitted: 'علّم إنه اتسلّم', submittedTag: 'اتسلّم', unmarkSubmitted: 'تراجع',
     markedSubmitted: 'اتعلّم إنه اتسلّم', undo: 'تراجع', doneCount: n => `${n} اتسلّم`, showDone: 'اعرض', hideDone: 'اخفي',
@@ -1221,11 +1261,22 @@ const isMine = subjectId => seeAll() || pickedSet().has(subjectId);
 // A general notice reaches its year; in years 3–4 a department notice reaches only that department.
 const noticeForMe = n => n.subjectId ? isMine(n.subjectId)
   : seeAll() || (!!profile && n.year === profile.year && (!n.dept || n.dept === profile.dept));
+// A post for some groups reaches only those groups of its year. Students who chose "Show all groups"
+// (or haven't picked yet), admins on "Everything", and students from other years see it anyway.
+const itemYear = x => x.type ? subj(x.subjectId)?.year : x.subjectId ? subj(x.subjectId)?.year : x.year;
+function groupOk(x) {
+  if (!x.groups?.length || seeAll() || !profile) return true;
+  const y = itemYear(x);
+  if (y !== profile.year || !hasGroups(y)) return true;
+  const g = profile.group;
+  return g == null || g === 'all' || x.groups.includes(g);
+}
+const groupTag = x => x.groups?.length ? `<span class="grp-tag">${x.groups.slice().sort((a, b) => a - b).map(g => 'G' + g).join(' · ')}</span>` : '';
 const mySubjects = () => subjects.filter(s => pickedSet().has(s.id));
 const yearLabel = y => tr('yearN', y);
 const audienceLabel = n => n.year ? (n.dept ? `${n.dept} · ${yearLabel(n.year)}` : yearLabel(n.year)) : tr('noYear');
 
-const liveEvents = () => events.filter(e => subj(e.subjectId) && isMine(e.subjectId)).sort((a, b) => new Date(a.due) - new Date(b.due));
+const liveEvents = () => events.filter(e => subj(e.subjectId) && isMine(e.subjectId) && groupOk(e)).sort((a, b) => new Date(a.due) - new Date(b.due));
 // A quiz stays on the page for 45 minutes after it starts ("Happening now · 38 min left").
 const QUIZ_MINUTES = 45;
 // The admin can pick the end time; a quiz with no end time stays 45 minutes.
@@ -1250,7 +1301,7 @@ function setDone(id, on) {
   store.save('v2_done', [...doneIds]);
   syncReminders(); // the reminder server skips ticked assignments
 }
-const liveNotices = () => notices.filter(n => (!n.subjectId || subj(n.subjectId)) && noticeForMe(n));
+const liveNotices = () => notices.filter(n => (!n.subjectId || subj(n.subjectId)) && noticeForMe(n) && groupOk(n));
 const unreadCount = () => liveNotices().filter(n => new Date(n.posted).getTime() > lastSeenNotices).length;
 
 function countdownHTML(iso) {
@@ -1300,10 +1351,15 @@ async function savePrefsToServer(sub, prefs) {
     p_subjects: profile?.picked || [], p_year: profile?.year || null, p_dept: profile?.dept || null,
     // Assignments ticked as submitted on this phone: no more reminders for them.
     p_done: [...doneIds].slice(0, 200),
+    // Their group (null = all groups / year without groups): reminders only for their group's posts.
+    p_group: profile && hasGroups(profile.year) && typeof profile.group === 'number' ? profile.group : null,
   };
   let { error } = await sb.rpc('save_push_subscription', args);
-  // Before submitted-setup.sql is run the server doesn't know p_done yet: save without it.
-  if (error && /p_done|function|schema cache/i.test(error.message || '')) { delete args.p_done; ({ error } = await sb.rpc('save_push_subscription', args)); }
+  // An older database doesn't know the newest settings yet: save without them.
+  for (const k of ['p_group', 'p_done']) {
+    if (!error || !/p_group|p_done|function|schema cache/i.test(error.message || '')) break;
+    delete args[k]; ({ error } = await sb.rpc('save_push_subscription', args));
+  }
   if (error) throw error;
 }
 // Called when the student changes their subjects: the reminder server gets the new list.
@@ -1512,7 +1568,7 @@ function eventRow(e, showSubject = true, featured = false) {
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
-      <div class="t">${done ? `<span class="up-tag done-tag"><i class="ti ti-check" aria-hidden="true"></i>${tr('submittedTag')}</span>` : live ? `<span class="up-tag live-tag">${tr('liveTag')}</span>` : featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
+      <div class="t">${groupTag(e)}${done ? `<span class="up-tag done-tag"><i class="ti ti-check" aria-hidden="true"></i>${tr('submittedTag')}</span>` : live ? `<span class="up-tag live-tag">${tr('liveTag')}</span>` : featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
     </div>
     <div class="left ${hot ? 'hot' : ''} ${live ? 'live' : ''}">${live ? `<b>${Math.max(1, Math.ceil((endOf(e) - Date.now()) / 60000))}</b><span>${tr('minLeft')}</span>` : leftBox(e.due)}</div>
@@ -1529,7 +1585,7 @@ function submitRow(e) {
     <button class="tick ${done ? 'on' : ''}" data-tick="${e.id}" role="checkbox" aria-checked="${done}" aria-label="${esc(tr('markSubmitted'))}: ${esc(e.title)}">${done ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</button>
     <div class="body">
       <div class="m sub-m"><span class="d" style="background:${c}"></span><bdi>${esc(s.name)}</bdi></div>
-      <div class="t"><span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
+      <div class="t">${groupTag(e)}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       ${done ? `<div class="sub-state">${tr('submittedTag')}</div>` : `
       ${pct != null ? `<div class="sub-bar" aria-hidden="true"><i style="width:${pct}%;background:${c}"></i></div>` : ''}
       <div class="sub-dates">${opened ? `<span>${tr('openedOn', fmtDate(e.opensAt))}</span>` : '<span></span>'}<span>${tr('dueOn', whenShort(e.due))}</span></div>`}
@@ -1586,7 +1642,7 @@ function noticeCard(n, compact = false) {
     const body = (n.body || '').trim();
     return `<div class="notice compact click" data-go="notices" role="button" tabindex="0">
       <div class="cbody">
-        <div class="head">${chip}<span>${timeAgo(n.posted)}</span>${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}</div>
+        <div class="head">${chip}${groupTag(n)}<span>${timeAgo(n.posted)}</span>${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}</div>
         <p class="nt" dir="auto">${esc(n.title)}</p>
         ${body.length > 1 ? `<p class="nb clamp" dir="auto">${esc(body)}</p>` : ''}
       </div>
@@ -1599,7 +1655,7 @@ function noticeCard(n, compact = false) {
   return `<div class="notice ${n.pinned ? 'pinned' : ''} ${!s && hasDepts(n.year) ? (n.dept ? 'dept' : 'quiet') : ''} ${ed ? 'click' : ''}" id="notice-${esc(n.id)}" ${ed ? `data-notice="${n.id}" role="button" tabindex="0"` : ''}>
     ${ed ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
     <div class="head">
-      ${chip}
+      ${chip}${groupTag(n)}
       ${n.pinned ? `<span>${tr('pinned')}</span> · ` : ''}<span>${timeAgo(n.posted)}</span>
       ${isNew ? `<span class="new" aria-label="${tr('isNew')}"></span>` : ''}
     </div>
@@ -1668,13 +1724,16 @@ function startSetup({ newTerm = false } = {}) {
     p.picked.forEach(id => { if (!ownNow.has(id) && !ownBefore.has(id) && subj(id)) extra.add(id); });
     if (!newTerm) keep = new Set(p.picked.filter(id => ownNow.has(id)));
   }
-  state.setup = { step: newTerm ? 3 : 1, year: p?.year || null, dept: p?.dept || null, term, keep, extra,
+  state.setup = { step: newTerm ? 3 : 1, year: p?.year || null, dept: p?.dept || null, group: p?.group ?? null, term, keep, extra,
     // "Subjects from another year?": null = not answered yet (new students must pick Yes or No).
     extraOn: extra.size > 0 ? true : p ? false : null, extraYear: null, editing: !!p };
   scrollTo(0, 0); render();
 }
-function setupSteps(su) { return hasDepts(su.year) ? 4 : 3; }
-function setupStepNo(su) { return su.step === 1 ? 1 : su.step === 2 ? 2 : hasDepts(su.year) ? su.step : su.step - 1; }
+// Steps: 1 year → 2 department (years 3–4) → 5 group (years with groups) → 3 this term's subjects → 4 other years.
+const setupOrder = su => [1, ...(hasDepts(su.year) ? [2] : []), ...(hasGroups(su.year) ? [5] : []), 3, 4];
+const setupNext = su => { const o = setupOrder(su); return o[o.indexOf(su.step) + 1] || 4; };
+function setupSteps(su) { return setupOrder(su).length; }
+function setupStepNo(su) { return setupOrder(su).indexOf(su.step) + 1; }
 function checkRow(s, on, attr, showTerm = false) {
   return `<button class="check-row ${on ? 'on' : 'off'}" ${attr}="${s.id}" role="checkbox" aria-checked="${on}">
     <span class="box">${on ? '<i class="ti ti-check"></i>' : ''}</span>
@@ -1692,6 +1751,9 @@ function viewSetup() {
     <div class="choice-grid">${[1, 2, 3, 4].map(y => `<button class="choice ${su.year === y ? 'on' : ''}" data-su-year="${y}">${yearLabel(y)}</button>`).join('')}</div></div>`;
   if (su.step === 2) return `<div class="setup">${head(tr('qDept'))}
     <div class="choice-grid two">${DEPTS.map(d => `<button class="choice ${su.dept === d ? 'on' : ''}" data-su-dept="${d}"><b>${d}</b><small>${DEPT_NAMES[lang][d]}</small></button>`).join('')}</div></div>`;
+  if (su.step === 5) return `<div class="setup">${head(tr('qGroup'), tr('groupIntro'))}
+    <div class="choice-grid two">${yearGroups(su.year).map(g => `<button class="choice ${su.group === g ? 'on' : ''}" data-su-group="${g}">${tr('groupN', g)}</button>`).join('')}</div>
+    <button class="choice all-groups ${su.group === 'all' ? 'on' : ''}" data-su-group="all"><i class="ti ti-eye" aria-hidden="true"></i>${tr('allGroups')}<small>${tr('allGroupsHint')}</small></button></div>`;
   if (su.step === 3) {
     const list = defaultsFor(su.year, su.dept, su.term);
     const keep = su.keep || new Set(list.map(s => s.id));
@@ -1724,9 +1786,11 @@ function viewSetup() {
 function setupClick(t) {
   const su = state.setup; if (!su) return false;
   const y = t.closest('[data-su-year]');
-  if (y) { const v = +y.dataset.suYear; if (v !== su.year) { su.year = v; su.dept = hasDepts(v) ? su.dept : null; su.keep = null; } su.step = hasDepts(v) ? 2 : 3; scrollTo(0, 0); render(); return true; }
+  if (y) { const v = +y.dataset.suYear; if (v !== su.year) { su.year = v; su.dept = hasDepts(v) ? su.dept : null; su.keep = null; su.group = null; } su.step = setupNext(su); scrollTo(0, 0); render(); return true; }
   const d = t.closest('[data-su-dept]');
-  if (d) { if (d.dataset.suDept !== su.dept) { su.dept = d.dataset.suDept; su.keep = null; } su.step = 3; scrollTo(0, 0); render(); return true; }
+  if (d) { if (d.dataset.suDept !== su.dept) { su.dept = d.dataset.suDept; su.keep = null; } su.step = setupNext(su); scrollTo(0, 0); render(); return true; }
+  const gr = t.closest('[data-su-group]');
+  if (gr) { const v = gr.dataset.suGroup; su.group = v === 'all' ? 'all' : +v; su.step = setupNext(su); scrollTo(0, 0); render(); return true; }
   const k = t.closest('[data-su-keep]');
   if (k) {
     if (!su.keep) su.keep = new Set(defaultsFor(su.year, su.dept, su.term).map(s => s.id));
@@ -1740,7 +1804,7 @@ function setupClick(t) {
   if (x) { const id = x.dataset.suExtra; su.extra.has(id) ? su.extra.delete(id) : su.extra.add(id); render(); return true; }
   if (t.closest('#suBack')) {
     if (su.step === 1) state.setup = null;
-    else su.step = su.step === 3 ? (hasDepts(su.year) ? 2 : 1) : su.step - 1;
+    else { const o = setupOrder(su); su.step = o[Math.max(0, o.indexOf(su.step) - 1)]; }
     scrollTo(0, 0); render(); return true;
   }
   if (t.closest('#suDone')) {
@@ -1750,7 +1814,7 @@ function setupClick(t) {
     const own = new Set(defaults);
     const picked = [...defaults.filter(id => keep.has(id)), ...[...su.extra].filter(id => !own.has(id))];
     const wasNew = !profile;
-    saveProfile({ year: su.year, dept: hasDepts(su.year) ? su.dept : null, picked, known: defaults, term: su.term });
+    saveProfile({ year: su.year, dept: hasDepts(su.year) ? su.dept : null, group: hasGroups(su.year) ? su.group ?? 'all' : null, picked, known: defaults, term: su.term });
     state.setup = null; state.tab = 'home'; state.subjectId = null; scrollTo(0, 0); render();
     toast(tr('savedDevice'), 'ok');
     return true;
@@ -1769,8 +1833,14 @@ function addNewDefaults() {
 const newTermWaiting = () => profile && (profile.term || 1) !== settings.currentTerm && store.load('v2_term_skip', 0) !== settings.currentTerm;
 function profileBar() {
   if (!profile) return '';
-  const label = `${yearLabel(profile.year)}${profile.dept ? ' · ' + profile.dept : ''}`;
-  return `${newTermWaiting() ? `<div class="term-banner"><i class="ti ti-calendar-event"></i><span>${tr('newTermQ')}</span>
+  const g = hasGroups(profile.year) ? profile.group : null;
+  const label = `${yearLabel(profile.year)}${profile.dept ? ' · ' + profile.dept : ''}${g != null ? ' · ' + (g === 'all' ? tr('allGroupsShort') : tr('groupN', g)) : ''}`;
+  // Their year got groups after they set up: ask once, right here (until then they see every group).
+  const askGroup = hasGroups(profile.year) && profile.group == null ? `<div class="group-card">
+      <b>${tr('pickGroupTitle')}</b><span>${tr('pickGroupSub', yearLabel(profile.year))}</span>
+      <div class="gc-btns">${yearGroups(profile.year).map(x => `<button class="btn" data-pick-group="${x}">${tr('groupN', x)}</button>`).join('')}
+        <button class="btn" data-pick-group="all"><i class="ti ti-eye" aria-hidden="true"></i>${tr('allGroups')}</button></div></div>` : '';
+  return `${askGroup}${newTermWaiting() ? `<div class="term-banner"><i class="ti ti-calendar-event"></i><span>${tr('newTermQ')}</span>
       <button class="btn" id="termSkip">${tr('notNow')}</button><button class="btn primary" id="termUpdate">${tr('updateBtn')}</button></div>` : ''}
     <button class="profile-bar" id="editMine"><i class="ti ti-school"></i><span><b>${label}</b> · ${tr('nSubjects', mySubjects().length)}</span><span class="link">${tr('edit')}</span></button>`;
 }
@@ -2161,10 +2231,40 @@ function openAdminMenu() {
       ${canGeneral() ? `<button class="btn" id="newFinal" ${item}><i class="ti ti-upload"></i>${tr('uploadFinal')}</button>
       <button class="btn" data-go="subjects" data-editing="1" ${item}><i class="ti ti-layout-grid"></i>${tr('manageSubjects')}</button>` : ''}
       ${canGeneral() && !perm().legacy ? `<button class="btn" id="openAdmins" ${item}><i class="ti ti-users"></i>${tr('adminsTitle')}</button>` : ''}
+      ${!isOwner() ? '' : `<button class="btn" id="openGroups" ${item}><i class="ti ti-users-group"></i>${tr('groupsMenu')}</button>`}
       ${!isOwner() ? '' : `<button class="btn" id="termSwitch" ${item}><i class="ti ti-calendar-event"></i><span style="flex:1;text-align:start">${tr('currentTerm', tr('termN', settings.currentTerm))}</span><span class="link">${tr('switchTo', tr('termN', settings.currentTerm === 1 ? 2 : 1))}</span></button>`}
       <button class="btn danger" id="logout" ${item}><i class="ti ti-logout"></i>${tr('logOut')}</button>
     </div>`);
   root.querySelector('#logout').onclick = logout;
+}
+
+/* ---------- Groups per year (owner only) ---------- */
+function openGroups() {
+  const draft = {}; [1, 2, 3, 4].forEach(y => { draft[y] = yearGroups(y); });
+  const draw = (err = '') => {
+    const root = showModal(`<h2>${tr('groupsTitle')}</h2>
+      <p class="ph-hint" style="margin:-6px 0 14px">${tr('groupsHint')}</p>
+      ${[1, 2, 3, 4].map(y => `<div class="grp-year">
+        <div class="gy-head"><b>${yearLabel(y)}</b><span class="${draft[y].length ? 'on' : ''}">${draft[y].length ? tr('nGroups', draft[y].length) : tr('groupsOff')}</span></div>
+        <div class="grp-chips">${draft[y].map(g => `<button type="button" class="grp-chip on" data-grm="${y}:${g}" aria-label="${esc(tr('removeGroup', tr('groupN', g)))}">${tr('groupN', g)} <i class="ti ti-x" aria-hidden="true"></i></button>`).join('')}
+          ${draft[y].length < 9 ? `<button type="button" class="grp-chip add" data-gadd="${y}"><i class="ti ti-plus" aria-hidden="true"></i>${tr('addGroup')}</button>` : ''}</div></div>`).join('')}
+      ${err ? `<div class="err" style="margin:8px 0 0">${esc(err)}</div>` : ''}
+      <div class="actions" style="margin-top:18px"><span class="sp"></span><button class="btn" id="cancel">${tr('cancel')}</button><button class="btn primary" id="gsave">${tr('saveChanges')}</button></div>`);
+    root.querySelector('#cancel').onclick = closeModal;
+    root.querySelectorAll('[data-grm]').forEach(b => b.onclick = () => { const [y, g] = b.dataset.grm.split(':').map(Number); draft[y] = draft[y].filter(x => x !== g); draw(); });
+    root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => {
+      const y = +b.dataset.gadd; let n = 1; while (draft[y].includes(n)) n++;
+      draft[y] = [...draft[y], n].sort((a, c) => a - c); draw();
+    });
+    root.querySelector('#gsave').onclick = async () => {
+      const btn = root.querySelector('#gsave'); btn.disabled = true; btn.textContent = tr('saving');
+      const value = {}; [1, 2, 3, 4].forEach(y => { value[y] = draft[y]; });
+      try { await api.saveSetting('groups', JSON.stringify(value)); }
+      catch (e) { console.error(e); return draw(friendlyError(e)); }
+      settings.groups = value; closeModal(); render(); toast(tr('groupsSaved'), 'ok');
+    };
+  };
+  draw();
 }
 
 /* ---------- Admins screen (owner + year admins) ---------- */
@@ -2325,6 +2425,18 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
     pinned: !!item?.pinned,
     photos: (item?.photos || []).map(path => ({ path })),
     notify: true, // owner only, new posts only: off = post quietly
+    groups: [...(item?.groups || [])], // empty = everyone in the year
+  };
+  // Which year the post is for (from its subject, or the notice's year), to offer that year's groups.
+  const draftYear = () => draft.kind !== 'notice' || draft.subjectId ? subj(draft.subjectId)?.year : draft.year;
+  const groupsHTML = () => {
+    const gs = yearGroups(draftYear());
+    draft.groups = draft.groups.filter(g => gs.includes(g));
+    if (!gs.length) return '';
+    const sel = draft.groups.slice().sort((a, b) => a - b);
+    return `<label class="lbl">${tr('grpLabel')}</label>
+      <div class="grp-chips">${gs.map(g => `<button type="button" class="grp-chip ${sel.includes(g) ? 'on' : ''}" data-grp="${g}" aria-pressed="${sel.includes(g)}">G${g}</button>`).join('')}</div>
+      <div class="grp-hint ${sel.length ? 'some' : ''}">${sel.length ? tr('grpOnly', sel.map(g => tr('groupN', g)).join(', ')) : tr('grpAll')}</div>`;
   };
   const placeholders = { quiz: tr('phQuiz'), assignment: tr('phAssignment'), exam: tr('phExam'), notice: tr('phNotice') };
   const draw = () => {
@@ -2339,6 +2451,7 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
         ${subjectOptions(draft.subjectId)}
       </select>
       ${!ev && !draft.subjectId ? audienceHTML(draft) : ''}
+      ${groupsHTML()}
       <label class="lbl" for="ft">${tr('title')}</label>
       <input class="field" id="ft" dir="auto" value="${esc(draft.title)}" placeholder="${placeholders[draft.kind]}" maxlength="80">
       <div class="err" id="errT" hidden>${tr('enterTitle')}</div>
@@ -2384,6 +2497,11 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
       root.querySelector('.notify-row .nt-h').textContent = draft.notify ? tr('notifyOnHint') : tr('notifyOffHint');
     };
     bindPhotoPicker(root, draft.photos, 4, draw);
+    root.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => {
+      const g = +b.dataset.grp;
+      draft.groups = draft.groups.includes(g) ? draft.groups.filter(x => x !== g) : [...draft.groups, g];
+      draw();
+    });
     root.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
       draft.kind = b.dataset.kind;
       if ((isEvent(draft.kind) || !canGeneral()) && !draft.subjectId) draft.subjectId = firstAllowedSubject();
@@ -2425,12 +2543,14 @@ function openComposer(kind = 'quiz', item = null, forSubject = null) {
           }
           const row = { id, subjectId: draft.subjectId, type: draft.kind, title: draft.title, details: draft.text, due: new Date(`${draft.date}T${draft.time}`).toISOString(), endsAt, hadEnd: !!item?.endsAt && !!id,
             opensAt: draft.kind === 'assignment' ? new Date(`${draft.openDate}T00:00`).toISOString() : null, photos, hadPhotos: !!item?.photos?.length && !!id,
-            silent: !editing && isOwner() && !draft.notify };
+            silent: !editing && isOwner() && !draft.notify,
+            groups: draft.groups.slice().sort((a, b) => a - b), hadGroups: !!item?.groups?.length && !!id };
           const res = await api.saveEvent(row);
           saved = { ...row, id: res?.[0]?.id || id };
         } else {
           const row = { id, subjectId: draft.subjectId || null, title: draft.title, body: draft.text, pinned: draft.pinned, posted: id ? item?.posted : undefined, photos,
-            year: draft.year, dept: hasDepts(draft.year) ? draft.dept : null, silent: !editing && isOwner() && !draft.notify };
+            year: draft.year, dept: hasDepts(draft.year) ? draft.dept : null, silent: !editing && isOwner() && !draft.notify,
+            groups: draft.groups.slice().sort((a, b) => a - b), hadGroups: !!item?.groups?.length && !!id };
           const res = await api.saveNotice(row);
           saved = { ...row, id: res?.[0]?.id || id, posted: res?.[0]?.posted || row.posted || new Date().toISOString() };
         }
@@ -2709,6 +2829,7 @@ function openDetail(e) {
     ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>${tr('starts')}</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : tr('openNow')}</span></div>` : ''}
     <div class="kv"><span>${e.type === 'assignment' ? tr('due') : tr('when')}</span><span>${tr('dateAt', fullDate(e.due), fmtTime(e.due))}</span></div>
     <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
+    ${e.groups?.length ? `<div class="kv"><span>${tr('groupsKv')}</span><span>${e.groups.slice().sort((a, b) => a - b).map(g => tr('groupN', g)).join(', ')}</span></div>` : ''}
     ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
     ${e.photos?.length ? `<div class="kv"><span>${tr('files')}</span><div>${photosHTML(e.photos)}</div></div>` : ''}
     ${e.type === 'assignment' && !past ? `<button class="btn tick-btn ${isDone(e) ? 'on' : ''}" id="tickIt" style="margin-top:14px;width:100%"><i class="ti ti-${isDone(e) ? 'circle-check' : 'square'}" aria-hidden="true"></i>${isDone(e) ? tr('submittedTag') + ' · ' + tr('unmarkSubmitted') : tr('markSubmitted')}</button>` : ''}
@@ -2741,6 +2862,9 @@ document.addEventListener('click', e => {
   }
   if (t.closest('#termSwitch') && isOwner()) return switchTerm();
   if (t.closest('#openAdmins') && canGeneral()) return openAdmins();
+  if (t.closest('#openGroups') && isOwner()) return openGroups();
+  const pg = t.closest('[data-pick-group]');
+  if (pg && profile) { const v = pg.dataset.pickGroup; saveProfile({ ...profile, group: v === 'all' ? 'all' : +v }); render(); return toast(tr('savedDevice'), 'ok'); }
   const sy = t.closest('[data-sub-year]'); if (sy) { state.subYear = +sy.dataset.subYear; return render(); }
   const st = t.closest('[data-sub-term]'); if (st) { state.subTerm = +st.dataset.subTerm; return render(); }
   const go = t.closest('[data-go]');
