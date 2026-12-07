@@ -110,10 +110,23 @@
   .row.done { opacity: .6; }
   .row.done .tt { text-decoration: line-through; }
   .up-tag.done-tag { background: #16A34A; display: inline-flex; align-items: center; gap: 3px; }
-  .row .left.warn { background: rgba(245,158,11,.16); }
-  .row .left.warn b, .row .left.warn span { color: #F59E0B; }
-  .row .left.ok { background: rgba(34,197,94,.14); }
-  .row .left.ok b, .row .left.ok span { color: #22C55E; }
+  /* Assignments to submit: a red scale that gets stronger as the deadline gets closer */
+  .row .left.r1 { background: rgba(240,149,149,.14); }
+  .row .left.r1 b, .row .left.r1 span { color: #F09595; }
+  .row .left.r2 { background: rgba(226,75,74,.28); }
+  .row .left.r2 b, .row .left.r2 span { color: #FF8A89; }
+  .row .left.r3 { background: #E24B4A; }
+  .row .left.r3 b, .row .left.r3 span { color: #fff; }
+  .submit-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; }
+  .submit-now { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; background: #E24B4A; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+  .submit-now i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: subPulse 1.6s ease-in-out infinite; }
+  @keyframes subPulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .submit-now i { animation: none; } }
+  .submit-line .since { font-size: 12px; color: var(--muted); }
+  .sub-bar.r1 i { background: #F09595; }
+  .sub-bar.r2 i { background: #E24B4A; }
+  .sub-bar.r3 i { background: #C93B3A; }
+  .row.sub-row.last-day { box-shadow: inset 0 0 0 1.5px #E24B4A; background: rgba(226,75,74,.07); margin: 4px -10px; padding-left: 10px; padding-right: 10px; border-radius: 14px; border-bottom-color: transparent; }
   .sub-row { align-items: flex-start; transition: background .2s; }
   .sub-row .tick { width: 26px; height: 26px; flex-shrink: 0; margin-top: 2px; border-radius: 8px; border: 2px solid var(--muted); background: none; color: #fff;
     display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
@@ -929,9 +942,11 @@ const STR = {
     groupsHint: 'Students in a year with groups pick theirs during setup. A year with no groups skips that question.',
     groupsOff: 'No groups', nGroups: n => `${n} group${n === 1 ? '' : 's'}`, addGroup: 'Add group', removeGroup: g => `Remove ${g}`, groupsSaved: 'Groups saved',
     notifyToggle: 'Send a notification', notifyOnHint: 'Students who turned on reminders get an alert.', notifyOffHint: 'Posts quietly: no phone gets an alert.',
+    unitLeft: (u, n, last) => `${u} left${last ? '!' : ''}`,
     toSubmit: 'Assignments to submit', markSubmitted: 'Mark as submitted', submittedTag: 'Submitted', unmarkSubmitted: 'Undo',
     markedSubmitted: 'Marked as submitted', undo: 'Undo', doneCount: n => `${n} submitted`, showDone: 'Show', hideDone: 'Hide',
     nothingElseWeek: 'Nothing else due this week.', openedOn: d => `Opened ${d}`, dueOn: d => `Due ${d}`,
+    submitNow: 'Submit now', openSince: d => `Open since ${d}`,
     general: 'GENERAL', pinned: 'Pinned', isNew: 'New', photo: 'Photo',
     prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'This month', today: 'Today', tomorrow: 'Tomorrow',
     legendDue: 'Something due, colored by subject', legendExam: 'Mid day', nothingDay: 'Nothing on this day.',
@@ -1063,9 +1078,11 @@ const STR = {
     groupsHint: 'طلاب الفرقة اللي فيها جروبات بيختاروا جروبهم وهما بيظبطوا الموقع. الفرقة اللي مفيهاش جروبات مش هيتسألوا.',
     groupsOff: 'مفيش جروبات', nGroups: n => `${n} جروب`, addGroup: 'ضيف جروب', removeGroup: g => `شيل ${g}`, groupsSaved: 'اتحفظت الجروبات',
     notifyToggle: 'ابعت إشعار', notifyOnHint: 'اللي مفعّلين التذكيرات هيوصلهم إشعار.', notifyOffHint: 'هينزل بهدوء: مفيش موبايل هيوصله إشعار.',
+    unitLeft: (u, n, last) => `${u} ${n === '1' ? 'فاضل' : 'فاضلين'}${last ? '!' : ''}`,
     toSubmit: 'تسليمات مطلوبة', markSubmitted: 'علّم إنه اتسلّم', submittedTag: 'اتسلّم', unmarkSubmitted: 'تراجع',
     markedSubmitted: 'اتعلّم إنه اتسلّم', undo: 'تراجع', doneCount: n => `${n} اتسلّم`, showDone: 'اعرض', hideDone: 'اخفي',
     nothingElseWeek: 'مفيش حاجة تانية مطلوبة الأسبوع ده.', openedOn: d => `فتح ${d}`, dueOn: d => `آخر معاد ${d}`,
+    submitNow: 'سلّم دلوقتي', openSince: d => `مفتوح من ${d}`,
     general: 'عام', pinned: 'مثبّت', isNew: 'جديد', photo: 'صورة',
     prevMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', thisMonth: 'هذا الشهر', today: 'اليوم', tomorrow: 'غدًا',
     legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم ميد', nothingDay: 'لا يوجد شيء في هذا اليوم.',
@@ -1580,17 +1597,21 @@ function submitRow(e) {
   const s = subj(e.subjectId), c = col(s), done = isDone(e), just = submitJust === e.id;
   const due = new Date(e.due).getTime(), opened = e.opensAt ? new Date(e.opensAt).getTime() : null, left = due - Date.now();
   const pct = opened && due > opened ? Math.round(Math.min(100, Math.max(4, (Date.now() - opened) / (due - opened) * 100))) : null;
-  const tone = done ? '' : left < 86400000 * 2 ? 'hot' : left <= 86400000 * 3 ? 'warn' : 'ok';
-  return `<div class="row click sub-row ${done ? 'ticked' : ''} ${just ? 'just' : ''}" data-event="${e.id}" role="button" tabindex="0">
+  // Always red, never green: soft red (4+ days), stronger (2–3 days), solid red on the last day.
+  const dd = dayDiff(e.due), tone = done ? '' : dd <= 1 ? 'r3' : dd <= 3 ? 'r2' : 'r1';
+  // Always count in days here ("28 days left" feels closer than "4 weeks left"); hours/minutes on the last day.
+  const [ln, lu] = dd >= 14 ? [String(dd), unitWord('d', dd)] : leftParts(e.due);
+  return `<div class="row click sub-row ${done ? 'ticked' : ''} ${just ? 'just' : ''} ${tone === 'r3' ? 'last-day' : ''}" data-event="${e.id}" role="button" tabindex="0">
     <button class="tick ${done ? 'on' : ''}" data-tick="${e.id}" role="checkbox" aria-checked="${done}" aria-label="${esc(tr('markSubmitted'))}: ${esc(e.title)}">${done ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</button>
     <div class="body">
       <div class="m sub-m"><span class="d" style="background:${c}"></span><bdi>${esc(s.name)}</bdi></div>
       <div class="t">${groupTag(e)}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       ${done ? `<div class="sub-state">${tr('submittedTag')}</div>` : `
-      ${pct != null ? `<div class="sub-bar" aria-hidden="true"><i style="width:${pct}%;background:${c}"></i></div>` : ''}
-      <div class="sub-dates">${opened ? `<span>${tr('openedOn', fmtDate(e.opensAt))}</span>` : '<span></span>'}<span>${tr('dueOn', whenShort(e.due))}</span></div>`}
+      ${pct != null ? `<div class="sub-bar ${tone}" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}
+      <div class="submit-line"><span class="submit-now"><i></i>${tr('submitNow')}</span></div>
+      <div class="sub-dates"><span>${opened ? tr('openSince', fmtDate(e.opensAt)) : ''}</span><span>${tr('dueOn', whenShort(e.due))}</span></div>`}
     </div>
-    ${done ? '' : `<div class="left ${tone}">${leftBox(e.due)}</div>`}
+    ${done ? '' : `<div class="left ${tone}"><b>${ln}</b><span>${tr('unitLeft', lu, ln, tone === 'r3')}</span></div>`}
   </div>`;
 }
 let submitJust = null, submitJustTimer = null, showDone = false;
