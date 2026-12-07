@@ -138,6 +138,11 @@
   .toast.undo { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }
   .toast.undo button { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 4px; }
   .tick-btn.on { color: #22C55E; }
+  .empty-year { background: var(--card); border-radius: var(--radius); padding: 34px 22px; margin-top: 18px; text-align: center; }
+  .empty-year .ic { width: 56px; height: 56px; border-radius: 50%; background: var(--card-2); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .empty-year .ic i { font-size: 28px; color: var(--muted); }
+  .empty-year h2 { font-size: 19px; margin: 0 0 8px; }
+  .empty-year p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 auto; max-width: 320px; }
   .notify-row .nt-l { display: block; }
   .notify-row .nt-h { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 400; }
   .type-tag { font-weight: 600; }
@@ -871,6 +876,8 @@ const STR = {
     quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Mids',
     lastDay: 'Last day to submit', nextUp: 'Next up', comingUp: 'Coming up', heroOf: (a, b) => `Task ${a} of ${b}`, submitBy: d => `Deadline: ${d}`,
     nothingDueHero: 'Nothing due. Enjoy the break.',
+    emptyYearTitle: y => `${y} is empty for now`,
+    emptyYearBody: "Your year's admin hasn't posted any quizzes, assignments or announcements yet. They'll show up here as soon as they're added.",
     heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
     viewParts: parts => {
       const w = { details: () => 'details', link: n => n === 1 ? 'link' : `${n} links`, pdf: n => n === 1 ? 'PDF' : `${n} PDFs`, photo: n => n === 1 ? 'photo' : `${n} photos` };
@@ -997,6 +1004,8 @@ const STR = {
     quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الميدات',
     lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', comingUp: 'بعد كده', heroOf: (a, b) => `مهمة ${a} من ${b}`, submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
+    emptyYearTitle: y => `${y} لسه فاضية`,
+    emptyYearBody: 'أدمن الفرقة لسه منزّلش أي كويزات أو تسليمات أو إعلانات. أول ما يتضافوا هيظهروا هنا.',
     heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
     viewParts: parts => {
       const w = { details: () => 'التفاصيل', link: n => n === 1 ? 'الرابط' : `الروابط (${n})`, pdf: n => n === 1 ? 'ملف PDF' : `ملفات PDF (${n})`, photo: n => n === 1 ? 'الصورة' : `الصور (${n})` };
@@ -1840,6 +1849,13 @@ function viewHome() {
   const keep = heroItems.findIndex(e => e.id === heroId);
   const hero = next ? heroHTML(keep < 0 ? 0 : keep) : `<div class="hero empty">${tr('nothingDueHero')}</div>`;
 
+  // A year with nothing posted at all (no deadlines, past or upcoming, and no notices): say so plainly.
+  if (profile?.year && !liveEvents().length && !liveNotices().length) {
+    return header() + profileBar() + `<div class="empty-year">
+      <span class="ic"><i class="ti ti-inbox" aria-hidden="true"></i></span>
+      <h2>${tr('emptyYearTitle', yearLabel(profile.year))}</h2>
+      <p>${tr('emptyYearBody')}</p></div>` + feedbackButton();
+  }
   return header() + profileBar() + hero + liveCards + `
     <div class="pills">${mySubjects().map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
     ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${tr('finalsUp')}</b><span dir="auto">${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
