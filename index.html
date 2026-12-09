@@ -2695,7 +2695,7 @@ async function sharePicture(kind, x) {
     c.font = font; c.fillStyle = color; const r = isRtlText(t); c.direction = r ? 'rtl' : 'ltr';
     t = fit(t, maxW); const left = BX(tx, maxW); c.textAlign = r ? 'right' : 'left'; c.fillText(t, r ? left + maxW : left, ty);
   };
-  const center = (t, bx, ty, w, font, color) => { c.font = font; c.fillStyle = color; c.direction = 'ltr'; c.textAlign = 'center'; c.fillText(fit(t, w - 8), BX(bx, w) + w / 2, ty); };
+  const center = (t, bx, ty, w, font, color) => { c.font = font; c.fillStyle = color; c.direction = isRtlText(t) ? 'rtl' : 'ltr'; c.textAlign = 'center'; c.fillText(fit(t, w - 8), BX(bx, w) + w / 2, ty); };
   const wrap = (t, font, maxW, max) => {
     c.font = font; const out = [];
     for (const para of String(t || '').split(/\r?\n/).filter(l => l.trim())) {
@@ -2714,6 +2714,9 @@ async function sharePicture(kind, x) {
   const pdfs = (x.photos || []).filter(isPdf).length, pics = (x.photos || []).length - pdfs;
   const filesTxt = pdfs || pics ? tr('shareFiles', pdfs, pics) : '';
   const cx = 16, cw = W - 32, top = 66, inner = cw - 2 * P;
+  // An assignment that's still due looks like it does in "Assignments to submit": red scale, days left, Submit now.
+  const toSubmit = kind !== 'notice' && x.type === 'assignment' && new Date(x.due) > Date.now();
+  const dd = toSubmit ? dayDiff(x.due) : 0, tone = !toSubmit ? null : dd <= 1 ? 'r3' : dd <= 3 ? 'r2' : 'r1';
 
   // Header: logo (always left-to-right, like the app) and a type pill on the other side
   c.direction = 'ltr'; c.textAlign = 'left';
@@ -2733,16 +2736,35 @@ async function sharePicture(kind, x) {
     center(s?.code || '', cx + P, y + 42, 64, '800 16px Inter, sans-serif', sc);
     const ms = new Date(x.due) - Date.now(), hot = ms > 0 && ms < 2 * 86400000;
     const lbW = 86, lbX = cx + cw - P - lbW;
-    box(lbX, y + 2, lbW, 68, 16, hot ? 'rgba(255,107,107,.15)' : '#1F222A');
-    const [num, unit] = leftParts(x.due);
-    center(num, lbX, y + 37, lbW, F(800, 28), hot ? '#FF6B6B' : '#F1EFE8');
-    center(unit, lbX, y + 59, lbW, F(600, 13), hot ? '#FF6B6B' : '#8A8F9C');
+    const look = { r1: ['rgba(240,149,149,.14)', '#F09595', '#F09595'], r2: ['rgba(226,75,74,.28)', '#FF8A89', '#FF8A89'], r3: ['#E24B4A', '#fff', '#fff'] }[tone]
+      || (hot ? ['rgba(255,107,107,.15)', '#FF6B6B', '#FF6B6B'] : ['#1F222A', '#F1EFE8', '#8A8F9C']);
+    box(lbX, y + 2, lbW, 68, 16, look[0]);
+    let [num, unit] = toSubmit && dd >= 14 ? [String(dd), unitWord('d', dd)] : leftParts(x.due);
+    if (toSubmit) unit = tr('unitLeft', unit, num, tone === 'r3');
+    center(num, lbX, y + 37, lbW, F(800, 28), look[1]);
+    center(unit, lbX, y + 59, lbW, F(600, 13), look[2]);
     const tx = cx + P + 64 + 14, tw = lbX - 12 - tx;
     text(x.title, tx, y + 22, F(700, 19), '#F1EFE8', tw);
     const wT = text(TYPES[x.type], tx, y + 46, F(700, 15), pc, tw);
     text(' · ' + (s?.name || ''), tx + wT, y + 46, F(500, 15), '#8A8F9C', tw - wT);
-    text(`${fullDate(x.due)} · ${fmtTime(x.due)}`, tx, y + 69, F(600, 15), '#F1EFE8', tw);
+    const dueTxt = `${fullDate(x.due)} · ${fmtTime(x.due)}`;
+    text(toSubmit ? tr('dueOn', dueTxt) : dueTxt, tx, y + 69, F(600, 15), '#F1EFE8', tw);
     y += 74;
+    if (toSubmit && !notOpenYet(x)) {
+      // How much of the time has gone, then the "Submit now" tag.
+      const due = new Date(x.due).getTime(), opened = x.opensAt ? new Date(x.opensAt).getTime() : null;
+      if (opened && due > opened) {
+        const pct = Math.min(1, Math.max(.04, (Date.now() - opened) / (due - opened)));
+        y += 8; box(cx + P, y, inner, 7, 3.5, '#262A33'); box(cx + P, y, inner * pct, 7, 3.5, { r1: '#F09595', r2: '#E24B4A', r3: '#C93B3A' }[tone]); y += 7;
+      }
+      y += 12;
+      c.font = F(800, 13); const pillW = c.measureText(tr('submitNow')).width + 38;
+      box(cx + P, y, pillW, 28, 14, '#E24B4A');
+      c.beginPath(); c.arc(BX(cx + P + 12, 7) + 3.5, y + 14, 3.5, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+      text(tr('submitNow'), cx + P + 26, y + 19, F(800, 13), '#fff', pillW);
+      if (opened) text(tr('openSince', fmtDate(x.opensAt)), cx + P + pillW + 12, y + 19, F(500, 13), '#8A8F9C', inner - pillW - 12);
+      y += 30;
+    }
     const det = wrap(x.details, F(400, 15), inner, 3);
     if (det.length) { y += 6; for (const l of det) { y += 23; autoText(l, cx + P, y, F(400, 15), '#B4B8C2', inner); } y += 6; }
   } else {
@@ -2771,6 +2793,7 @@ async function sharePicture(kind, x) {
   c.globalCompositeOperation = 'source-over';
   c.direction = 'ltr'; c.textAlign = rtl ? 'left' : 'right'; c.font = '500 13px Inter, sans-serif'; c.fillStyle = '#8A8F9C';
   c.fillText(location.host || 'fcis-announcements.github.io', rtl ? 22 : W - 22, bottom + 30);
+  if (tone === 'r3') { rrPath(c, cx + 1, top + 1, cw - 2, bottom - top - 2, 19); c.strokeStyle = '#E24B4A'; c.lineWidth = 2; c.stroke(); }
   c.globalCompositeOperation = 'destination-over';
   c.fillStyle = '#0E0F13'; c.fillRect(0, 0, W, 1100);
   const H = bottom + 48, out = document.createElement('canvas'); out.width = W * S; out.height = H * S;
