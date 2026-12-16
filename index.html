@@ -151,6 +151,57 @@
   .toast.undo { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }
   .toast.undo button { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 4px; }
   .tick-btn.on { color: #22C55E; }
+  /* Practical-exam finder: same parts as setup, purple accent like the rest of the site */
+  .setup.prac .setup-top { gap: 10px; }
+  .pr-kick { font-size: 12px; color: var(--accent); font-weight: 600; }
+  .pr-row { display: flex; gap: 8px; align-items: stretch; }
+  .pr-row .field { margin: 0; flex: 1; min-width: 0; font-size: 17px; padding: 13px 14px; }
+  .pr-row .btn.primary { padding: 0 20px; font-weight: 700; flex-shrink: 0; }
+  .pr-row .btn:disabled { opacity: .6; }
+  .pr-msg { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 10px 2px 0; }
+  .pr-msg.bad { color: var(--danger); }
+  .pr-pick { display: grid; gap: 8px; margin-top: 12px; }
+  .pr-cand { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border: 1.5px solid transparent; border-radius: 14px; padding: 13px 14px; font-size: 16px; font-weight: 600; text-align: start; }
+  .pr-cand:hover { border-color: var(--accent); }
+  .pr-cand small { font-size: 12px; color: var(--muted); font-weight: 500; direction: ltr; white-space: nowrap; }
+  .pr-or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12px; margin: 26px 0 14px; }
+  .pr-or::before, .pr-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+  .pr-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .pr-nums .field { margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  .pr-nums .pr-wide { grid-column: 1 / -1; justify-content: center; padding: 12px; }
+  .pr-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pr-help { background: var(--card); border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.7; color: #D9DCE3; margin-top: 12px; }
+  .pr-note { font-size: 12px; color: var(--faint); line-height: 1.6; margin: 18px 2px 0; }
+  .pr-hi { font-size: 16px; color: var(--muted); margin: 0 0 4px; }
+  .pr-cards { display: grid; gap: 10px; margin-top: 16px; }
+  .pr-card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1.5px solid transparent; }
+  .pr-card.today { background: #2A2550; border-color: var(--accent); }
+  .pr-card.done { opacity: .5; }
+  .pr-ct { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pr-sub { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .pr-tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--card-2); color: var(--text); white-space: nowrap; }
+  .pr-tag.soon { background: rgba(143,136,240,.18); color: #C9C4FF; }
+  .pr-tag.today { background: var(--accent); color: #fff; }
+  .pr-day { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 2px; }
+  .pr-meta { font-size: 14px; color: #D9DCE3; }
+  .pr-meta.small { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pr-cd .cd { display: inline-block; margin-top: 10px; font-size: 22px; font-weight: 800; color: #C9C4FF; font-variant-numeric: tabular-nums; }
+  .pr-cd .cd small { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 4px 0 1px; }
+  .pr-gc { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; }
+  .pr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pr-acts .btn.primary { padding: 12px 18px; font-weight: 700; }
+  .pr-post { display: flex; align-items: center; gap: 12px; width: 100%; background: #1D1A38; color: #C9C4FF; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; text-align: start; border: 1.5px solid transparent; }
+  .pr-post.today { background: #2A2550; border-color: var(--accent); }
+  .pr-post .ic { width: 38px; height: 38px; border-radius: 12px; background: rgba(143,136,240,.18); display: grid; place-items: center; flex-shrink: 0; font-size: 20px; color: var(--accent); }
+  .pr-post .tx { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .pr-post .k { font-size: 11px; font-weight: 700; color: var(--accent); }
+  .pr-post b { font-size: 15px; color: #E4E1FF; }
+  .pr-post .s { font-size: 12px; }
+  .pr-post .pr-when { flex-shrink: 0; text-align: end; }
+  .pr-post .pr-when .cd { font-size: 15px; font-weight: 800; color: #E4E1FF; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pr-post .pr-when .cd small { font-size: 10px; color: #A9A3FF; margin: 0 2px 0 1px; }
+  .pr-post .pr-when b { font-size: 14px; color: #fff; background: var(--accent); padding: 5px 10px; border-radius: 999px; }
+  @media (max-width: 430px) { .pr-nums { grid-template-columns: 1fr; } }
   .empty-year { background: var(--card); border-radius: var(--radius); padding: 34px 22px; margin-top: 18px; text-align: center; }
   .empty-year .ic { width: 56px; height: 56px; border-radius: 50%; background: var(--card-2); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
   .empty-year .ic i { font-size: 28px; color: var(--muted); }
@@ -915,6 +966,27 @@ const STR = {
     quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Mids',
     lastDay: 'Last day to submit', nextUp: 'Next up', comingUp: 'Coming up', heroOf: (a, b) => `Task ${a} of ${b}`, submitBy: d => `Deadline: ${d}`,
     nothingDueHero: 'Nothing due. Enjoy the break.',
+    prKick: 'Year 1 · Practical exams', prTitle: 'When is your practical exam?',
+    prIntro: 'Physics 1 and Intro to CS. Type your name to see your day, lab and time.',
+    prNamePh: 'Your name in Arabic, at least 3 names', prNameLbl: 'Your name in Arabic', prFind: 'Find', prSearching: 'Searching…',
+    prThree: 'Type at least three names: yours, your father\'s and your grandfather\'s.',
+    prThreeBad: 'Type at least <b>three</b> names: yours, your father\'s and your grandfather\'s.',
+    prTypeName: 'Type your name in Arabic.', prNoMatch: 'No match. Check the spelling of your first three names, or use your number in the list below.',
+    prNoCrypto: 'Name search doesn\'t work on this browser. Use your number in the list below.',
+    prMany: n => `${n} students have this name. Which one is you? The numbers are the last 4 digits of the student ID.`,
+    prIdEnds: d => `ID …${d}`, prOr: 'or use your number in the list',
+    prPhyNum: 'Physics 1 list number', prIcsNum: 'Intro to CS list number', prEg: n => `e.g. ${n}`, prShowDays: 'Show my exam days',
+    prDiff: 'Your number is usually <b>different</b> in the two lists, so check each one.',
+    prBadNum: 'Type your number from the Physics 1 list, the Intro to CS list, or both.',
+    prSkip: 'Skip for now', prCant: 'I can\'t find myself', prNotY1: 'I\'m not in Year 1',
+    prHelp: '<b>Can\'t find yourself?</b> Look yourself up in the faculty\'s official lists for Physics 1 and Intro to CS (shared in your batch\'s group), then type your number from each list above. If you\'re not in a list, ask Student Affairs.',
+    prPrivacy: 'Your name stays on this phone. The site holds no list of names, only scrambled codes that can\'t be turned back into names.',
+    prOne: 'Here is your exam.', prTwo: 'Here are your two exams.', prPhy: 'Physics 1', prIcs: 'Intro to CS', prPractical: 'Practical exam',
+    prNum: (n, a, b) => `Number in the list: ${n} · group ${a}–${b}`, prGcal: 'Google Calendar', prAddCal: 'Add to calendar',
+    prNotMe: 'Not me? Search again', prOnlyOne: 'Only one subject found. Add your number from the other list if you take both.',
+    prOfficial: 'From the faculty\'s official timetable. If anything differs, the faculty\'s list is right. Your next exam stays pinned on Home until the exams end on 26 Dec.',
+    prDone: 'Done', prInDays: n => `In ${n} days`, prTodayStarts: t => `Today · from ${t}`, prTodayNow: t => `Today · until ${t}`,
+    prPostNext: 'Your next practical exam', prPostToday: 'Today: your practical exam', prThen: (s, d) => `Then ${s}: ${d}`,
     emptyYearTitle: y => `${y} is empty for now`,
     emptyYearBody: "Your year's admin hasn't posted any quizzes, assignments or announcements yet. They'll show up here as soon as they're added.",
     heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
@@ -1052,6 +1124,27 @@ const STR = {
     quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الميدات',
     lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', comingUp: 'بعد كده', heroOf: (a, b) => `مهمة ${a} من ${b}`, submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
+    prKick: 'الفرقة الأولى · الامتحانات العملي', prTitle: 'امتحانك العملي إمتى؟',
+    prIntro: 'فيزياء ١ ومقدمة علوم الحاسب. اكتب اسمك عشان تعرف يومك والمعمل والميعاد.',
+    prNamePh: 'اكتب اسمك الثلاثي على الأقل', prNameLbl: 'اسمك بالعربي', prFind: 'دوّر', prSearching: 'بندوّر…',
+    prThree: 'اكتب تلات أسامي على الأقل: اسمك واسم والدك واسم جدك.',
+    prThreeBad: 'اكتب <b>تلات</b> أسامي على الأقل: اسمك واسم والدك واسم جدك.',
+    prTypeName: 'اكتب اسمك بالعربي.', prNoMatch: 'مفيش نتيجة. راجع كتابة أول تلات أسامي، أو استخدم رقمك في الكشف تحت.',
+    prNoCrypto: 'البحث بالاسم مش شغال على المتصفح ده. استخدم رقمك في الكشف تحت.',
+    prMany: n => `فيه ${n} طلاب بنفس الاسم. إنت مين فيهم؟ الأرقام دي آخر ٤ أرقام من الرقم الجامعي.`,
+    prIdEnds: d => `ID …${d}`, prOr: 'أو استخدم رقمك في الكشف',
+    prPhyNum: 'رقمك في كشف فيزياء ١', prIcsNum: 'رقمك في كشف مقدمة علوم الحاسب', prEg: n => `مثلاً ${n}`, prShowDays: 'اعرض أيام امتحاناتي',
+    prDiff: 'رقمك غالباً <b>مختلف</b> في الكشفين، فبص في كل واحد.',
+    prBadNum: 'اكتب رقمك من كشف فيزياء ١ أو كشف مقدمة علوم الحاسب أو الاتنين.',
+    prSkip: 'بعدين', prCant: 'مش لاقي اسمي', prNotY1: 'أنا مش في الفرقة الأولى',
+    prHelp: '<b>مش لاقي اسمك؟</b> دوّر على نفسك في الكشوف الرسمية بتاعة الكلية لفيزياء ١ ومقدمة علوم الحاسب (اللي اتبعتت في جروب الدفعة)، واكتب رقمك من كل كشف فوق. لو مش موجود في كشف، اسأل شئون الطلاب.',
+    prPrivacy: 'اسمك بيفضل على الموبايل ده. الموقع مفيهوش أي قايمة أسامي، فيه بس أكواد متلخبطة مينفعش ترجع أسامي.',
+    prOne: 'ده امتحانك.', prTwo: 'دول امتحاناتك الاتنين.', prPhy: 'فيزياء ١', prIcs: 'مقدمة علوم الحاسب', prPractical: 'امتحان عملي',
+    prNum: (n, a, b) => `رقمك في الكشف: ${n} · مجموعة ${a}–${b}`, prGcal: 'تقويم جوجل', prAddCal: 'ضيفهم للتقويم',
+    prNotMe: 'مش أنا؟ دوّر تاني', prOnlyOne: 'لقينا مادة واحدة بس. ضيف رقمك من الكشف التاني لو بتمتحن الاتنين.',
+    prOfficial: 'من الجدول الرسمي للكلية. لو فيه أي اختلاف، كشف الكلية هو الصح. امتحانك الجاي هيفضل متثبت في الرئيسية لحد ما الامتحانات تخلص ٢٦ ديسمبر.',
+    prDone: 'خلص', prInDays: n => `بعد ${n} أيام`, prTodayStarts: t => `النهارده · من ${t}`, prTodayNow: t => `النهارده · لحد ${t}`,
+    prPostNext: 'امتحانك العملي الجاي', prPostToday: 'النهارده امتحانك العملي', prThen: (s, d) => `بعده ${s}: ${d}`,
     emptyYearTitle: y => `${y} لسه فاضية`,
     emptyYearBody: 'أدمن الفرقة لسه منزّلش أي كويزات أو تسليمات أو إعلانات. أول ما يتضافوا هيظهروا هنا.',
     heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
@@ -1838,6 +1931,7 @@ function setupClick(t) {
     saveProfile({ year: su.year, dept: hasDepts(su.year) ? su.dept : null, group: hasGroups(su.year) ? su.group ?? 'all' : null, picked, known: defaults, term: su.term });
     state.setup = null; state.tab = 'home'; state.subjectId = null; scrollTo(0, 0); render();
     toast(tr('savedDevice'), 'ok');
+    prMaybeOpen();
     return true;
   }
   return false;
@@ -1942,12 +2036,12 @@ function viewHome() {
 
   // A year with nothing posted at all (no deadlines, past or upcoming, and no notices): say so plainly.
   if (profile?.year && !liveEvents().length && !liveNotices().length) {
-    return header() + profileBar() + `<div class="empty-year">
+    return header() + profileBar() + prPost() + `<div class="empty-year">
       <span class="ic"><i class="ti ti-inbox" aria-hidden="true"></i></span>
       <h2>${tr('emptyYearTitle', yearLabel(profile.year))}</h2>
       <p>${tr('emptyYearBody')}</p></div>` + feedbackButton();
   }
-  return header() + profileBar() + hero + liveCards + `
+  return header() + profileBar() + prPost() + hero + liveCards + `
     <div class="pills">${mySubjects().map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
     ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${tr('finalsUp')}</b><span dir="auto">${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
     ${showInstallCard() ? `<button class="remind-card install-card" id="installCard">
@@ -2014,7 +2108,7 @@ function viewNotices() {
   // Old "whole class" notices have no year yet: only admins see them, so they can give each one a year.
   const noYear = isOwner() ? notices.filter(n => !n.subjectId && !n.year).sort((a, b) => new Date(b.posted) - new Date(a.posted)) : [];
   const shown = list.filter(n => !noYear.includes(n));
-  return header(tr('notices'))
+  return header(tr('notices')) + prPost()
     + (noYear.length ? `<div class="section" style="margin-top:0;color:var(--danger)">${tr('unassignedTitle')}</div>${noYear.map(n => noticeCard(n)).join('')}<div class="section">${tr('notices')}</div>` : '')
     + (shown.length ? shown.map(n => noticeCard(n)).join('') : `<div class="empty">${tr('noNotices')}</div>`);
 }
@@ -2092,6 +2186,13 @@ function render() {
   if (!profile && !state.setup) return startSetup();
   if (state.setup) {
     app.innerHTML = viewSetup();
+    document.getElementById('tabs').innerHTML = '';
+    document.getElementById('fab')?.remove();
+    return;
+  }
+  // Practical-exam finder: full screen, like setup
+  if (state.prac) {
+    app.innerHTML = viewPrac();
     document.getElementById('tabs').innerHTML = '';
     document.getElementById('fab')?.remove();
     return;
@@ -2844,11 +2945,18 @@ function openShareSheet(kind, text, file) {
   if (canCopyPic) root.querySelector('#cpPic').onclick = () => done(navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]));
   root.querySelector('#cpText').onclick = () => done(navigator.clipboard.writeText(text));
 }
-// Opening a shared link (…/?e=<id> or …/?n=<id>) shows that post.
+// Opening a shared link (…/?e=<id>, …/?n=<id>, or …/?practical=1) shows that post or finder.
 function openFromLink() {
-  const q = new URLSearchParams(location.search), e = q.get('e'), n = q.get('n');
-  if (!e && !n) return;
+  const q = new URLSearchParams(location.search), e = q.get('e'), n = q.get('n'), pr = q.get('practical');
+  if (!e && !n && !pr) return;
   history.replaceState(null, '', location.pathname + location.hash);
+  if (pr && prOn()) {
+    if (!state.setup) {
+      state.prac = { view: prGet().found ? 'result' : 'search' };
+      scrollTo(0, 0); render();
+    }
+    return;
+  }
   if (state.loadError) return;
   if (e) {
     const item = events.find(x => String(x.id) === e);
@@ -2894,6 +3002,7 @@ document.addEventListener('click', e => {
   if (more) { const id = more.dataset.more; expandedNotices.has(id) ? expandedNotices.delete(id) : expandedNotices.add(id); return render(); }
   if (t.closest('#langBtn')) return setLang(isRTL() ? 'en' : 'ar');
   if (state.setup && !t.closest('#modalRoot') && setupClick(t)) return;
+  if (prClick(t)) return;
   if (t.closest('#editMine')) return startSetup();
   if (t.closest('#termUpdate')) return startSetup({ newTerm: true });
   if (t.closest('#termSkip')) { store.save('v2_term_skip', settings.currentTerm); return render(); }
@@ -2952,6 +3061,218 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches?.('[role="button"]')) e.target.click();
 });
 
+/* ---------- "When is my practical exam?" (Year 1, 19–26 Dec 2026) ----------
+   A full-screen step (like setup) asks Year 1 students for their name, or their number in each list, until they
+   find their exam. After that, their next exam shows as a pinned card on Home and Notices until the exams end.
+   Privacy: practicals-data.js holds NO readable names, IDs or list numbers. Each entry is found with a slow
+   one-way code made from the student's first three names (PBKDF2-SHA256, 200,000 rounds), and its contents are
+   encrypted with a key made the same way (AES-GCM). The file is only downloaded when someone searches. */
+const PR_END = Date.UTC(2026, 11, 26, 16, 0);   // 26 Dec 2026, 6 pm Cairo: the whole feature disappears
+const PR_T = {
+  ics: { max: 1508, rows: [
+    [1,180,'2026-12-23','CIS Lab 7'], [181,360,'2026-12-24','CIS Lab 7'], [361,540,'2026-12-19','CIS Lab 7'],
+    [541,720,'2026-12-20','CIS Lab 7'], [721,900,'2026-12-26','CIS Lab 6'], [901,1080,'2026-12-21','CIS Lab 7'],
+    [1081,1260,'2026-12-22','CIS Lab 6'], [1261,1440,'2026-12-19','CIS Lab 6'], [1441,1508,'2026-12-20','CIS Lab 6'] ] },
+  phy: { max: 1512, rows: [
+    [1,180,'2026-12-19','Physics Lab Genedy'], [181,360,'2026-12-20','Physics Lab Genedy'], [361,540,'2026-12-21','Physics Lab Genedy'],
+    [541,720,'2026-12-24','Physics Lab Genedy'], [721,900,'2026-12-23','Physics Lab Genedy'], [901,1080,'2026-12-26','Physics Lab Genedy'],
+    [1081,1260,'2026-12-19','CIS Lab 1'], [1261,1440,'2026-12-21','CIS Lab 1'], [1441,1512,'2026-12-22','CIS Lab 1'] ] }
+};
+const prOn = () => Date.now() < PR_END;
+function prSlot(subj, n) {
+  const r = PR_T[subj].rows.find(r => n >= r[0] && n <= r[1]);
+  if (!r) return null;
+  const [y, m, d] = r[2].split('-').map(Number);
+  return { subj, n, from: r[0], to: r[1], date: r[2], lab: r[3],
+    start: new Date(Date.UTC(y, m - 1, d, 7, 0)).toISOString(), end: new Date(Date.UTC(y, m - 1, d, 16, 0)).toISOString() };  // 9 am – 6 pm Cairo
+}
+/*NORM-START*/
+const PR_ALIAS = { 'ابرهيم': 'ابراهيم', 'يحي': 'يحيي', 'يحيا': 'يحيي' };
+function normWords(s) {
+  s = String(s || '').replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
+    .replace(/[^ء-ي\s]/g, ' ')
+    .replace(/([ء-ي])عبد/g, '$1 عبد');                                   // "عمارعبد" (missing space in a list) → "عمار عبد"
+  const w = s.split(/\s+/).filter(Boolean), out = [];
+  for (let i = 0; i < w.length; i++) {
+    let x = w[i];
+    if ((x === 'عبد' || x === 'ابو') && i + 1 < w.length) x = x + w[++i];            // عبد ال… / ابو … with or without a space
+    if (out.length && (x.length === 1 || x === 'الله' || x === 'بالله' || x === 'الدين')) { out[out.length - 1] += x; continue; }
+    out.push(PR_ALIAS[x] || x);
+  }
+  return out;
+}
+function nameKey(words) { return words.slice(0, 3).join(' '); }
+/*NORM-END*/
+const prGet = () => store.load('v2_pract', {});
+const prSet = v => store.save('v2_pract', v);
+function prSlots() {
+  const s = prGet(), out = [];
+  if (s.phy) { const x = prSlot('phy', s.phy); if (x) out.push(x); }
+  if (s.ics) { const x = prSlot('ics', s.ics); if (x) out.push(x); }
+  return out.sort((a, b) => a.start.localeCompare(b.start));
+}
+let prDataP = null;
+function prLoadData() {
+  if (window.PRAC_DATA) return Promise.resolve();
+  return prDataP || (prDataP = new Promise((ok, bad) => {
+    const s = document.createElement('script'); s.src = 'practicals-data.js'; s.onload = ok; s.onerror = () => { prDataP = null; bad(); };
+    document.head.appendChild(s);
+  }));
+}
+async function prLookup(key) {
+  if (!window.crypto?.subtle) return null;
+  await prLoadData();
+  const D = window.PRAC_DATA; if (!D) return null;
+  const enc = new TextEncoder(), b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', enc.encode(key), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(D.salt), iterations: D.iter }, base, 384));
+  const row = D.rows[Array.from(bits.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('')];
+  if (!row) return [];
+  const k = await crypto.subtle.importKey('raw', bits.slice(16, 48), 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(row[0]) }, k, b64(row[1]));
+  return JSON.parse(new TextDecoder().decode(plain)).map(r => ({ name: r[0], d: r[1], phy: r[2], ics: r[3] }));
+}
+// "Today" / "Tomorrow" / "In 5 days" / "Done", in Cairo days
+function prWhen(x) {
+  const now = Date.now(), day = t => new Date(t + 2 * 3600e3).toISOString().slice(0, 10), today = day(now);
+  if (now >= new Date(x.end)) return { tag: 'done', text: tr('prDone') };
+  if (x.date === today) return { tag: 'today', text: now < new Date(x.start) ? tr('prTodayStarts', fmtTime(x.start)) : tr('prTodayNow', fmtTime(x.end)) };
+  const days = Math.round((Date.parse(x.date) - Date.parse(today)) / 864e5);
+  return { tag: days <= 1 ? 'soon' : 'later', text: days === 1 ? tr('tomorrow') : tr('prInDays', days) };
+}
+const prSubj = k => k === 'phy' ? tr('prPhy') : tr('prIcs');
+const prHours = x => `${fmtTime(x.start)} – ${fmtTime(x.end)}`;
+function prMaybeOpen() {
+  const s = prGet();
+  if (!prOn() || state.setup || state.prac || profile?.year !== 1 || s.found || s.notY1) return;
+  if (sessionStorage.getItem('v2_pract_skip') === '1') return;
+  state.prac = { view: 'search' }; scrollTo(0, 0); render();
+}
+function prClose(skip) {
+  if (skip) try { sessionStorage.setItem('v2_pract_skip', '1'); } catch {}
+  state.prac = null; scrollTo(0, 0); render();
+}
+function viewPrac() {
+  const p = state.prac;
+  if (p.view === 'result') {
+    const s = prGet(), sl = prSlots();
+    return `<div class="setup prac">
+      <div class="setup-top"><span class="pr-kick">${tr('prKick')}</span><button class="btn primary" id="prDone">${tr('done')}</button></div>
+      ${s.first ? `<p class="pr-hi" dir="rtl">أهلاً ${esc(s.first)}</p>` : ''}
+      <h1 class="setup-h">${sl.length === 2 ? tr('prTwo') : tr('prOne')}</h1>
+      <div class="pr-cards">${sl.map(x => { const w = prWhen(x); return `<div class="pr-card ${w.tag}">
+        <div class="pr-ct"><span class="pr-sub">${prSubj(x.subj)}</span><span class="pr-tag ${w.tag}">${w.text}</span></div>
+        <div class="pr-day">${fullDate(x.start)}</div>
+        <div class="pr-meta"><b><bdi>${esc(x.lab)}</bdi></b> · ${prHours(x)}</div>
+        <div class="pr-meta small">${tr('prNum', x.n, x.from, x.to)}</div>
+        ${w.tag !== 'done' ? `<div class="pr-cd"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span></div>
+        <a class="link pr-gc" href="${prGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a>` : ''}
+      </div>`; }).join('')}</div>
+      ${sl.length < 2 ? `<p class="pr-msg">${tr('prOnlyOne')}</p>` : ''}
+      <div class="pr-acts"><button class="btn primary" id="prIcs"><i class="ti ti-calendar-plus"></i>${tr('prAddCal')}</button>
+        <button class="btn" id="prAgain">${tr('prNotMe')}</button></div>
+      <p class="pr-note">${tr('prOfficial')}</p>
+    </div>`;
+  }
+  return `<div class="setup prac">
+    <div class="setup-top"><button class="btn" id="prSkip">${tr('prSkip')}</button><span class="pr-kick">${tr('prKick')}</span></div>
+    <h1 class="setup-h">${tr('prTitle')}</h1>
+    <p class="setup-sub">${tr('prIntro')}</p>
+    <form class="pr-row" id="prNameF" autocomplete="off">
+      <input class="field" id="prName" dir="rtl" lang="ar" placeholder="${tr('prNamePh')}" aria-label="${tr('prNameLbl')}" value="${esc(p.typed || '')}">
+      <button class="btn primary" id="prGo">${tr('prFind')}</button>
+    </form>
+    <p class="pr-msg ${p.err ? 'bad' : ''}" aria-live="polite">${p.msg || tr('prThree')}</p>
+    ${p.list ? `<div class="pr-pick">${p.list.map((r, i) => `<button class="pr-cand" data-pr-pick="${i}"><span dir="rtl">${esc(r.name)}</span><small>${tr('prIdEnds', r.d)}</small></button>`).join('')}</div>` : ''}
+    <div class="pr-or"><span>${tr('prOr')}</span></div>
+    <form class="pr-nums" id="prNumF" autocomplete="off">
+      <div><label class="lbl" for="prNP">${tr('prPhyNum')}</label><input class="field" id="prNP" inputmode="numeric" maxlength="4" placeholder="${tr('prEg', 412)}"></div>
+      <div><label class="lbl" for="prNC">${tr('prIcsNum')}</label><input class="field" id="prNC" inputmode="numeric" maxlength="4" placeholder="${tr('prEg', 1093)}"></div>
+      <button class="btn pr-wide">${tr('prShowDays')}</button>
+    </form>
+    <p class="pr-msg ${p.nerr ? 'bad' : ''}">${p.nmsg || tr('prDiff')}</p>
+    <div class="pr-links"><button class="link" id="prCant">${tr('prCant')}</button><button class="link" id="prNotY1">${tr('prNotY1')}</button></div>
+    ${p.help ? `<div class="pr-help">${tr('prHelp')}</div>` : ''}
+    <p class="pr-note">${tr('prPrivacy')}</p>
+  </div>`;
+}
+function prSave(r) {
+  const s = prGet();
+  Object.assign(s, { found: 1, phy: r.phy || 0, ics: r.ics || 0, first: r.name ? r.name.split(' ')[0] : '' });
+  prSet(s); state.prac = { view: 'result' }; scrollTo(0, 0); render();
+}
+async function prSearch() {
+  const typed = document.getElementById('prName')?.value || '', words = normWords(typed);
+  const p = state.prac = { view: 'search', typed };
+  if (!words.length) { p.msg = tr('prTypeName'); p.err = 1; return render(); }
+  const btn = document.getElementById('prGo'); if (btn) { btn.disabled = true; btn.textContent = tr('prSearching'); }
+  let found = null;
+  try { found = await prLookup(nameKey(words)); } catch (e) { console.warn(e); found = null; }
+  if (state.prac !== p) return;
+  if (found === null) { p.msg = tr('prNoCrypto'); p.err = 1; return render(); }
+  if (!found.length) { p.msg = words.length < 3 ? tr('prThreeBad') : tr('prNoMatch'); p.err = 1; return render(); }
+  let list = found;
+  if (words.length > 3) { const f = found.filter(r => normWords(r.name).slice(0, words.length).join(' ') === words.join(' ')); if (f.length) list = f; }
+  if (list.length === 1) return prSave(list[0]);
+  p.list = list; p.msg = tr('prMany', list.length); render();
+}
+function prNumbers() {
+  const num = id => parseInt(String(document.getElementById(id)?.value || '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632), 10);
+  const ph = num('prNP'), ic = num('prNC');
+  const okP = ph >= 1 && ph <= PR_T.phy.max, okC = ic >= 1 && ic <= PR_T.ics.max;
+  if (!okP && !okC) { Object.assign(state.prac, { nmsg: tr('prBadNum'), nerr: 1 }); return render(); }
+  prSave({ name: '', phy: okP ? ph : 0, ics: okC ? ic : 0 });
+}
+const prIcsTime = t => new Date(t).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+function prGcal(x) {
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(prSubj(x.subj) + ' · ' + tr('prPractical')) +
+    '&dates=' + prIcsTime(x.start) + '/' + prIcsTime(x.end) + '&location=' + encodeURIComponent(x.lab + ', FCIS Ain Shams') +
+    '&details=' + encodeURIComponent(tr('prNum', x.n, x.from, x.to));
+}
+function prIcsFile() {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FCIS Announcements//Practicals//EN', 'CALSCALE:GREGORIAN'];
+  prSlots().filter(x => Date.now() < new Date(x.end)).forEach(x => L.push('BEGIN:VEVENT',
+    `UID:fcis-${x.subj}-${x.date}-${x.n}@fcis-announcements.github.io`, 'DTSTAMP:' + prIcsTime(Date.now()),
+    'DTSTART:' + prIcsTime(x.start), 'DTEND:' + prIcsTime(x.end), `SUMMARY:${prSubj(x.subj)} · ${tr('prPractical')}`,
+    `LOCATION:${x.lab}\\, FCIS Ain Shams`, 'DESCRIPTION:' + tr('prNum', x.n, x.from, x.to),
+    'BEGIN:VALARM', 'TRIGGER:-PT12H', 'ACTION:DISPLAY', 'DESCRIPTION:' + tr('prPractical'), 'END:VALARM', 'END:VEVENT'));
+  L.push('END:VCALENDAR');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' }));
+  a.download = 'fcis-practical-exams.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
+// Pinned card on Home and Notices: the next exam, then the other one. Gone after both exams (or 26 Dec).
+function prPost() {
+  if (!prOn() || profile?.year !== 1 || !prGet().found) return '';
+  const sl = prSlots().filter(x => Date.now() < new Date(x.end)); if (!sl.length) return '';
+  const x = sl[0], w = prWhen(x), o = sl[1];
+  return `<button class="pr-post ${w.tag === 'today' ? 'today' : ''}" id="prOpen">
+    <span class="ic"><i class="ti ti-flask" aria-hidden="true"></i></span>
+    <span class="tx"><span class="k">${w.tag === 'today' ? tr('prPostToday') : tr('prPostNext')}</span>
+      <b>${prSubj(x.subj)} · ${fmtDate(x.start)}</b>
+      <span class="s"><bdi>${esc(x.lab)}</bdi> · ${prHours(x)}</span>
+      ${o ? `<span class="s">${tr('prThen', prSubj(o.subj), fmtDate(o.start))}</span>` : ''}</span>
+    <span class="pr-when">${w.tag === 'today' ? `<b>${tr('today')}</b>` : `<span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>`}</span>
+  </button>`;
+}
+function prClick(t) {
+  if (t.closest('#prOpen')) { state.prac = { view: 'result' }; scrollTo(0, 0); render(); return true; }
+  if (!state.prac) return false;
+  if (t.closest('#prSkip')) { prClose(true); return true; }
+  if (t.closest('#prDone')) { prClose(false); return true; }
+  if (t.closest('#prNotY1')) { const s = prGet(); s.notY1 = 1; prSet(s); prClose(false); return true; }
+  if (t.closest('#prCant')) { state.prac.help = !state.prac.help; render(); return true; }
+  if (t.closest('#prIcs')) { prIcsFile(); return true; }
+  if (t.closest('#prAgain')) { const s = prGet(); delete s.found; delete s.phy; delete s.ics; delete s.first; prSet(s); state.prac = { view: 'search' }; render(); return true; }
+  const pk = t.closest('[data-pr-pick]'); if (pk) { prSave(state.prac.list[+pk.dataset.prPick]); return true; }
+  return false;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id === 'prNameF') { e.preventDefault(); prSearch(); }
+  if (e.target.id === 'prNumF') { e.preventDefault(); prNumbers(); }
+});
+
 /* ---------- Start ---------- */
 (async function start() {
   render();
@@ -2962,6 +3283,7 @@ document.addEventListener('keydown', e => {
   state.perm = who ? await api.myPerms().catch(() => NOPERM) : null;
   render();
   openFromLink();
+  prMaybeOpen();
   // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
   if (pushSupported && remindPrefs.on && Notification.permission === 'granted' && LIVE && sb && CFG.vapidPublicKey) {
     pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
