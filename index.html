@@ -172,24 +172,26 @@
   .pr-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
   .pr-help { background: var(--card); border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.7; color: #D9DCE3; margin-top: 12px; }
   .pr-note { font-size: 12px; color: var(--faint); line-height: 1.6; margin: 18px 2px 0; }
-  .pr-hi { font-size: 16px; color: var(--muted); margin: 0 0 4px; }
-  .pr-cards { display: grid; gap: 10px; margin-top: 16px; }
-  .pr-card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1.5px solid transparent; }
+  .pr-hi { font-size: 20px; font-weight: 700; color: var(--text); margin: 4px 0 6px; line-height: 1.4; }
+  .setup.prac .setup-h { font-size: 22px; margin-bottom: 4px; }
+  .pr-cards { display: grid; gap: 8px; margin-top: 10px; }
+  .pr-card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; border: 1.5px solid transparent; }
   .pr-card.today { background: #2A2550; border-color: var(--accent); }
   .pr-card.done { opacity: .5; }
   .pr-ct { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .pr-sub { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .pr-tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--card-2); color: var(--text); white-space: nowrap; }
+  .pr-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--text); white-space: nowrap; }
   .pr-tag.soon { background: rgba(143,136,240,.18); color: #C9C4FF; }
   .pr-tag.today { background: var(--accent); color: #fff; }
-  .pr-day { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 2px; }
-  .pr-meta { font-size: 14px; color: #D9DCE3; }
+  .pr-day { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 2px; }
+  .pr-meta { font-size: 13px; color: #D9DCE3; }
   .pr-meta.small { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .pr-cd .cd { display: inline-block; margin-top: 10px; font-size: 22px; font-weight: 800; color: #C9C4FF; font-variant-numeric: tabular-nums; }
-  .pr-cd .cd small { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 4px 0 1px; }
-  .pr-gc { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; }
-  .pr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .pr-acts .btn.primary { padding: 12px 18px; font-weight: 700; }
+  .pr-cd .cd { display: inline-block; margin-top: 6px; font-size: 18px; font-weight: 800; color: #C9C4FF; font-variant-numeric: tabular-nums; }
+  .pr-cd .cd small { font-size: 11px; font-weight: 700; color: var(--muted); margin: 0 4px 0 1px; }
+  .pr-gc { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 13px; }
+  .pr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .pr-acts .btn.primary { padding: 12px 22px; font-weight: 700; }
+  .su-sub-h { font-size: 16px; font-weight: 700; margin: 22px 0 10px; color: var(--text); }
   .pr-post { display: flex; align-items: center; gap: 12px; width: 100%; background: #1D1A38; color: #C9C4FF; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; text-align: start; border: 1.5px solid transparent; }
   .pr-post.today { background: #2A2550; border-color: var(--accent); }
   .pr-post .ic { width: 38px; height: 38px; border-radius: 12px; background: rgba(143,136,240,.18); display: grid; place-items: center; flex-shrink: 0; font-size: 20px; color: var(--accent); }
@@ -1104,8 +1106,8 @@ const STR = {
     setupIntro: 'See only your own subjects and announcements. Takes 30 seconds, no login, saved on this phone.',
     qYear: 'Which year are you in?', qDept: 'Your department', qSubjects: 'Your subjects this term',
     mySubjectsHint: x => `${x}. Untick any you've already passed.`, noSubjectsYet: 'No subjects added for this term yet.',
-    qExtraTitle: 'Anything from another year?', qExtra: 'Are you taking subjects from another year?',
-    extraHint: 'Pick the year, then tick the subjects you take.', continueBtn: 'Continue',
+    qExtraTitle: 'Any extra or dropped subjects?', qExtra: x => `All ${x} subjects are already included. Do you have any extra or dropped subjects?`,
+    extraHint: 'Untick any subject you dropped, or pick another year to add extra subjects.', continueBtn: 'Continue',
     setupDone: "You're all set", saved: 'Saved', savedDevice: 'Saved on this device', newSubjectAdded: x => `New subject added: ${x}`,
     newTermQ: 'New term: update your subjects?', updateBtn: 'Update', nSubjects: n => `${n} ${n === 1 ? 'subject' : 'subjects'}`,
     notTaking: 'Not taking this subject?', notTakingConfirm: x => `Remove "${x}" from your subjects? You can add it back from My subjects.`,
@@ -1262,8 +1264,8 @@ const STR = {
     setupIntro: 'شوف موادك وإعلاناتك بس. بتاخد 30 ثانية، من غير تسجيل دخول، وبتتحفظ على الموبايل ده.',
     qYear: 'إنت في أنهي سنة؟', qDept: 'قسمك', qSubjects: 'موادك الترم ده',
     mySubjectsHint: x => `${x}. شيل علامة أي مادة نجحت فيها قبل كده.`, noSubjectsYet: 'لسه مفيش مواد مضافة للترم ده.',
-    qExtraTitle: 'عندك مواد من سنة تانية؟', qExtra: 'بتدرس مواد من سنة تانية؟',
-    extraHint: 'اختار السنة، وبعدين علّم على المواد اللي بتدرسها.', continueBtn: 'متابعة',
+    qExtraTitle: 'عندك مواد زيادة أو مواد مش بتدرسها؟', qExtra: x => `كل مواد ${x} موجودة عندك بالفعل. عندك أي مواد زيادة أو مواد شايلها؟`,
+    extraHint: 'شيل علامة أي مادة مش بتدرسها، أو اختار سنة تانية عشان تضيف مواد زيادة.', continueBtn: 'متابعة',
     setupDone: 'كده تمام', saved: 'تم الحفظ', savedDevice: 'تم الحفظ على جهازك', newSubjectAdded: x => `تمت إضافة مادة جديدة: ${x}`,
     newTermQ: 'ترم جديد: تحدّث موادك؟', updateBtn: 'تحديث', nSubjects: n => `${n} ${n === 1 ? 'مادة' : n <= 10 ? 'مواد' : 'مادة'}`,
     notTaking: 'مش بتدرس المادة دي؟', notTakingConfirm: x => `تشيل "${x}" من موادك؟ تقدر ترجّعها من "موادي".`,
@@ -1828,28 +1830,29 @@ function heroMore(e) {
   return `<span class="hero-more"><i class="ti ti-${icon}" aria-hidden="true"></i>${tr('viewParts', parts)} ${fwd()}</span>`;
 }
 
-/* ---------- Student setup: year → department (years 3–4) → this term's subjects → other years ----------
+/* ---------- Student setup: 2 steps — (1) year + department/group → (2) extra/dropped subjects ----------
    Shown the first time someone opens the site, and from "My subjects" to change anything later. */
 function startSetup({ newTerm = false } = {}) {
   const term = settings.currentTerm, p = profile;
   const extra = new Set();
   let keep = null; // null = every default subject ticked
+  let hasCustom = false;
   if (p) {
     const ownNow = new Set(defaultsFor(p.year, p.dept, term).map(s => s.id));
     const ownBefore = new Set(defaultsFor(p.year, p.dept, p.term || term).map(s => s.id));
     p.picked.forEach(id => { if (!ownNow.has(id) && !ownBefore.has(id) && subj(id)) extra.add(id); });
-    if (!newTerm) keep = new Set(p.picked.filter(id => ownNow.has(id)));
+    if (!newTerm) {
+      keep = new Set(p.picked.filter(id => ownNow.has(id)));
+      hasCustom = extra.size > 0 || keep.size !== ownNow.size;
+    } else {
+      hasCustom = extra.size > 0;
+    }
   }
-  state.setup = { step: newTerm ? 3 : 1, year: p?.year || null, dept: p?.dept || null, group: p?.group ?? null, term, keep, extra,
-    // "Subjects from another year?": null = not answered yet (new students must pick Yes or No).
-    extraOn: extra.size > 0 ? true : p ? false : null, extraYear: null, editing: !!p };
+  state.setup = { step: newTerm ? 2 : 1, year: p?.year || null, dept: p?.dept || null, group: p?.group ?? null, term, keep, extra,
+    extraOn: hasCustom ? true : p ? false : null, extraYear: null, editing: !!p };
   scrollTo(0, 0); render();
 }
-// Steps: 1 year → 2 department (years 3–4) → 5 group (years with groups) → 3 this term's subjects → 4 other years.
-const setupOrder = su => [1, ...(hasDepts(su.year) ? [2] : []), ...(hasGroups(su.year) ? [5] : []), 3, 4];
-const setupNext = su => { const o = setupOrder(su); return o[o.indexOf(su.step) + 1] || 4; };
-function setupSteps(su) { return setupOrder(su).length; }
-function setupStepNo(su) { return setupOrder(su).indexOf(su.step) + 1; }
+const setupStep1Ready = su => !!(su.year && (!hasDepts(su.year) || su.dept) && (!hasGroups(su.year) || su.group != null));
 function checkRow(s, on, attr, showTerm = false) {
   return `<button class="check-row ${on ? 'on' : 'off'}" ${attr}="${s.id}" role="checkbox" aria-checked="${on}">
     <span class="box">${on ? '<i class="ti ti-check"></i>' : ''}</span>
@@ -1858,69 +1861,76 @@ function checkRow(s, on, attr, showTerm = false) {
     <span class="cd"><bdi>${esc(s.code)}</bdi></span></button>`;
 }
 function viewSetup() {
-  const su = state.setup, total = setupSteps(su);
+  const su = state.setup;
   const head = (title, sub = '') => `<div class="setup-top">
       ${su.editing || su.step > 1 ? `<button class="btn" id="suBack"><i class="ti ti-arrow-left"></i>${su.step === 1 ? tr('cancel') : tr('back')}</button>` : '<span></span>'}
-      <span class="stepno">${su.year ? tr('stepOf', setupStepNo(su), total) : ''}</span></div>
+      <span class="stepno">${tr('stepOf', su.step, 2)}</span></div>
     <h1 class="setup-h">${title}</h1>${sub ? `<p class="setup-sub">${sub}</p>` : ''}`;
-  if (su.step === 1) return `<div class="setup">${head(tr('qYear'), tr('setupIntro'))}
-    <div class="choice-grid">${[1, 2, 3, 4].map(y => `<button class="choice ${su.year === y ? 'on' : ''}" data-su-year="${y}">${yearLabel(y)}</button>`).join('')}</div></div>`;
-  if (su.step === 2) return `<div class="setup">${head(tr('qDept'))}
-    <div class="choice-grid two">${DEPTS.map(d => `<button class="choice ${su.dept === d ? 'on' : ''}" data-su-dept="${d}"><b>${d}</b><small>${DEPT_NAMES[lang][d]}</small></button>`).join('')}</div></div>`;
-  if (su.step === 5) return `<div class="setup">${head(tr('qGroup'), tr('groupIntro'))}
-    <div class="choice-grid two">${yearGroups(su.year).map(g => `<button class="choice ${su.group === g ? 'on' : ''}" data-su-group="${g}">${tr('groupN', g)}</button>`).join('')}</div>
-    <button class="choice all-groups ${su.group === 'all' ? 'on' : ''}" data-su-group="all"><i class="ti ti-eye" aria-hidden="true"></i>${tr('allGroups')}<small>${tr('allGroupsHint')}</small></button></div>`;
-  if (su.step === 3) {
-    const list = defaultsFor(su.year, su.dept, su.term);
-    const keep = su.keep || new Set(list.map(s => s.id));
-    return `<div class="setup">${head(tr('qSubjects'), tr('mySubjectsHint', `${yearLabel(su.year)}${hasDepts(su.year) ? ' · ' + su.dept : ''} · ${tr('termN', su.term)}`))}
-      ${list.length ? `<div class="checklist">${list.map(s => checkRow(s, keep.has(s.id), 'data-su-keep')).join('')}</div>`
-        : `<div class="empty checklist">${tr('noSubjectsYet')}</div>`}
-      <div class="setup-actions"><span class="sp"></span><button class="btn primary" id="suNext">${tr('continueBtn')} ${fwd()}</button></div></div>`;
+  if (su.step === 1) {
+    const showDept = !!(su.year && hasDepts(su.year));
+    const showGrp = !!(su.year && hasGroups(su.year));
+    const ready = setupStep1Ready(su);
+    return `<div class="setup">${head(tr('qYear'), tr('setupIntro'))}
+      <div class="choice-grid">${[1, 2, 3, 4].map(y => `<button class="choice ${su.year === y ? 'on' : ''}" data-su-year="${y}">${yearLabel(y)}</button>`).join('')}</div>
+      ${showDept ? `<h2 class="su-sub-h">${tr('qDept')}</h2>
+        <div class="choice-grid two">${DEPTS.map(d => `<button class="choice ${su.dept === d ? 'on' : ''}" data-su-dept="${d}"><b>${d}</b><small>${DEPT_NAMES[lang][d]}</small></button>`).join('')}</div>` : ''}
+      ${showGrp ? `<h2 class="su-sub-h">${tr('qGroup')}</h2>
+        <div class="choice-grid two">${yearGroups(su.year).map(g => `<button class="choice ${su.group === g ? 'on' : ''}" data-su-group="${g}">${tr('groupN', g)}</button>`).join('')}</div>
+        <button class="choice all-groups ${su.group === 'all' ? 'on' : ''}" data-su-group="all"><i class="ti ti-eye" aria-hidden="true"></i>${tr('allGroups')}<small>${tr('allGroupsHint')}</small></button>` : ''}
+      <div class="setup-actions"><span class="sp"></span><button class="btn primary" id="suNext1" ${ready ? '' : 'disabled'}>${tr('continueBtn')} ${fwd()}</button></div></div>`;
   }
-  // Step 4: subjects from other years (or this year's other term)
-  const own = new Set(defaultsFor(su.year, su.dept, su.term).map(s => s.id));
+  // Step 2: combined subjects step — asks if they have any extra or dropped subjects; if Yes, shows current term (pre-ticked) + other terms/years
+  const ownList = defaultsFor(su.year, su.dept, su.term);
+  const own = new Set(ownList.map(s => s.id));
+  const keep = su.keep || new Set(ownList.map(s => s.id));
   const ey = su.extraYear || su.year;
+  const ctxLabel = `${yearLabel(su.year)}${hasDepts(su.year) ? ' · ' + su.dept : ''} · ${tr('termN', su.term)}`;
   const col = t => {
-    const list = subjects.filter(s => s.year === ey && s.term === t && !own.has(s.id));
-    // Your own year's current term is already in your list, so say so instead of showing an empty column.
     const mine = ey === su.year && t === su.term;
-    return `<div class="xcol ${mine ? 'mine' : ''}"><h4>${tr('termN', t)}${mine ? ` · <span class="xcur">${tr('curTermTag')}</span>` : ''}</h4>${mine ? `<div class="xempty">${tr('curTermNote')}</div>` : ''}
-      ${list.length ? list.map(s => checkRow(s, su.extra.has(s.id), 'data-su-extra', true)).join('') : mine ? '' : `<div class="xempty">${tr('noSubjectsYet')}</div>`}</div>`;
+    const otherList = subjects.filter(s => s.year === ey && s.term === t && !own.has(s.id));
+    const rows = [
+      ...(mine ? ownList.map(s => checkRow(s, keep.has(s.id), 'data-su-keep')) : []),
+      ...otherList.map(s => checkRow(s, su.extra.has(s.id), 'data-su-extra', true)),
+    ];
+    return `<div class="xcol ${mine ? 'mine' : ''}"><h4>${tr('termN', t)}${mine ? ` · <span class="xcur">${tr('curTermTag')}</span>` : ''}</h4>
+      ${rows.length ? rows.join('') : `<div class="xempty">${tr('noSubjectsYet')}</div>`}</div>`;
   };
   return `<div class="setup">${head(tr('qExtraTitle'))}
-    <p class="xq">${tr('qExtra')}</p>
-    <div class="choice-grid two yn" role="radiogroup" aria-label="${tr('qExtra')}">
+    <p class="xq">${tr('qExtra', ctxLabel)}</p>
+    <div class="choice-grid two yn" role="radiogroup" aria-label="${tr('qExtraTitle')}">
       <button class="choice ${su.extraOn === true ? 'on' : ''}" data-su-yn="1" role="radio" aria-checked="${su.extraOn === true}"><i class="ti ti-check" aria-hidden="true"></i>${tr('yesBtn')}</button>
       <button class="choice ${su.extraOn === false ? 'on' : ''}" data-su-yn="0" role="radio" aria-checked="${su.extraOn === false}"><i class="ti ti-x" aria-hidden="true"></i>${tr('noBtn')}</button>
     </div>
     ${su.extraOn ? `<p class="setup-sub" style="margin-top:14px">${tr('extraHint')}</p>
-      <div class="choice-grid small">${[1, 2, 3, 4].map(y => `<button class="choice ${ey === y ? 'on' : ''}" data-su-ey="${y}">${yearLabel(y)}${[...su.extra].some(id => subj(id)?.year === y) ? ' •' : ''}</button>`).join('')}</div>
+      <div class="choice-grid small">${[1, 2, 3, 4].map(y => {
+        const hasMark = [...su.extra].some(id => subj(id)?.year === y) || (y === su.year && su.keep && su.keep.size !== own.size);
+        return `<button class="choice ${ey === y ? 'on' : ''}" data-su-ey="${y}">${yearLabel(y)}${hasMark ? ' •' : ''}</button>`;
+      }).join('')}</div>
       <div class="xcols">${col(1)}${col(2)}</div>` : ''}
     <div class="setup-actions">${su.extraOn == null ? `<span class="yn-hint">${tr('pickYesNo')}</span>` : ''}<span class="sp"></span><button class="btn primary" id="suDone" ${su.extraOn == null ? 'disabled' : ''}><i class="ti ti-check"></i>${tr('done')}</button></div></div>`;
 }
 function setupClick(t) {
   const su = state.setup; if (!su) return false;
   const y = t.closest('[data-su-year]');
-  if (y) { const v = +y.dataset.suYear; if (v !== su.year) { su.year = v; su.dept = hasDepts(v) ? su.dept : null; su.keep = null; su.group = null; } su.step = setupNext(su); scrollTo(0, 0); render(); return true; }
+  if (y) { const v = +y.dataset.suYear; if (v !== su.year) { su.year = v; su.dept = hasDepts(v) ? su.dept : null; su.keep = null; su.group = null; } render(); return true; }
   const d = t.closest('[data-su-dept]');
-  if (d) { if (d.dataset.suDept !== su.dept) { su.dept = d.dataset.suDept; su.keep = null; } su.step = setupNext(su); scrollTo(0, 0); render(); return true; }
+  if (d) { if (d.dataset.suDept !== su.dept) { su.dept = d.dataset.suDept; su.keep = null; } render(); return true; }
   const gr = t.closest('[data-su-group]');
-  if (gr) { const v = gr.dataset.suGroup; su.group = v === 'all' ? 'all' : +v; su.step = setupNext(su); scrollTo(0, 0); render(); return true; }
+  if (gr) { const v = gr.dataset.suGroup; su.group = v === 'all' ? 'all' : +v; render(); return true; }
+  if (t.closest('#suNext1')) { if (!setupStep1Ready(su)) return true; su.step = 2; scrollTo(0, 0); render(); return true; }
   const k = t.closest('[data-su-keep]');
   if (k) {
     if (!su.keep) su.keep = new Set(defaultsFor(su.year, su.dept, su.term).map(s => s.id));
     const id = k.dataset.suKeep; su.keep.has(id) ? su.keep.delete(id) : su.keep.add(id); render(); return true;
   }
-  if (t.closest('#suNext')) { su.step = 4; scrollTo(0, 0); render(); return true; }
   const yn = t.closest('[data-su-yn]');
-  if (yn) { su.extraOn = yn.dataset.suYn === '1'; if (!su.extraOn) su.extra.clear(); render(); return true; }
+  if (yn) { su.extraOn = yn.dataset.suYn === '1'; if (!su.extraOn) { su.keep = null; su.extra.clear(); } render(); return true; }
   const ey = t.closest('[data-su-ey]'); if (ey) { su.extraYear = +ey.dataset.suEy; render(); return true; }
   const x = t.closest('[data-su-extra]');
   if (x) { const id = x.dataset.suExtra; su.extra.has(id) ? su.extra.delete(id) : su.extra.add(id); render(); return true; }
   if (t.closest('#suBack')) {
     if (su.step === 1) state.setup = null;
-    else { const o = setupOrder(su); su.step = o[Math.max(0, o.indexOf(su.step) - 1)]; }
+    else { su.step = 1; }
     scrollTo(0, 0); render(); return true;
   }
   if (t.closest('#suDone')) {
@@ -1929,7 +1939,6 @@ function setupClick(t) {
     const keep = su.keep || new Set(defaults);
     const own = new Set(defaults);
     const picked = [...defaults.filter(id => keep.has(id)), ...[...su.extra].filter(id => !own.has(id))];
-    const wasNew = !profile;
     saveProfile({ year: su.year, dept: hasDepts(su.year) ? su.dept : null, group: hasGroups(su.year) ? su.group ?? 'all' : null, picked, known: defaults, term: su.term });
     state.setup = null; state.tab = 'home'; state.subjectId = null; scrollTo(0, 0); render();
     toast(tr('savedDevice'), 'ok');
@@ -3172,9 +3181,10 @@ function viewPrac() {
   const p = state.prac;
   if (p.view === 'result') {
     const s = prGet(), sl = prSlots();
+    const who = s.full || s.first;
     return `<div class="setup prac">
-      <div class="setup-top"><span class="pr-kick">${tr('prKick')}</span><button class="btn primary" id="prDone">${tr('done')}</button></div>
-      ${s.first ? `<p class="pr-hi" dir="rtl">أهلاً ${esc(s.first)}</p>` : ''}
+      <div class="setup-top"><span class="pr-kick">${tr('prKick')}</span><button class="btn" id="prIcs"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prAddCal')}</button></div>
+      ${who ? `<p class="pr-hi" dir="rtl">أهلاً ${esc(who)}</p>` : ''}
       <h1 class="setup-h">${sl.length === 2 ? tr('prTwo') : tr('prOne')}</h1>
       <div class="pr-cards">${sl.map(x => { const w = prWhen(x); return `<div class="pr-card ${w.tag}">
         <div class="pr-ct"><span class="pr-sub">${prSubj(x.subj)}</span><span class="pr-tag ${w.tag}">${w.text}</span></div>
@@ -3185,7 +3195,7 @@ function viewPrac() {
         <a class="link pr-gc" href="${prGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a>` : ''}
       </div>`; }).join('')}</div>
       ${sl.length < 2 ? `<p class="pr-msg">${tr('prOnlyOne')}</p>` : ''}
-      <div class="pr-acts"><button class="btn primary" id="prIcs"><i class="ti ti-calendar-plus"></i>${tr('prAddCal')}</button>
+      <div class="pr-acts"><button class="btn primary" id="prDone">${tr('done')}</button>
         <button class="btn" id="prAgain">${tr('prNotMe')}</button></div>
       <p class="pr-note">${tr('prOfficial')}</p>
     </div>`;
@@ -3215,7 +3225,7 @@ function viewPrac() {
 function prSave(r) {
   const s = prGet();
   delete s.notY1;
-  Object.assign(s, { found: 1, phy: r.phy || 0, ics: r.ics || 0, first: r.name ? r.name.split(' ')[0] : '' });
+  Object.assign(s, { found: 1, phy: r.phy || 0, ics: r.ics || 0, full: r.name || '', first: r.name ? r.name.split(' ')[0] : '' });
   prSet(s); state.prac = { view: 'result' }; scrollTo(0, 0); render();
 }
 async function prSearch() {
@@ -3321,7 +3331,7 @@ function prClick(t) {
   if (t.closest('#prNotY1')) { const s = prGet(); s.notY1 = 1; prSet(s); prClose(false); return true; }
   if (t.closest('#prCant')) { state.prac.help = !state.prac.help; render(); return true; }
   if (t.closest('#prIcs')) { prIcsFile(); return true; }
-  if (t.closest('#prAgain')) { const s = prGet(); delete s.found; delete s.phy; delete s.ics; delete s.first; prSet(s); state.prac = { view: 'search' }; render(); return true; }
+  if (t.closest('#prAgain')) { const s = prGet(); delete s.found; delete s.phy; delete s.ics; delete s.first; delete s.full; prSet(s); state.prac = { view: 'search' }; render(); return true; }
   const pk = t.closest('[data-pr-pick]'); if (pk) { prSave(state.prac.list[+pk.dataset.prPick]); return true; }
   return false;
 }
