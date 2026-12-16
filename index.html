@@ -3075,18 +3075,31 @@ const PR_T = {
     [1,180,'2026-12-23','CIS Lab 7'], [181,360,'2026-12-24','CIS Lab 7'], [361,540,'2026-12-19','CIS Lab 7'],
     [541,720,'2026-12-20','CIS Lab 7'], [721,900,'2026-12-26','CIS Lab 6'], [901,1080,'2026-12-21','CIS Lab 7'],
     [1081,1260,'2026-12-22','CIS Lab 6'], [1261,1440,'2026-12-19','CIS Lab 6'], [1441,1508,'2026-12-20','CIS Lab 6'] ] },
-  phy: { max: 1512, rows: [
+  phy: { max: 1515, rows: [
     [1,180,'2026-12-19','Physics Lab Genedy'], [181,360,'2026-12-20','Physics Lab Genedy'], [361,540,'2026-12-21','Physics Lab Genedy'],
     [541,720,'2026-12-24','Physics Lab Genedy'], [721,900,'2026-12-23','Physics Lab Genedy'], [901,1080,'2026-12-26','Physics Lab Genedy'],
-    [1081,1260,'2026-12-19','CIS Lab 1'], [1261,1440,'2026-12-21','CIS Lab 1'], [1441,1512,'2026-12-22','CIS Lab 1'] ] }
+    [1081,1260,'2026-12-19','CIS Lab 1'], [1261,1440,'2026-12-21','CIS Lab 1'], [1441,1515,'2026-12-22','CIS Lab 1'] ] }
 };
+const PR_PHY_TIMES = [
+  [9, 0, 9, 25], [9, 35, 10, 0], [10, 10, 10, 35], [10, 45, 11, 10], [11, 20, 11, 45],
+  [12, 5, 12, 30], [12, 40, 13, 5], [13, 15, 13, 40], [13, 50, 14, 15]
+];
 const prOn = () => Date.now() < PR_END;
 function prSlot(subj, n) {
   const r = PR_T[subj].rows.find(r => n >= r[0] && n <= r[1]);
   if (!r) return null;
   const [y, m, d] = r[2].split('-').map(Number);
-  return { subj, n, from: r[0], to: r[1], date: r[2], lab: r[3],
-    start: new Date(Date.UTC(y, m - 1, d, 7, 0)).toISOString(), end: new Date(Date.UTC(y, m - 1, d, 16, 0)).toISOString() };  // 9 am – 6 pm Cairo
+  let from = r[0], to = r[1], sh = 9, sm = 0, eh = 18, em = 0; // default 9 am – 6 pm Cairo
+  if (subj === 'phy') {
+    const step = r[0] === 1441 ? 16 : 20; // Tue 22 Dec (1441–1515) is groups of 16 (last 11); all other days are groups of 20
+    const idx = Math.floor((n - r[0]) / step);
+    from = r[0] + idx * step;
+    to = Math.min(r[1], from + step - 1);
+    [sh, sm, eh, em] = PR_PHY_TIMES[idx];
+  }
+  return { subj, n, from, to, date: r[2], lab: r[3],
+    start: new Date(Date.UTC(y, m - 1, d, sh - 2, sm)).toISOString(),
+    end: new Date(Date.UTC(y, m - 1, d, eh - 2, em)).toISOString() }; // Cairo = UTC+2
 }
 /*NORM-START*/
 const PR_ALIAS = { 'ابرهيم': 'ابراهيم', 'يحي': 'يحيي', 'يحيا': 'يحيي' };
