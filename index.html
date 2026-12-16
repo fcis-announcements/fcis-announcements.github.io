@@ -987,6 +987,7 @@ const STR = {
     prOfficial: 'From the faculty\'s official timetable. If anything differs, the faculty\'s list is right. Your next exam stays pinned on Home until the exams end on 26 Dec.',
     prDone: 'Done', prInDays: n => `In ${n} days`, prTodayStarts: t => `Today · from ${t}`, prTodayNow: t => `Today · until ${t}`,
     prPostNext: 'Your next practical exam', prPostToday: 'Today: your practical exam', prThen: (s, d) => `Then ${s}: ${d}`,
+    prBannerSub: 'Physics 1 & Intro to CS (19–26 Dec) · Tap to find your day and lab',
     emptyYearTitle: y => `${y} is empty for now`,
     emptyYearBody: "Your year's admin hasn't posted any quizzes, assignments or announcements yet. They'll show up here as soon as they're added.",
     heroLinks: n => n === 1 ? 'Open link and details' : `Open ${n} links and details`, viewDetails: 'View details',
@@ -1124,7 +1125,7 @@ const STR = {
     quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الميدات',
     lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', comingUp: 'بعد كده', heroOf: (a, b) => `مهمة ${a} من ${b}`, submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
-    prKick: 'الفرقة الأولى · الامتحانات العملي', prTitle: 'امتحانك العملي إمتى؟',
+    prKick: 'السنة الأولى · الامتحانات العملي', prTitle: 'امتحانك العملي إمتى؟',
     prIntro: 'فيزياء ١ ومقدمة علوم الحاسب. اكتب اسمك عشان تعرف يومك والمعمل والميعاد.',
     prNamePh: 'اكتب اسمك الثلاثي على الأقل', prNameLbl: 'اسمك بالعربي', prFind: 'دوّر', prSearching: 'بندوّر…',
     prThree: 'اكتب تلات أسامي على الأقل: اسمك واسم والدك واسم جدك.',
@@ -1136,7 +1137,7 @@ const STR = {
     prPhyNum: 'رقمك في كشف فيزياء ١', prIcsNum: 'رقمك في كشف مقدمة علوم الحاسب', prEg: n => `مثلاً ${n}`, prShowDays: 'اعرض أيام امتحاناتي',
     prDiff: 'رقمك غالباً <b>مختلف</b> في الكشفين، فبص في كل واحد.',
     prBadNum: 'اكتب رقمك من كشف فيزياء ١ أو كشف مقدمة علوم الحاسب أو الاتنين.',
-    prSkip: 'بعدين', prCant: 'مش لاقي اسمي', prNotY1: 'أنا مش في الفرقة الأولى',
+    prSkip: 'بعدين', prCant: 'مش لاقي اسمي', prNotY1: 'أنا مش في السنة الأولى',
     prHelp: '<b>مش لاقي اسمك؟</b> دوّر على نفسك في الكشوف الرسمية بتاعة الكلية لفيزياء ١ ومقدمة علوم الحاسب (اللي اتبعتت في جروب الدفعة)، واكتب رقمك من كل كشف فوق. لو مش موجود في كشف، اسأل شئون الطلاب.',
     prPrivacy: 'اسمك بيفضل على الموبايل ده. الموقع مفيهوش أي قايمة أسامي، فيه بس أكواد متلخبطة مينفعش ترجع أسامي.',
     prOne: 'ده امتحانك.', prTwo: 'دول امتحاناتك الاتنين.', prPhy: 'فيزياء ١', prIcs: 'مقدمة علوم الحاسب', prPractical: 'امتحان عملي',
@@ -1145,8 +1146,9 @@ const STR = {
     prOfficial: 'من الجدول الرسمي للكلية. لو فيه أي اختلاف، كشف الكلية هو الصح. امتحانك الجاي هيفضل متثبت في الرئيسية لحد ما الامتحانات تخلص ٢٦ ديسمبر.',
     prDone: 'خلص', prInDays: n => `بعد ${n} أيام`, prTodayStarts: t => `النهارده · من ${t}`, prTodayNow: t => `النهارده · لحد ${t}`,
     prPostNext: 'امتحانك العملي الجاي', prPostToday: 'النهارده امتحانك العملي', prThen: (s, d) => `بعده ${s}: ${d}`,
+    prBannerSub: 'فيزياء ١ ومقدمة علوم الحاسب (١٩–٢٦ ديسمبر) · اضغط عشان تعرف يومك والمعمل',
     emptyYearTitle: y => `${y} لسه فاضية`,
-    emptyYearBody: 'أدمن الفرقة لسه منزّلش أي كويزات أو تسليمات أو إعلانات. أول ما يتضافوا هيظهروا هنا.',
+    emptyYearBody: 'أدمن السنة لسه منزّلش أي كويزات أو تسليمات أو إعلانات. أول ما يتضافوا هيظهروا هنا.',
     heroLinks: n => n === 1 ? 'افتح الرابط والتفاصيل' : `افتح الروابط (${n}) والتفاصيل`, viewDetails: 'عرض التفاصيل',
     viewParts: parts => {
       const w = { details: () => 'التفاصيل', link: n => n === 1 ? 'الرابط' : `الروابط (${n})`, pdf: n => n === 1 ? 'ملف PDF' : `ملفات PDF (${n})`, photo: n => n === 1 ? 'الصورة' : `الصور (${n})` };
@@ -1166,9 +1168,9 @@ const STR = {
     qGroup: 'إنت في أنهي جروب؟', groupIntro: 'فيه كويزات ومواعيد بتبقى لجروب واحد بس. هيتحفظ على الموبايل ده.',
     groupN: g => `جروب ${g}`, allGroups: 'اعرض كل الجروبات', allGroupsHint: 'مش متأكد، أو عايز تشوف بتاع كل الجروبات', allGroupsShort: 'كل الجروبات',
     pickGroupTitle: 'اختار الجروب بتاعك', pickGroupSub: y => `${y} بقى فيها جروبات. اختار جروبك عشان تشوف الكويزات والمواعيد بتاعته بس.`,
-    grpLabel: 'لجروبات معينة بس؟ (اختياري)', grpAll: 'لو كله مقفول = الفرقة كلها هتشوفه.', grpOnly: list => `${list} بس هيشوفوه`,
-    groupsMenu: 'الجروبات', groupsTitle: 'الجروبات لكل فرقة', groupsKv: 'الجروبات',
-    groupsHint: 'طلاب الفرقة اللي فيها جروبات بيختاروا جروبهم وهما بيظبطوا الموقع. الفرقة اللي مفيهاش جروبات مش هيتسألوا.',
+    grpLabel: 'لجروبات معينة بس؟ (اختياري)', grpAll: 'لو كله مقفول = السنة كلها هتشوفه.', grpOnly: list => `${list} بس هيشوفوه`,
+    groupsMenu: 'الجروبات', groupsTitle: 'الجروبات لكل سنة', groupsKv: 'الجروبات',
+    groupsHint: 'طلاب السنة اللي فيها جروبات بيختاروا جروبهم وهما بيظبطوا الموقع. السنة اللي مفيهاش جروبات مش هيتسألوا.',
     groupsOff: 'مفيش جروبات', nGroups: n => `${n} جروب`, addGroup: 'ضيف جروب', removeGroup: g => `شيل ${g}`, groupsSaved: 'اتحفظت الجروبات',
     notifyToggle: 'ابعت إشعار', notifyOnHint: 'اللي مفعّلين التذكيرات هيوصلهم إشعار.', notifyOffHint: 'هينزل بهدوء: مفيش موبايل هيوصله إشعار.',
     unitLeft: (u, n, last) => `${u} ${n === '1' ? 'فاضل' : 'فاضلين'}${last ? '!' : ''}`,
@@ -1214,7 +1216,7 @@ const STR = {
     loggedIn: 'تم الدخول كأدمن', loggedOut: 'تم تسجيل الخروج', loggedInAs: e => `مسجّل الدخول باسم ${e}`, demoChanges: 'وضع التجربة: التغييرات تُحفظ على هذا الجهاز فقط.',
     postDeadline: 'نشر موعد أو إعلان', uploadFinal: 'رفع جدول الامتحانات النهائية', manageSubjects: 'إدارة المواد', logOut: 'تسجيل الخروج',
     newDeadline: 'موعد جديد', editDeadline: 'تعديل الموعد', newNotice: 'إعلان جديد', editNotice: 'تعديل الإعلان',
-    generalWhole: 'عام (فرقة أو قسم)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
+    generalWhole: 'عام (سنة أو قسم)', title: 'العنوان', enterTitle: 'أدخل عنوانًا.', startDate: 'تاريخ البداية', dueDate: 'تاريخ التسليم', dueTime: 'وقت التسليم',
     endTime: 'ينتهي الساعة (اختياري)', endHintQuiz: 'لو فاضي = 45 دقيقة', endHint: 'يظهر "شغّال دلوقتي" لحد الوقت ده',
     date: 'التاريخ', time: 'الوقت', pickDateTime: 'اختر التاريخ والوقت.', detailsOpt: 'التفاصيل (اختياري)', message: 'نص الإعلان',
     detailsPh: 'القاعة، الفصول، طريقة التسليم…', messagePh: 'اكتب الإعلان للدفعة', writeMessage: 'اكتب نص الإعلان.',
@@ -1241,35 +1243,35 @@ const STR = {
     shareCopied: 'تم النسخ', copyFail: 'تعذّر النسخ. جرّب التحميل.', linkGone: 'هذا المنشور لم يعد متاحًا.',
     feedback: 'ابعت رأيك', feedbackSub: 'عندك فكرة أو مشكلة؟ قولنا على واتساب', feedbackMsg: 'رأيي في FCIS Announcements:\n',
     roleOwner: 'المالك (كل الصلاحيات)', roleYear: y => `أدمن ${y}`, roleSubjects: s => `المواد: ${s}`, roleNone: 'مفيش صلاحيات لسه',
-    noPermsHint: 'حسابك شغال، بس لسه مالكش صلاحيات. اطلب من المالك أو أدمن الفرقة يديك موادك.',
-    noPermsBanner: 'وضع الأدمن. لسه مالكش صلاحيات، اطلبها من المالك أو أدمن الفرقة.',
-    adminsTitle: 'الأدمنز', adminsIntroOwner: 'ضيف أدمنز واختار كل واحد يدير إيه. أدمن الفرقة يقدر يضيف أدمنز مواد لفرقته.',
-    adminsIntroYear: 'ضيف أدمنز مواد لفرقتك واختار موادهم.',
+    noPermsHint: 'حسابك شغال، بس لسه مالكش صلاحيات. اطلب من المالك أو أدمن السنة يديك موادك.',
+    noPermsBanner: 'وضع الأدمن. لسه مالكش صلاحيات، اطلبها من المالك أو أدمن السنة.',
+    adminsTitle: 'الأدمنز', adminsIntroOwner: 'ضيف أدمنز واختار كل واحد يدير إيه. أدمن السنة يقدر يضيف أدمنز مواد لسنته.',
+    adminsIntroYear: 'ضيف أدمنز مواد لسنتك واختار موادهم.',
     addAdmin: 'إضافة أدمن', you: 'إنت', newPwOpt: 'كلمة سر جديدة (اختياري)',
     pwShareHint: 'ابعتله اسم المستخدم وكلمة السر بنفسك. يقدر يدخل على طول.',
-    yearAdminOf: 'أدمن فرقة', yearAdminHint: 'يدير كل حاجة في الفرقة دي ويقدر يضيف أدمنز موادها.',
-    subjectAdminOf: 'المواد اللي بينشر لها', alreadyWholeYear: 'هو أدمن الفرقة دي بالفعل، يعني عنده كل موادها.',
+    yearAdminOf: 'أدمن سنة', yearAdminHint: 'يدير كل حاجة في السنة دي ويقدر يضيف أدمنز موادها.',
+    subjectAdminOf: 'المواد اللي بينشر لها', alreadyWholeYear: 'هو أدمن السنة دي بالفعل، يعني عنده كل موادها.',
     adminAdded: 'تمت إضافة الأدمن', adminSaved: 'تم الحفظ', adminRemoved: 'تم حذف الأدمن',
-    confirmDelAdmin: u => `حذف ${u}؟ مش هيقدر يدخل تاني.`, confirmTakeSubjects: u => `شيل مواد فرقتك من ${u}؟`,
+    confirmDelAdmin: u => `حذف ${u}؟ مش هيقدر يدخل تاني.`, confirmTakeSubjects: u => `شيل مواد سنتك من ${u}؟`,
     errBadUser: 'اسم المستخدم حروف إنجليزي وأرقام و . و - و _ بس (من 2 لـ 30 حرف).', errBadPw: 'كلمة السر لازم 6 حروف على الأقل.',
     errUserTaken: 'اسم المستخدم ده متاخد قبل كده.', errPickSubject: 'اختار مادة واحدة على الأقل.', errAdminNotAllowed: 'مش مسموح لك تعدّل الأدمن ده.',
     adminsFail: 'تعذّر الوصول لخدمة الأدمنز. اتأكد من النت. لو فضلت المشكلة، يبقى manage-admins لسه ما اتعملهاش deploy.',
     yesBtn: 'أيوه', noBtn: 'لا', pickYesNo: 'اختار أيوه أو لا الأول',
     curTermTag: 'الترم الحالي', curTermNote: 'ده ترمك الحالي، ومواده موجودة عندك بالفعل.',
-    yearN: y => `الفرقة ${['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة'][y] || y}`, termN: t => t === 2 ? 'الترم الثاني' : 'الترم الأول', stepOf: (a, b) => `خطوة ${a} من ${b}`,
+    yearN: y => `السنة ${['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة'][y] || y}`, termN: t => t === 2 ? 'الترم الثاني' : 'الترم الأول', stepOf: (a, b) => `خطوة ${a} من ${b}`,
     setupIntro: 'شوف موادك وإعلاناتك بس. بتاخد 30 ثانية، من غير تسجيل دخول، وبتتحفظ على الموبايل ده.',
-    qYear: 'إنت في أنهي فرقة؟', qDept: 'قسمك', qSubjects: 'موادك الترم ده',
+    qYear: 'إنت في أنهي سنة؟', qDept: 'قسمك', qSubjects: 'موادك الترم ده',
     mySubjectsHint: x => `${x}. شيل علامة أي مادة نجحت فيها قبل كده.`, noSubjectsYet: 'لسه مفيش مواد مضافة للترم ده.',
-    qExtraTitle: 'عندك مواد من فرقة تانية؟', qExtra: 'بتدرس مواد من فرقة تانية؟',
-    extraHint: 'اختار الفرقة، وبعدين علّم على المواد اللي بتدرسها.', continueBtn: 'متابعة',
+    qExtraTitle: 'عندك مواد من سنة تانية؟', qExtra: 'بتدرس مواد من سنة تانية؟',
+    extraHint: 'اختار السنة، وبعدين علّم على المواد اللي بتدرسها.', continueBtn: 'متابعة',
     setupDone: 'كده تمام', saved: 'تم الحفظ', savedDevice: 'تم الحفظ على جهازك', newSubjectAdded: x => `تمت إضافة مادة جديدة: ${x}`,
     newTermQ: 'ترم جديد: تحدّث موادك؟', updateBtn: 'تحديث', nSubjects: n => `${n} ${n === 1 ? 'مادة' : n <= 10 ? 'مواد' : 'مادة'}`,
     notTaking: 'مش بتدرس المادة دي؟', notTakingConfirm: x => `تشيل "${x}" من موادك؟ تقدر ترجّعها من "موادي".`,
-    removedMine: 'اتشالت من موادك', noYear: 'بدون فرقة', editMine: 'موادي',
+    removedMine: 'اتشالت من موادك', noYear: 'بدون سنة', editMine: 'موادي',
     showing: 'عرض', viewMine: 'موادي', viewAll: 'الكل',
-    yearField: 'الفرقة', termField: 'الترم', deptsField: 'الأقسام', deptsHint: 'من غير اختيار = كل أقسام الفرقة.',
-    audience: 'الإعلان ده لمين؟', wholeYear: 'الفرقة كلها', pickYear: 'اختار الفرقة اللي الإعلان ده ليها.',
-    noYearHint: 'الطلاب مش هيشوفوه غير لما تختار فرقة.', unassignedTitle: 'مش مرتبط بفرقة · مخفي عن الطلاب',
+    yearField: 'السنة', termField: 'الترم', deptsField: 'الأقسام', deptsHint: 'من غير اختيار = كل أقسام السنة.',
+    audience: 'الإعلان ده لمين؟', wholeYear: 'السنة كلها', pickYear: 'اختار السنة اللي الإعلان ده ليها.',
+    noYearHint: 'الطلاب مش هيشوفوه غير لما تختار سنة.', unassignedTitle: 'مش مرتبط بسنة · مخفي عن الطلاب',
     currentTerm: t => `الترم الحالي: ${t}`, switchTo: t => `حوّل لـ${t}`,
     confirmTerm: t => `تبدأ ${t} للموقع كله؟ الطلاب هيتطلب منهم يحدّثوا موادهم.`, termSwitched: t => `دلوقتي في ${t}`,
   },
@@ -2055,7 +2057,7 @@ function viewHome() {
     ${latest ? `<div class="section">${tr('latestNotice')} <button class="link" data-go="notices">${tr('allNotices')}</button></div>${noticeCard(latest, true)}` : ''}
     ${submitSectionHTML(openA, doneOpen)}
     <div class="section">${tr('thisWeek')} <button class="link" data-go="calendar">${tr('calendar')}</button></div>
-    <div class="panel">${thisWeek.length ? thisWeek.map(e => eventRow(e, true, e.id === next?.id)).join('') : `<div class="empty">${openA.some(e => !isDone(e)) ? tr('nothingElseWeek') : tr('nothingThisWeek')}</div>`}</div>
+    <div class="panel">${(prWeekRows() + thisWeek.map(e => eventRow(e, true, e.id === next?.id)).join('')) || `<div class="empty">${openA.some(e => !isDone(e)) ? tr('nothingElseWeek') : tr('nothingThisWeek')}</div>`}</div>
     ${bigDates.length ? `<div class="section">${tr('bigDates')} <button class="link" data-go="calendar">${tr('openCalendar')}</button></div>
     <div class="panel">${bigDates.map(e => eventRow(e)).join('')}</div>` : ''}
     ${feedbackButton()}`;
@@ -3242,9 +3244,20 @@ function prIcsFile() {
   a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' }));
   a.download = 'fcis-practical-exams.ics'; document.body.appendChild(a); a.click(); a.remove();
 }
-// Pinned card on Home and Notices: the next exam, then the other one. Gone after both exams (or 26 Dec).
+// Pinned card on Home and Notices: always visible for Year 1 (finder prompt if skipped/not found, or next exam once found). Gone after 26 Dec.
 function prPost() {
-  if (!prOn() || profile?.year !== 1 || !prGet().found) return '';
+  if (!prOn() || profile?.year !== 1) return '';
+  const s = prGet();
+  if (s.notY1) return '';
+  if (!s.found) {
+    return `<button class="pr-post" id="prOpenSearch">
+      <span class="ic"><i class="ti ti-flask" aria-hidden="true"></i></span>
+      <span class="tx"><span class="k">${tr('prKick')}</span>
+        <b>${tr('prTitle')}</b>
+        <span class="s">${tr('prBannerSub')}</span></span>
+      <span class="pr-when"><i class="ti ti-chevron-right" style="font-size:18px;opacity:.7" aria-hidden="true"></i></span>
+    </button>`;
+  }
   const sl = prSlots().filter(x => Date.now() < new Date(x.end)); if (!sl.length) return '';
   const x = sl[0], w = prWhen(x), o = sl[1];
   return `<button class="pr-post ${w.tag === 'today' ? 'today' : ''}" id="prOpen">
@@ -3256,8 +3269,40 @@ function prPost() {
     <span class="pr-when">${w.tag === 'today' ? `<b>${tr('today')}</b>` : `<span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>`}</span>
   </button>`;
 }
+// Also show Year 1 practical exams (or the finder link if skipped) inside the "This week" section on Home.
+function prWeekRows() {
+  if (!prOn() || profile?.year !== 1) return '';
+  const s = prGet();
+  if (s.notY1) return '';
+  const c = '#8F88F0';
+  if (!s.found) {
+    return `<div class="row click" data-pr-open="search" role="button" tabindex="0">
+      <div class="badge" style="background:${c}26;color:${c}"><i class="ti ti-flask" style="font-size:17px" aria-hidden="true"></i></div>
+      <div class="body">
+        <div class="t"><span class="tt">${tr('prTitle')}</span></div>
+        <div class="m"><span class="type-tag" style="color:${c}">${tr('prPractical')}</span> · ${tr('prBannerSub')}</div>
+      </div>
+      <div class="left"><i class="ti ti-chevron-right" style="font-size:18px;color:var(--muted)" aria-hidden="true"></i></div>
+    </div>`;
+  }
+  const sl = prSlots().filter(x => Date.now() < new Date(x.end));
+  if (!sl.length) return '';
+  return sl.map(x => {
+    const w = prWhen(x), code = x.subj === 'phy' ? 'PHY' : 'ICS', hot = w.tag === 'today' || w.tag === 'soon';
+    return `<div class="row click" data-pr-open="result" role="button" tabindex="0">
+      <div class="badge" style="background:${c}26;color:${c}"><bdi>${code}</bdi></div>
+      <div class="body">
+        <div class="t"><span class="tt">${prSubj(x.subj)} · ${tr('prPractical')}</span></div>
+        <div class="m"><span class="type-tag" style="color:${c}">${tr('prPractical')}</span> · <bdi>${esc(x.lab)}</bdi> · <span class="when">${fmtDate(x.start)} · ${prHours(x)}</span></div>
+      </div>
+      <div class="left ${hot ? 'hot' : ''}">${w.tag === 'today' ? `<b>${tr('today')}</b>` : leftBox(x.start)}</div>
+    </div>`;
+  }).join('');
+}
 function prClick(t) {
   if (t.closest('#prOpen')) { state.prac = { view: 'result' }; scrollTo(0, 0); render(); return true; }
+  if (t.closest('#prOpenSearch')) { state.prac = { view: 'search' }; scrollTo(0, 0); render(); return true; }
+  const po = t.closest('[data-pr-open]'); if (po) { state.prac = { view: po.dataset.prOpen }; scrollTo(0, 0); render(); return true; }
   if (!state.prac) return false;
   if (t.closest('#prSkip')) { prClose(true); return true; }
   if (t.closest('#prDone')) { prClose(false); return true; }
