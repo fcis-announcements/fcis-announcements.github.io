@@ -3201,6 +3201,7 @@ function viewPrac() {
 }
 function prSave(r) {
   const s = prGet();
+  delete s.notY1;
   Object.assign(s, { found: 1, phy: r.phy || 0, ics: r.ics || 0, first: r.name ? r.name.split(' ')[0] : '' });
   prSet(s); state.prac = { view: 'result' }; scrollTo(0, 0); render();
 }
@@ -3248,7 +3249,6 @@ function prIcsFile() {
 function prPost() {
   if (!prOn() || profile?.year !== 1) return '';
   const s = prGet();
-  if (s.notY1) return '';
   if (!s.found) {
     return `<button class="pr-post" id="prOpenSearch">
       <span class="ic"><i class="ti ti-flask" aria-hidden="true"></i></span>
@@ -3273,7 +3273,6 @@ function prPost() {
 function prWeekRows() {
   if (!prOn() || profile?.year !== 1) return '';
   const s = prGet();
-  if (s.notY1) return '';
   const c = '#8F88F0';
   if (!s.found) {
     return `<div class="row click" data-pr-open="search" role="button" tabindex="0">
@@ -3301,8 +3300,8 @@ function prWeekRows() {
 }
 function prClick(t) {
   if (t.closest('#prOpen')) { state.prac = { view: 'result' }; scrollTo(0, 0); render(); return true; }
-  if (t.closest('#prOpenSearch')) { state.prac = { view: 'search' }; scrollTo(0, 0); render(); return true; }
-  const po = t.closest('[data-pr-open]'); if (po) { state.prac = { view: po.dataset.prOpen }; scrollTo(0, 0); render(); return true; }
+  if (t.closest('#prOpenSearch')) { const s = prGet(); if (s.notY1) { delete s.notY1; prSet(s); } state.prac = { view: 'search' }; scrollTo(0, 0); render(); return true; }
+  const po = t.closest('[data-pr-open]'); if (po) { const s = prGet(); if (s.notY1) { delete s.notY1; prSet(s); } state.prac = { view: po.dataset.prOpen }; scrollTo(0, 0); render(); return true; }
   if (!state.prac) return false;
   if (t.closest('#prSkip')) { prClose(true); return true; }
   if (t.closest('#prDone')) { prClose(false); return true; }
