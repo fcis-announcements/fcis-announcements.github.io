@@ -984,7 +984,7 @@ const STR = {
     prHelp: '<b>Can\'t find yourself?</b> Look yourself up in the faculty\'s official lists for Physics 1 and Intro to CS (shared in your batch\'s group), then type your number from each list above. If you\'re not in a list, ask Student Affairs.',
     prPrivacy: 'Your name stays on this phone. The site holds no list of names, only scrambled codes that can\'t be turned back into names.',
     prOne: 'Here is your exam.', prTwo: 'Here are your two exams.', prPhy: 'Physics 1', prIcs: 'Intro to CS', prPractical: 'Practical exam',
-    prNum: (n, a, b) => `Number in the list: ${n} · group ${a}–${b}`, prGcal: 'Google Calendar', prAddCal: 'Add to calendar',
+    prNum: (n, a, b) => `Number in the list: ${n} · group ${a}–${b}`, prIcsNote: '20 marks (PowerPoint + C++) · Please bring your laptop.', prGcal: 'Google Calendar', prAddCal: 'Add to calendar',
     prNotMe: 'Not me? Search again', prOnlyOne: 'Only one subject found. Add your number from the other list if you take both.',
     prOfficial: 'From the faculty\'s official timetable. If anything differs, the faculty\'s list is right. Your next exam stays pinned on Home until the exams end on 26 Dec.',
     prDone: 'Done', prInDays: n => `In ${n} days`, prTodayStarts: t => `Today · from ${t}`, prTodayNow: t => `Today · until ${t}`,
@@ -1143,7 +1143,7 @@ const STR = {
     prHelp: '<b>مش لاقي اسمك؟</b> دوّر على نفسك في الكشوف الرسمية بتاعة الكلية لفيزياء ١ ومقدمة علوم الحاسب (اللي اتبعتت في جروب الدفعة)، واكتب رقمك من كل كشف فوق. لو مش موجود في كشف، اسأل شئون الطلاب.',
     prPrivacy: 'اسمك بيفضل على الموبايل ده. الموقع مفيهوش أي قايمة أسامي، فيه بس أكواد متلخبطة مينفعش ترجع أسامي.',
     prOne: 'ده امتحانك.', prTwo: 'دول امتحاناتك الاتنين.', prPhy: 'فيزياء ١', prIcs: 'مقدمة علوم الحاسب', prPractical: 'امتحان عملي',
-    prNum: (n, a, b) => `رقمك في الكشف: ${n} · مجموعة ${a}–${b}`, prGcal: 'تقويم جوجل', prAddCal: 'ضيفهم للتقويم',
+    prNum: (n, a, b) => `رقمك في الكشف: ${n} · مجموعة ${a}–${b}`, prIcsNote: '٢٠ درجة (PowerPoint + C++) · يرجى إحضار اللابتوب.', prGcal: 'تقويم جوجل', prAddCal: 'ضيفهم للتقويم',
     prNotMe: 'مش أنا؟ دوّر تاني', prOnlyOne: 'لقينا مادة واحدة بس. ضيف رقمك من الكشف التاني لو بتمتحن الاتنين.',
     prOfficial: 'من الجدول الرسمي للكلية. لو فيه أي اختلاف، كشف الكلية هو الصح. امتحانك الجاي هيفضل متثبت في الرئيسية لحد ما الامتحانات تخلص ٢٦ ديسمبر.',
     prDone: 'خلص', prInDays: n => `بعد ${n} أيام`, prTodayStarts: t => `النهارده · من ${t}`, prTodayNow: t => `النهارده · لحد ${t}`,
@@ -3105,6 +3105,11 @@ function prSlot(subj, n) {
     from = r[0] + idx * step;
     to = Math.min(r[1], from + step - 1);
     [sh, sm, eh, em] = PR_PHY_TIMES[idx];
+  } else if (subj === 'ics') {
+    const idx = Math.floor((n - r[0]) / 20); // groups of 20, hourly from 9 am to 6 pm
+    from = r[0] + idx * 20;
+    to = Math.min(r[1], from + 19);
+    sh = 9 + idx; sm = 0; eh = 10 + idx; em = 0;
   }
   return { subj, n, from, to, date: r[2], lab: r[3],
     start: new Date(Date.UTC(y, m - 1, d, sh - 2, sm)).toISOString(),
@@ -3191,6 +3196,7 @@ function viewPrac() {
         <div class="pr-day">${fullDate(x.start)}</div>
         <div class="pr-meta"><b><bdi>${esc(x.lab)}</bdi></b> · ${prHours(x)}</div>
         <div class="pr-meta small">${tr('prNum', x.n, x.from, x.to)}</div>
+        ${x.subj === 'ics' ? `<div class="pr-meta small">${tr('prIcsNote')}</div>` : ''}
         ${w.tag !== 'done' ? `<div class="pr-cd"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span></div>
         <a class="link pr-gc" href="${prGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a>` : ''}
       </div>`; }).join('')}</div>
