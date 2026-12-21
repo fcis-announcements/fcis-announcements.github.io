@@ -3093,8 +3093,20 @@ const PR_PHY_TIMES = [
   [9, 0, 9, 25], [9, 35, 10, 0], [10, 10, 10, 35], [10, 45, 11, 10], [11, 20, 11, 45],
   [12, 5, 12, 30], [12, 40, 13, 5], [13, 15, 13, 40], [13, 50, 14, 15]
 ];
+const PR_ICS_EXTRA = {
+  '-1': ['2026-12-24', 16, 0, 17, 0, 'CIS Lab 7 (مبنى جنيدي الدور الأول)'],
+  '-2': ['2026-12-24', 17, 0, 18, 0, 'CIS Lab 7 (مبنى جنيدي الدور الأول)'],
+  '-3': ['2026-12-24', 17, 0, 18, 0, 'CIS Lab 6 (مبنى الكلية الرئيسي الدور الأرضي أمام الأسانسير)'],
+};
 const prOn = () => Date.now() < PR_END;
 function prSlot(subj, n) {
+  if (subj === 'ics' && PR_ICS_EXTRA[n]) {
+    const [date, sh, sm, eh, em, lab] = PR_ICS_EXTRA[n];
+    const [y, m, d] = date.split('-').map(Number);
+    return { subj, n: 0, from: 0, to: 0, date, lab,
+      start: new Date(Date.UTC(y, m - 1, d, sh - 2, sm)).toISOString(),
+      end: new Date(Date.UTC(y, m - 1, d, eh - 2, em)).toISOString() };
+  }
   const r = PR_T[subj].rows.find(r => n >= r[0] && n <= r[1]);
   if (!r) return null;
   const [y, m, d] = r[2].split('-').map(Number);
@@ -3118,9 +3130,9 @@ function prSlot(subj, n) {
 /*NORM-START*/
 const PR_ALIAS = { 'ابرهيم': 'ابراهيم', 'يحي': 'يحيي', 'يحيا': 'يحيي' };
 function normWords(s) {
-  s = String(s || '').replace(/[ً-ٰٟـ]/g, '')
+  s = String(s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
-    .replace(/[^ء-ي\s]/g, ' ')
+    .replace(/[^a-zء-ي\s]/g, ' ')
     .replace(/([ء-ي])عبد/g, '$1 عبد');                                   // "عمارعبد" (missing space in a list) → "عمار عبد"
   const w = s.split(/\s+/).filter(Boolean), out = [];
   for (let i = 0; i < w.length; i++) {
@@ -3195,7 +3207,7 @@ function viewPrac() {
         <div class="pr-ct"><span class="pr-sub">${prSubj(x.subj)}</span><span class="pr-tag ${w.tag}">${w.text}</span></div>
         <div class="pr-day">${fullDate(x.start)}</div>
         <div class="pr-meta"><b><bdi>${esc(x.lab)}</bdi></b> · ${prHours(x)}</div>
-        <div class="pr-meta small">${tr('prNum', x.n, x.from, x.to)}</div>
+        ${x.n ? `<div class="pr-meta small">${tr('prNum', x.n, x.from, x.to)}</div>` : ''}
         ${x.subj === 'ics' ? `<div class="pr-meta small">${tr('prIcsNote')}</div>` : ''}
         ${w.tag !== 'done' ? `<div class="pr-cd"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span></div>
         <a class="link pr-gc" href="${prGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a>` : ''}
@@ -3260,14 +3272,14 @@ const prIcsTime = t => new Date(t).toISOString().replace(/[-:]/g, '').slice(0, 1
 function prGcal(x) {
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(prSubj(x.subj) + ' · ' + tr('prPractical')) +
     '&dates=' + prIcsTime(x.start) + '/' + prIcsTime(x.end) + '&location=' + encodeURIComponent(x.lab + ', FCIS Ain Shams') +
-    '&details=' + encodeURIComponent(tr('prNum', x.n, x.from, x.to));
+    (x.n ? '&details=' + encodeURIComponent(tr('prNum', x.n, x.from, x.to)) : '');
 }
 function prIcsFile() {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FCIS Announcements//Practicals//EN', 'CALSCALE:GREGORIAN'];
   prSlots().filter(x => Date.now() < new Date(x.end)).forEach(x => L.push('BEGIN:VEVENT',
     `UID:fcis-${x.subj}-${x.date}-${x.n}@fcis-announcements.github.io`, 'DTSTAMP:' + prIcsTime(Date.now()),
     'DTSTART:' + prIcsTime(x.start), 'DTEND:' + prIcsTime(x.end), `SUMMARY:${prSubj(x.subj)} · ${tr('prPractical')}`,
-    `LOCATION:${x.lab}\\, FCIS Ain Shams`, 'DESCRIPTION:' + tr('prNum', x.n, x.from, x.to),
+    `LOCATION:${x.lab}\\, FCIS Ain Shams`, 'DESCRIPTION:' + (x.n ? tr('prNum', x.n, x.from, x.to) : tr('prPractical')),
     'BEGIN:VALARM', 'TRIGGER:-PT12H', 'ACTION:DISPLAY', 'DESCRIPTION:' + tr('prPractical'), 'END:VALARM', 'END:VEVENT'));
   L.push('END:VCALENDAR');
   const a = document.createElement('a');
