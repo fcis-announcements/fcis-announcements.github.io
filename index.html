@@ -3288,14 +3288,14 @@ function prPost() {
     </button>`;
   }
   const sl = prSlots().filter(x => Date.now() < new Date(x.end)); if (!sl.length) return '';
-  const x = sl[0], w = prWhen(x), o = sl[1];
+  const x = sl[0], w = prWhen(x), o = sl[1], live = Date.now() >= new Date(x.start);
   return `<button class="pr-post ${w.tag === 'today' ? 'today' : ''}" id="prOpen">
     <span class="ic"><i class="ti ti-flask" aria-hidden="true"></i></span>
     <span class="tx"><span class="k">${w.tag === 'today' ? tr('prPostToday') : tr('prPostNext')}</span>
       <b>${prSubj(x.subj)} · ${fmtDate(x.start)}</b>
       <span class="s"><bdi>${esc(x.lab)}</bdi> · ${prHours(x)}</span>
       ${o ? `<span class="s">${tr('prThen', prSubj(o.subj), fmtDate(o.start))}</span>` : ''}</span>
-    <span class="pr-when">${w.tag === 'today' ? `<b>${tr('today')}</b>` : `<span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>`}</span>
+    <span class="pr-when">${live ? `<b>${tr('liveTag')}</b>` : `<span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>`}</span>
   </button>`;
 }
 // Also show Year 1 practical exams (or the finder link if skipped) inside the "This week" section on Home.
@@ -3316,14 +3316,14 @@ function prWeekRows() {
   const sl = prSlots().filter(x => Date.now() < new Date(x.end));
   if (!sl.length) return '';
   return sl.map(x => {
-    const w = prWhen(x), code = x.subj === 'phy' ? 'PHY' : 'ICS', hot = w.tag === 'today' || w.tag === 'soon';
+    const w = prWhen(x), code = x.subj === 'phy' ? 'PHY' : 'ICS', live = Date.now() >= new Date(x.start), hot = !live && (w.tag === 'today' || w.tag === 'soon');
     return `<div class="row click" data-pr-open="result" role="button" tabindex="0">
       <div class="badge" style="background:${c}26;color:${c}"><bdi>${code}</bdi></div>
       <div class="body">
         <div class="t"><span class="tt">${prSubj(x.subj)} · ${tr('prPractical')}</span></div>
         <div class="m"><span class="type-tag" style="color:${c}">${tr('prPractical')}</span> · <bdi>${esc(x.lab)}</bdi> · <span class="when">${fmtDate(x.start)} · ${prHours(x)}</span></div>
       </div>
-      <div class="left ${hot ? 'hot' : ''}">${w.tag === 'today' ? `<b>${tr('today')}</b>` : leftBox(x.start)}</div>
+      <div class="left ${hot ? 'hot' : ''} ${live ? 'live' : ''}">${live ? `<b>${Math.max(1, Math.ceil((new Date(x.end) - Date.now()) / 60000))}</b><span>${tr('minLeft')}</span>` : leftBox(x.start)}</div>
     </div>`;
   }).join('');
 }
