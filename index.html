@@ -435,7 +435,39 @@
   .finals-teaser .tx { flex: 1; min-width: 0; }
   .finals-teaser b { display: block; font-size: 15px; color: #FDE3B8; }
   .finals-teaser .tx span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .finals-teaser .new-pill { background: #FAC775; color: #2A1F12; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }  /* Reminders */
+  .finals-teaser .new-pill { background: #FAC775; color: #2A1F12; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; }
+  .fn-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .fn-sub { color: var(--muted); font-size: 13px; margin: -12px 0 14px; }
+  .fn-warn { display: flex; gap: 12px; align-items: flex-start; background: rgba(250,199,117,.10); border: 1px solid rgba(250,199,117,.35); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; color: #FDE3B8; }
+  .fn-warn .ti { font-size: 20px; color: #FAC775; flex-shrink: 0; margin-top: 1px; }
+  .fn-warn b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .fn-warn span { display: block; font-size: 13px; color: #E5C896; line-height: 1.45; }
+  .fn-seat-bar { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+  .fn-seat-bar .ti { font-size: 18px; color: var(--accent); flex-shrink: 0; }
+  .fn-seat-bar b { color: var(--text); }
+  .fn-list { display: grid; gap: 10px; margin-bottom: 18px; }
+  .fn-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 16px; }
+  .fn-card.today { border-color: var(--accent); background: rgba(143,136,240,.08); }
+  .fn-card.done { opacity: .55; }
+  .fn-card.extra { opacity: .62; border-style: dashed; }
+  .fn-ct { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .fn-code { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--card-2); color: var(--muted); }
+  .fn-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
+  .fn-tag.today { background: var(--accent); color: #fff; }
+  .fn-tag.soon { background: rgba(250,199,117,.18); color: #FAC775; }
+  .fn-tag.extra { background: rgba(250,199,117,.14); color: #FAC775; }
+  .fn-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+  [dir="rtl"] .fn-name { text-align: right; }
+  .fn-day { font-size: 14px; font-weight: 600; color: #D7D9E0; }
+  .fn-meta { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .fn-seat { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--faint); margin-top: 8px; }
+  .fn-seat .ti { font-size: 14px; }
+  .fn-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .fn-foot .cd { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .fn-foot .cd small { font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-end: 4px; }
+  .fn-gc { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .fn-extra-note { font-size: 12px; color: #E5C896; margin-top: 6px; }
+  /* Reminders */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .opt { padding: 8px 13px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--muted); }
   .opt.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -964,8 +996,8 @@ const STR = {
     appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'عربي', switchLang: 'التبديل إلى العربية',
     admin: 'Admin', adminLogin: 'Admin login', reminders: 'Reminders', notices: 'Notices', home: 'Home',
     adminBanner: 'Admin mode. Tap any deadline or notice to edit it, or use the + button to post.',
-    quiz: 'Quiz', assignment: 'Assignment', exam: 'Mid', notice: 'Notice',
-    quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Mids',
+    quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam', notice: 'Notice',
+    quizzes: 'Quizzes', assignments: 'Assignments', exams: 'Exams',
     lastDay: 'Last day to submit', nextUp: 'Next up', comingUp: 'Coming up', heroOf: (a, b) => `Task ${a} of ${b}`, submitBy: d => `Deadline: ${d}`,
     nothingDueHero: 'Nothing due. Enjoy the break.',
     prKick: 'Year 1 · Practical exams', prTitle: 'When is your practical exam?',
@@ -999,6 +1031,25 @@ const STR = {
       return 'View ' + (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]);
     },
     finalsUp: 'Final exam timetable is up',
+    fnTeaserTitle: 'Proposed Final Exams · Fall 2026',
+    fnTeaserSub: 'Not 100% official yet · Tap to see your dates & places',
+    fnTeaserTitleOff: 'Final Exams · Fall 2026',
+    fnTeaserSubOff: 'Official timetable · Tap to see your dates & places',
+    fnBadgeProp: 'Proposed',
+    fnBadgeOff: 'Official',
+    fnPageTitle: 'Proposed Final Exams',
+    fnPageTitleOff: 'Final Exams',
+    fnPageSub: y => `${y} · Fall 2026`,
+    fnWarnTitle: 'Proposed timetable — not 100% official yet',
+    fnWarnBody: 'Dates and times may still change until the official schedule is released. Everyone takes each exam at the same time.',
+    fnSeatBar: '<b>Seat & hall numbers:</b> Not announced yet. We\'ll add your seat and hall here as soon as the lists drop.',
+    fnSeatLine: 'Seat & hall: Not announced yet',
+    fnExtraTag: 'Only if enrolled',
+    fnExtraNote: 'Not part of your regular term — only for students who registered this subject.',
+    fnAddCal: 'Add to calendar',
+    fnExamWord: 'Final Exam (Proposed)',
+    fnExamWordOff: 'Final Exam',
+    fnDeptTag: d => `${d} only`,
     remindCardTitle: 'Get reminders on your phone', remindCardSub: 'Before quizzes, assignments and exams. You choose when.', hide: 'Hide',
     installCardTitle: 'Install the FCIS app', installCardSub: 'Get better notifications and always stay on track.',
     installTitle: 'Install the FCIS app', installSub: 'Free · takes a few seconds',
@@ -1024,12 +1075,12 @@ const STR = {
     submitNow: 'Submit now', openSince: d => `Open since ${d}`,
     general: 'GENERAL', pinned: 'Pinned', isNew: 'New', photo: 'Photo',
     prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'This month', today: 'Today', tomorrow: 'Tomorrow',
-    legendDue: 'Something due, colored by subject', legendExam: 'Mid day', nothingDay: 'Nothing on this day.',
-    restOf: m => `Rest of ${m}`, nothingMonth: 'Nothing else this month.', allExams: 'All upcoming mids', noExams: 'No mids scheduled.',
+    legendDue: 'Something due, colored by subject', legendExam: 'Exam day', nothingDay: 'Nothing on this day.',
+    restOf: m => `Rest of ${m}`, nothingMonth: 'Nothing else this month.', allExams: 'All upcoming exams', noExams: 'No exams scheduled.',
     noNotices: 'No notices yet.', back: 'Back', finalsTitle: 'Finals', uploadTimetable: 'Upload exam timetable', edit: 'Edit',
     postedAgo: s => `Posted ${s}`, tapZoom: 'tap a photo to zoom',
     finalsEmpty: "The final exam timetable will show up here as soon as it's posted.",
-    upcomingExams: 'Upcoming mids', noExamsYet: 'No mids scheduled yet.',
+    upcomingExams: 'Upcoming exams', noExamsYet: 'No exams scheduled yet.',
     subjects: 'Subjects', done: 'Done', editSubjects: 'Edit subjects', subjectsHint: 'Tap a subject to rename it, change its color, or delete it.',
     typeIn: (ty, left) => `${ty} in ${left}`, nothingDueShort: 'Nothing due', addSubject: 'Add subject',
     subjectCounts: (u, n) => `${u} upcoming · ${n} ${n === 1 ? 'notice' : 'notices'}`, editSubject: 'Edit subject', postFor: c => `Post for ${c}`,
@@ -1123,8 +1174,8 @@ const STR = {
     appTitle: 'FCIS Announcements', logoSub: 'Announcements', otherLang: 'EN', switchLang: 'Switch to English',
     admin: 'الأدمن', adminLogin: 'دخول الأدمن', reminders: 'التذكيرات', notices: 'الإعلانات', home: 'الرئيسية',
     adminBanner: 'وضع الأدمن. اضغط على أي موعد أو إعلان لتعديله، أو استخدم زر + للنشر.',
-    quiz: 'كويز', assignment: 'أسايمنت', exam: 'ميد', notice: 'إعلان',
-    quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الميدات',
+    quiz: 'كويز', assignment: 'أسايمنت', exam: 'امتحان', notice: 'إعلان',
+    quizzes: 'الكويزات', assignments: 'الأسايمنتات', exams: 'الامتحانات',
     lastDay: 'آخر يوم للتسليم', nextUp: 'القادم', comingUp: 'بعد كده', heroOf: (a, b) => `مهمة ${a} من ${b}`, submitBy: d => `الموعد النهائي: ${d}`,
     nothingDueHero: 'لا يوجد شيء مطلوب الآن. استمتع بالراحة.',
     prKick: 'السنة الأولى · الامتحانات العملي', prTitle: 'امتحانك العملي إمتى؟',
@@ -1157,6 +1208,25 @@ const STR = {
       return 'عرض ' + parts.map(([k, n]) => w[k](n)).join(' و');
     },
     finalsUp: 'تم نشر جدول الامتحانات النهائية',
+    fnTeaserTitle: 'جدول الفاينال المقترح · خريف ٢٠٢٦',
+    fnTeaserSub: 'مش رسمي ١٠٠٪ لسه · اضغط عشان تشوف مواعيدك وأماكنك',
+    fnTeaserTitleOff: 'جدول الامتحانات النهائية · خريف ٢٠٢٦',
+    fnTeaserSubOff: 'الجدول الرسمي · اضغط عشان تشوف مواعيدك وأماكنك',
+    fnBadgeProp: 'مقترح',
+    fnBadgeOff: 'رسمي',
+    fnPageTitle: 'جدول الفاينال المقترح',
+    fnPageTitleOff: 'الامتحانات النهائية',
+    fnPageSub: y => `${y} · خريف ٢٠٢٦`,
+    fnWarnTitle: 'جدول مقترح — مش رسمي ١٠٠٪ لسه',
+    fnWarnBody: 'المواعيد قابلة للتغيير لحد ما ينزل الجدول الرسمي. كل الطلاب بيمتحنوا في نفس الميعاد.',
+    fnSeatBar: '<b>أرقام الجلوس واللجان:</b> لم تُعلن بعد. هنضيف رقم جلوسك ولجنتك هنا أول ما الكشوف تنزل.',
+    fnSeatLine: 'رقم الجلوس واللجنة: لم يُعلن بعد',
+    fnExtraTag: 'للمسجلين بالمادة فقط',
+    fnExtraNote: 'مش ضمن مواد الترم العادية — فقط للطلاب المسجلين المادة دي.',
+    fnAddCal: 'ضيفهم للتقويم',
+    fnExamWord: 'امتحان فاينال (مقترح)',
+    fnExamWordOff: 'امتحان فاينال',
+    fnDeptTag: d => `قسم ${d} فقط`,
     remindCardTitle: 'فعّل التذكيرات على موبايلك', remindCardSub: 'قبل الكويزات والأسايمنتات والامتحانات، في الوقت الذي تختاره.', hide: 'إخفاء',
     installCardTitle: 'ثبّت تطبيق FCIS', installCardSub: 'إشعارات أفضل عشان ما تفوتش حاجة',
     installTitle: 'ثبّت تطبيق FCIS', installSub: 'مجاني · يستغرق ثوانٍ',
@@ -1182,12 +1252,12 @@ const STR = {
     submitNow: 'سلّم دلوقتي', openSince: d => `مفتوح من ${d}`,
     general: 'عام', pinned: 'مثبّت', isNew: 'جديد', photo: 'صورة',
     prevMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', thisMonth: 'هذا الشهر', today: 'اليوم', tomorrow: 'غدًا',
-    legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم ميد', nothingDay: 'لا يوجد شيء في هذا اليوم.',
-    restOf: m => `باقي شهر ${m}`, nothingMonth: 'لا يوجد شيء آخر هذا الشهر.', allExams: 'كل الميدات القادمة', noExams: 'لا توجد ميدات مجدولة.',
+    legendDue: 'موعد تسليم، بلون المادة', legendExam: 'يوم امتحان', nothingDay: 'لا يوجد شيء في هذا اليوم.',
+    restOf: m => `باقي شهر ${m}`, nothingMonth: 'لا يوجد شيء آخر هذا الشهر.', allExams: 'كل الامتحانات القادمة', noExams: 'لا توجد امتحانات مجدولة.',
     noNotices: 'لا توجد إعلانات بعد.', back: 'رجوع', finalsTitle: 'الامتحانات النهائية', uploadTimetable: 'رفع جدول الامتحانات', edit: 'تعديل',
     postedAgo: s => `نُشر ${s}`, tapZoom: 'اضغط على الصورة لتكبيرها',
     finalsEmpty: 'سيظهر جدول الامتحانات النهائية هنا فور نشره.',
-    upcomingExams: 'الميدات القادمة', noExamsYet: 'لا توجد ميدات مجدولة بعد.',
+    upcomingExams: 'الامتحانات القادمة', noExamsYet: 'لا توجد امتحانات مجدولة بعد.',
     subjects: 'المواد', done: 'تم', editSubjects: 'تعديل المواد', subjectsHint: 'اضغط على مادة لتغيير اسمها أو لونها أو لحذفها.',
     typeIn: (ty, left) => `${ty} بعد ${left}`, nothingDueShort: 'لا يوجد مطلوب', addSubject: 'إضافة مادة',
     subjectCounts: (u, n) => `${u} قادم · ${n} إعلان`, editSubject: 'تعديل المادة', postFor: c => `نشر لـ ${c}`,
@@ -2054,7 +2124,7 @@ function viewHome() {
   }
   return header() + profileBar() + prPost() + hero + liveCards + `
     <div class="pills">${mySubjects().map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
-    ${finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${tr('finalsUp')}</b><span dir="auto">${esc(importantList()[0].title)}</span></span><i class="ti ti-chevron-right"></i></button>` : ''}
+    ${finalsOn() || finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${finalsOn() ? (FINALS_DATA.official ? tr('fnTeaserTitleOff') : tr('fnTeaserTitle')) : tr('finalsUp')}</b><span dir="auto">${finalsOn() ? (FINALS_DATA.official ? tr('fnTeaserSubOff') : tr('fnTeaserSub')) : esc(importantList()[0].title)}</span></span>${finalsOn() ? `<span class="new-pill">${FINALS_DATA.official ? tr('fnBadgeOff') : tr('fnBadgeProp')}</span>` : ''}<i class="ti ti-chevron-right"></i></button>` : ''}
     ${showInstallCard() ? `<button class="remind-card install-card" id="installCard">
         <span class="ic"><i class="ti ti-download"></i></span>
         <span><b>${tr('installCardTitle')}</b><span class="s">${tr('installCardSub')}</span></span>
@@ -2125,11 +2195,167 @@ function viewNotices() {
 }
 
 const importantList = () => [...finals].sort((a, b) => new Date(b.posted) - new Date(a.posted));
+/* ---------- Proposed Final Exams (Fall 2026, Levels 1–4) ----------
+   Flip official:true when the official timetable drops, and seatsReady:true once per-student seat lists are added. */
+const FINALS_DATA = {
+  official: true,
+  seatsReady: false,
+  end: Date.UTC(2027, 0, 21, 16, 0), // 21 Jan 2027, 6:00 PM Cairo
+  places: {
+    uni:    { en: 'University Exam Building (مبنى امتحانات الجامعة)', ar: 'مبنى امتحانات الجامعة' },
+    fac:    { en: 'Faculty Building (مبنى الكلية)', ar: 'مبنى الكلية' },
+    facgen: { en: 'Faculty & Genedy Building (مبنى الكلية ومبنى جنيدي)', ar: 'مبنى الكلية ومبنى جنيدي' },
+    labs:   { en: 'Faculty Labs (معامل الكلية)', ar: 'معامل الكلية' },
+  },
+  exams: [
+    // Level 1
+    { y: 1, d: [], c: 'BSC121',  sc: 'PHY',  sy: 1, st: 1, name: 'Physics I',                          date: '2026-12-30', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 1, d: [], c: 'CIS 160', sc: 'COMP', sy: 1, st: 1, name: 'Introduction to Computer Sciences',  date: '2027-01-03', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 1, d: [], c: 'HUM 222', sc: 'BUS',  sy: 1, st: 2, name: 'Business Administration',            date: '2027-01-05', sh: 11, sm: 30, eh: 13, em: 30, p: 'fac', extra: true },
+    { y: 1, d: [], c: 'HUM 204', sc: 'PSYC', sy: 1, st: 1, name: 'Psychology',                         date: '2027-01-10', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 1, d: [], c: 'BSC 123', sc: 'P&S',  sy: 1, st: 1, name: 'Probability & Statistics',           date: '2027-01-13', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 1, d: [], c: 'BSC 122', sc: 'CAL',  sy: 1, st: 1, name: 'Calculus I',                         date: '2027-01-17', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 1, d: [], c: 'HUM110',  sc: 'ENG',  sy: 1, st: 1, name: 'English Language I',                 date: '2027-01-21', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+
+    // Level 2
+    { y: 2, d: [], c: 'BSC 221', sc: 'DISC', sy: 2, st: 1, name: 'Discrete Mathematics',               date: '2026-12-31', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 2, d: [], c: 'CIS 243', sc: 'AI',   sy: 2, st: 2, name: 'Artificial Intelligence',            date: '2027-01-03', sh: 11, sm: 30, eh: 13, em: 30, p: 'fac', extra: true },
+    { y: 2, d: [], c: 'CIS 260', sc: 'LD',   sy: 2, st: 1, name: 'Logic Design',                       date: '2027-01-04', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 2, d: [], c: 'CIS 250', sc: 'OOP',  sy: 2, st: 1, name: 'Object-Oriented Programming',        date: '2027-01-09', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 2, d: [], c: 'HUM113',  sc: 'RW',   sy: 2, st: 1, name: 'Report Writing',                     date: '2027-01-11', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 2, d: [], c: 'CIS 240', sc: 'STAT', sy: 2, st: 1, name: 'Statistical Analysis',               date: '2027-01-14', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 2, d: [], c: 'CIS 230', sc: 'OR',   sy: 2, st: 2, name: 'Operations Research',                date: '2027-01-16', sh: 14, sm: 30, eh: 16, em: 30, p: 'fac', extra: true },
+    { y: 2, d: [], c: 'BSC125',  sc: 'CAL2', sy: 1, st: 2, name: 'Calculus II',                        date: '2027-01-17', sh: 11, sm: 30, eh: 13, em: 30, p: 'fac', extra: true },
+    { y: 2, d: [], c: 'CIS 280', sc: 'DB',   sy: 2, st: 1, name: 'Database Management Systems',        date: '2027-01-18', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+
+    // Level 3
+    { y: 3, d: [],       c: 'CIS 353', sc: 'OS',   sy: 3, st: 1, name: 'Operating Systems',            date: '2027-01-02', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 3, d: [],       c: 'CIS 365', sc: 'NET',  sy: 3, st: 1, name: 'Computer Networks',            date: '2027-01-05', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 3, d: ['SC'],   c: 'SCO 313', sc: 'NUM',  sy: 3, st: 1, name: 'Numerical Computing',          date: '2027-01-10', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 3, d: ['CSys'], c: 'SCO 321', sc: 'DSP',  sy: 3, st: 1, name: 'Digital Signal Processing',    date: '2027-01-10', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 3, d: ['IS'],   c: 'INF 312', sc: 'SINF', sy: 3, st: 1, name: 'Statistical Inference',        date: '2027-01-10', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 3, d: [],       c: 'CIS 290', sc: 'SAAD', sy: 3, st: 1, name: 'System Analysis & Design',     date: '2027-01-12', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 3, d: ['CS','IS'], c: 'INF 311', sc: 'DM', sy: 3, st: 1, name: 'Data Mining',                 date: '2027-01-16', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 3, d: ['SC'],   c: 'SCO 321', sc: 'DSP',  sy: 3, st: 1, name: 'Digital Signal Processing',    date: '2027-01-16', sh: 14, sm: 30, eh: 16, em: 30, p: 'uni' },
+    { y: 3, d: ['CSys'], c: 'CSY 340', sc: 'MP',   sy: 3, st: 1, name: 'Microprocessors & Interfacing', date: '2027-01-17', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 3, d: ['CS'],   c: 'CSC 360', sc: 'COMP', sy: 3, st: 1, name: 'Compiler Theory',              date: '2027-01-21', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+
+    // Level 4
+    { y: 4, d: [],       c: 'HUM 224', sc: '',     sy: 4, st: 1, name: 'Society Cases',                date: '2026-12-27', sh: 9,  sm: 0,  eh: 11, em: 0,  p: 'labs' },
+    { y: 4, d: ['IS'],   c: 'INF 423', sc: 'SEC',  sy: 4, st: 1, name: 'Cyber Security',               date: '2026-12-30', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['SC'],   c: 'CSY 410', sc: '',     sy: 4, st: 1, name: 'Computer & Network Security',  date: '2026-12-30', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CSys'], c: 'CSY 360', sc: 'PDA',  sy: 4, st: 1, name: 'Parallel & Distributed Architectures', date: '2026-12-30', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS'],   c: 'INF 412', sc: '',     sy: 4, st: 1, name: 'Cloud Computing',              date: '2026-12-30', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS','SC'], c: 'SCO 411', sc: 'NN', sy: 4, st: 1, name: 'Neural Networks & Deep Learning', date: '2026-12-31', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS'],   c: 'CSC 420', sc: 'TOC',  sy: 4, st: 2, name: 'Theory of Computation',        date: '2026-12-31', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['SC'],   c: 'SCO 312', sc: 'SIM',  sy: 4, st: 1, name: 'Modeling & Simulation',        date: '2027-01-02', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['IS'],   c: 'INF 416', sc: 'HCI',  sy: 4, st: 1, name: 'Human-Computer Interaction',   date: '2027-01-03', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['IS'],   c: 'INF 422', sc: 'SMA',  sy: 4, st: 2, name: 'Social Media Analytics',       date: '2027-01-03', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['CSys'], c: 'CSY 420', sc: 'RTS',  sy: 4, st: 1, name: 'Real-Time Systems',            date: '2027-01-04', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS'],   c: 'SCO 321', sc: 'DSP',  sy: 4, st: 1, name: 'Digital Signal Processing',    date: '2027-01-04', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['SC'],   c: 'SCO 421', sc: 'CV',   sy: 4, st: 1, name: 'Computer Vision',              date: '2027-01-04', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CSys'], c: 'SCO 421', sc: 'CV',   sy: 4, st: 2, name: 'Computer Vision',              date: '2027-01-04', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['CSys'], c: 'CSY 350', sc: 'EMB',  sy: 3, st: 2, name: 'Embedded Systems',             date: '2027-01-05', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['SC'],   c: 'SCO433',  sc: '',     sy: 4, st: 1, name: 'Game Design & Implementation', date: '2027-01-09', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS'],   c: 'CSC 470', sc: 'IOT',  sy: 4, st: 1, name: 'Internet of Things (IoT)',     date: '2027-01-09', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['SC'],   c: 'SCO 436', sc: '',     sy: 4, st: 1, name: 'Computer Animation',           date: '2027-01-09', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['IS'],   c: 'INF 411', sc: 'DSCI', sy: 4, st: 1, name: 'Data Science I',               date: '2027-01-11', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: [],       c: 'CIS 220', sc: 'ARCH', sy: 2, st: 2, name: 'Computer Organization & Architecture', date: '2027-01-11', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: [],       c: 'BSC126',  sc: 'PHY2', sy: 1, st: 2, name: 'Physics II',                   date: '2027-01-11', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['CSys'], c: 'CSY 410', sc: 'CNS',  sy: 3, st: 2, name: 'Computer & Network Security',  date: '2027-01-11', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['CS'],   c: 'INF 423', sc: '',     sy: 4, st: 1, name: 'Cyber Security',               date: '2027-01-11', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['IS','CSys'], c: 'INF 421', sc: 'MOB', sy: 4, st: 1, name: 'Mobile Computing & Development', date: '2027-01-13', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CSys'], c: 'CSY 450', sc: 'PERV', sy: 4, st: 1, name: 'Pervasive Computing',          date: '2027-01-13', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['SC'],   c: 'SCO 422', sc: 'CGEO', sy: 4, st: 1, name: 'Computational Geometry',       date: '2027-01-13', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS'],   c: 'CSC 425', sc: 'IP',   sy: 4, st: 1, name: 'Image Processing',             date: '2027-01-14', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CSys'], c: 'CSC 470', sc: 'IOT',  sy: 4, st: 1, name: 'Internet of Things (IoT)',     date: '2027-01-16', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CSys'], c: 'SCO 435', sc: 'ROB',  sy: 4, st: 2, name: 'Computational Robotics',       date: '2027-01-16', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['SC'],   c: 'INF 416', sc: 'HCI',  sy: 4, st: 2, name: 'Human-Computer Interaction',   date: '2027-01-16', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+    { y: 4, d: ['SC'],   c: 'SCO 439', sc: 'QC',   sy: 4, st: 1, name: 'Quantum Computing',            date: '2027-01-17', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CS'],   c: 'CSC 430', sc: 'LP',   sy: 4, st: 1, name: 'Logic Programming',            date: '2027-01-18', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['CSys'], c: 'SCO 322', sc: '',     sy: 4, st: 1, name: 'Machine Learning',             date: '2027-01-18', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: ['IS'],   c: 'INF 415', sc: 'DP',   sy: 4, st: 1, name: 'Software Design Patterns',     date: '2027-01-18', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen' },
+    { y: 4, d: [],       c: 'CIS 340', sc: 'ALGO', sy: 3, st: 2, name: 'Analysis & Design of Algorithms', date: '2027-01-21', sh: 11, sm: 30, eh: 13, em: 30, p: 'facgen', extra: true },
+  ],
+};
+const finalsOn = () => Date.now() < FINALS_DATA.end;
+function fnISO(date, h, m) {
+  const [y, mo, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, h - 2, m)).toISOString(); // Cairo = UTC+2
+}
+function fnPlace(k) { const p = FINALS_DATA.places[k]; return p ? (isRTL() ? p.ar : p.en) : ''; }
+function fnMyExams() {
+  const yr = profile?.year || 1, dept = profile?.dept || null, picked = pickedSet();
+  const findSub = x => x.sc ? subjects.find(s => s.year === x.sy && s.term === x.st && s.code === x.sc) : null;
+  const rows = [];
+  const seen = new Set();
+  const add = (x, enrolled, dimmed) => {
+    const k = `${x.date}|${x.sh}|${x.c}|${x.d.join(',')}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    const start = fnISO(x.date, x.sh, x.sm), end = fnISO(x.date, x.eh, x.em);
+    rows.push({ ...x, start, end, enrolled, dimmed });
+  };
+  FINALS_DATA.exams.forEach(x => {
+    const s = findSub(x);
+    const isPicked = !!(s && picked.has(s.id));
+    const inMyYear = x.y === yr && (!hasDepts(yr) || !dept || !x.d.length || x.d.includes(dept));
+    if (inMyYear) {
+      const dimmed = !!x.extra && !isPicked;
+      add(x, isPicked || !x.extra, dimmed);
+    } else if (isPicked && (!x.d.length || !dept || x.d.includes(dept))) {
+      add(x, true, false);
+    }
+  });
+  return rows.sort((a, b) => a.start.localeCompare(b.start));
+}
+function fnGcal(x) {
+  const ew = FINALS_DATA.official ? tr('fnExamWordOff') : tr('fnExamWord');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`${x.name} · ${ew}`) +
+    '&dates=' + prIcsTime(x.start) + '/' + prIcsTime(x.end) + '&location=' + encodeURIComponent(fnPlace(x.p) + ', FCIS Ain Shams') +
+    '&details=' + encodeURIComponent(`${x.c} · ${FINALS_DATA.official ? tr('fnSeatLine') : `${tr('fnWarnTitle')} · ${tr('fnSeatLine')}`}`);
+}
+function fnIcsFile() {
+  const ew = FINALS_DATA.official ? tr('fnExamWordOff') : tr('fnExamWord');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FCIS Announcements//Finals//EN', 'CALSCALE:GREGORIAN'];
+  fnMyExams().filter(x => !x.dimmed && Date.now() < new Date(x.end)).forEach(x => L.push('BEGIN:VEVENT',
+    `UID:fcis-final-${x.c.replace(/\s+/g, '')}-${x.date}@fcis-announcements.github.io`, 'DTSTAMP:' + prIcsTime(Date.now()),
+    'DTSTART:' + prIcsTime(x.start), 'DTEND:' + prIcsTime(x.end), `SUMMARY:${x.name} · ${ew}`,
+    `LOCATION:${fnPlace(x.p).replace(/,/g, '\\,')}\\, FCIS Ain Shams`,
+    `DESCRIPTION:${x.c} · ${FINALS_DATA.official ? tr('fnSeatLine') : `${tr('fnWarnTitle')} · ${tr('fnSeatLine')}`}`,
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + x.name, 'END:VALARM', 'END:VEVENT'));
+  L.push('END:VCALENDAR');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' }));
+  a.download = FINALS_DATA.official ? 'fcis-final-exams.ics' : 'fcis-proposed-finals.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
 function viewFinals() {
   const list = importantList();
   const exams = upcoming().filter(e => e.type === 'exam');
-  return `<button class="btn" data-go="home" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
-    <h1 class="page">${tr('finalsTitle')}</h1>
+  const myFn = finalsOn() ? fnMyExams() : [];
+  const yrLabel = profile ? `${yearLabel(profile.year)}${profile.dept ? ' · ' + profile.dept : ''}` : yearLabel(1);
+  const hasCal = myFn.some(x => !x.dimmed && Date.now() < new Date(x.end));
+  return `<div class="fn-top"><button class="btn" data-go="home"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
+      ${hasCal ? `<button class="btn" id="fnIcs"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('fnAddCal')}</button>` : ''}</div>
+    <h1 class="page">${finalsOn() ? (FINALS_DATA.official ? tr('fnPageTitleOff') : tr('fnPageTitle')) : tr('finalsTitle')}</h1>
+    ${finalsOn() ? `<p class="fn-sub">${tr('fnPageSub', yrLabel)}</p>
+      ${!FINALS_DATA.official ? `<div class="fn-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i><div><b>${tr('fnWarnTitle')}</b><span>${tr('fnWarnBody')}</span></div></div>` : ''}
+      ${!FINALS_DATA.seatsReady ? `<div class="fn-seat-bar"><i class="ti ti-armchair" aria-hidden="true"></i><span>${tr('fnSeatBar')}</span></div>` : ''}
+      <div class="fn-list">${myFn.map(x => {
+        const w = prWhen(x);
+        const cls = ['fn-card', x.dimmed ? 'extra' : w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
+        const tag = x.dimmed ? `<span class="fn-tag extra">${tr('fnExtraTag')}</span>` : `<span class="fn-tag ${w.tag}">${w.text}</span>`;
+        return `<div class="${cls}">
+          <div class="fn-ct"><span class="fn-code"><bdi>${esc(x.c)}</bdi></span>${tag}</div>
+          <div class="fn-name" dir="auto">${esc(x.name)}</div>
+          <div class="fn-day">${fullDate(x.start)}</div>
+          <div class="fn-meta">${fmtTime(x.start)} – ${fmtTime(x.end)} · <bdi>${esc(fnPlace(x.p))}</bdi></div>
+          ${x.dimmed ? `<div class="fn-extra-note">${tr('fnExtraNote')}</div>`
+            : !FINALS_DATA.seatsReady && w.tag !== 'done' ? `<div class="fn-seat"><i class="ti ti-armchair" aria-hidden="true"></i>${tr('fnSeatLine')}</div>` : ''}
+          ${w.tag !== 'done' ? `<div class="fn-foot"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>
+            <a class="link fn-gc" href="${fnGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a></div>` : ''}
+        </div>`;
+      }).join('')}</div>` : ''}
     ${canGeneral() ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>${tr('uploadTimetable')}</button>` : ''}
     ${list.length ? list.map(f => `<div class="final">
         ${canGeneral() ? `<button class="edit-btn" data-final="${f.id}" aria-label="${tr('edit')}"><i class="ti ti-pencil"></i></button>` : ''}
@@ -2138,7 +2364,7 @@ function viewFinals() {
         ${f.note ? `<div class="fn">${richText(f.note)}</div>` : ''}
         ${photosHTML(f.photos)}
       </div>`).join('')
-    : `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">${tr('finalsEmpty')}</div>`}
+    : (!finalsOn() ? `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">${tr('finalsEmpty')}</div>` : '')}
     <div class="section">${tr('upcomingExams')}</div>
     <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : `<div class="empty">${tr('noExamsYet')}</div>`}</div>`;
 }
@@ -3041,6 +3267,7 @@ document.addEventListener('click', e => {
   if (t.closest('#installCard')) return openInstall();
   if (t.closest('#remindBtn') || t.closest('#remindCard')) return openReminders();
   if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId && canGeneral() ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
+  if (t.closest('#fnIcs')) return fnIcsFile();
   if (t.closest('#newFinal') && canGeneral()) return openFinalsComposer();
   const fe = t.closest('[data-final]'); if (fe && canGeneral()) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
   const cp = t.closest('[data-compose]'); if (cp && canPostAny()) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
