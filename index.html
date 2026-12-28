@@ -454,6 +454,9 @@
   .fn-code { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--card-2); color: var(--muted); }
   .fn-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
   .fn-tag.today { background: var(--accent); color: #fff; }
+  .fn-tag.today .cd { font-size: 11px; font-weight: 800; }
+  .fn-tag.today .cd small { font-size: 10px; font-weight: 700; opacity: .85; margin-inline-end: 2px; }
+  .fn-tag.live { background: #25D366; color: #0B2E17; }
   .fn-tag.soon { background: rgba(250,199,117,.18); color: #FAC775; }
   .fn-tag.extra { background: rgba(250,199,117,.14); color: #FAC775; }
   .fn-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
@@ -2585,8 +2588,12 @@ function viewFinals() {
           </div>
         </div>
         <div class="fn-compact">${myPersonal.map(x => {
-          const w = prWhen(x);
-          const cls = ['fn-crow', w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
+          const w = prWhen(x), now = Date.now(), stMs = Date.parse(x.start), enMs = Date.parse(x.end);
+          const live = now >= stMs && now < enMs, soonH = !live && stMs > now && (stMs - now) < 86400000;
+          const cls = ['fn-crow', (live || w.tag === 'today') ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
+          const tagHTML = live ? `<span class="fn-tag live">${tr('liveTag')}</span>`
+            : soonH ? `<span class="fn-tag today"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span></span>`
+            : `<span class="fn-tag ${w.tag}">${w.text}</span>`;
           return `<div class="${cls}">
             <div class="fn-cr-top">
               <span class="fn-cr-name" dir="auto">${esc(x.name)}</span>
@@ -2595,7 +2602,7 @@ function viewFinals() {
             <div class="fn-cr-bot">
               <span class="fn-cr-loc" dir="auto"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(x.loc)}${x.seq ? ` · #${x.seq}` : ''}</span>
               <span class="fn-cr-right">
-                <span class="fn-tag ${w.tag}">${w.text}</span>
+                ${tagHTML}
                 ${w.tag !== 'done' ? `<a class="fn-cr-gc" href="${fnGcal(x)}" target="_blank" rel="noopener" aria-label="${tr('prGcal')}" title="${tr('prGcal')}"><i class="ti ti-calendar-plus" aria-hidden="true"></i></a>` : ''}
               </span>
             </div>
@@ -2647,8 +2654,8 @@ function viewFinals() {
         ${photosHTML(f.photos)}
       </div>`).join('')
     : (!finalsOn() ? `<div class="empty" style="background:var(--card);border-radius:var(--radius);padding:36px 16px">${tr('finalsEmpty')}</div>` : '')}
-    <div class="section">${tr('upcomingExams')}</div>
-    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : `<div class="empty">${tr('noExamsYet')}</div>`}</div>`;
+    ${!me ? `<div class="section">${tr('upcomingExams')}</div>
+    <div class="panel">${exams.length ? exams.map(e => eventRow(e)).join('') : `<div class="empty">${tr('noExamsYet')}</div>`}</div>` : ''}`;
 }
 
 function viewSubjects() {
