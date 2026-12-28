@@ -486,6 +486,21 @@
   .fn-hall-box { margin-top: 10px; background: var(--bg); border: 1px solid rgba(143,136,240,.30); border-radius: 12px; padding: 10px 12px; }
   .fn-hall-loc { font-size: 14px; font-weight: 700; color: #D8D4FF; line-height: 1.45; }
   .fn-hall-sub { font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .fn-compact { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+  .fn-crow { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .fn-crow:last-child { border-bottom: none; }
+  .fn-crow.today { background: rgba(143,136,240,.10); }
+  .fn-crow.done { opacity: .5; }
+  .fn-cr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .fn-cr-name { font-size: 15px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fn-cr-when { font-size: 12px; color: #D7D9E0; white-space: nowrap; flex-shrink: 0; font-weight: 600; }
+  .fn-cr-bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #C9C4FF; }
+  .fn-cr-loc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fn-cr-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .fn-cr-gc { color: var(--muted); text-decoration: none; font-size: 15px; display: inline-flex; align-items: center; }
+  .fn-cr-gc:hover { color: #C9C4FF; }
+  .fn-done-bar { display: flex; gap: 8px; margin-bottom: 18px; }
+  .fn-done-bar .btn.primary { flex: 1; justify-content: center; padding: 13px 16px; font-size: 15px; }
   .row-seat { font-size: 12px; color: #C9C4FF; margin-top: 4px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; line-height: 1.35; }
   .row-seat .ti { font-size: 13px; flex-shrink: 0; }
   .hero-seat { font-size: 13px; opacity: .95; margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; background: rgba(0,0,0,.22); padding: 4px 10px; border-radius: 10px; line-height: 1.35; }
@@ -2568,24 +2583,28 @@ function viewFinals() {
             <span>${yearLabel(me.level)}${me.dept ? ' · ' + me.dept : ''}</span>
             <span>· ${tr('fnExamsCount', myPersonal.length)}</span>
           </div>
-          <div class="fn-me-acts"><button class="btn" id="fnAgain">${tr('prNotMe')}</button></div>
         </div>
-        <div class="fn-list">${myPersonal.map(x => {
+        <div class="fn-compact">${myPersonal.map(x => {
           const w = prWhen(x);
-          const cls = ['fn-card', w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
+          const cls = ['fn-crow', w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
           return `<div class="${cls}">
-            <div class="fn-ct"><span class="fn-code"><bdi>${esc(x.c)}</bdi></span><span class="fn-tag ${w.tag}">${w.text}</span></div>
-            <div class="fn-name" dir="auto">${esc(x.name)}</div>
-            <div class="fn-day">${fullDate(x.start)}</div>
-            <div class="fn-meta">${fmtTime(x.start)} – ${fmtTime(x.end)}</div>
-            <div class="fn-hall-box">
-              <div class="fn-hall-loc" dir="auto"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(x.loc)}</div>
-              <div class="fn-hall-sub">${me.seat ? `${tr('fnSeatNum', me.seat)} · ` : ''}${tr('fnSheetSeq', x.sheet, x.seq)}</div>
+            <div class="fn-cr-top">
+              <span class="fn-cr-name" dir="auto">${esc(x.name)}</span>
+              <span class="fn-cr-when">${fmtDate(x.start)} · ${fmtTime(x.start)}</span>
             </div>
-            ${w.tag !== 'done' ? `<div class="fn-foot"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>
-              <a class="link fn-gc" href="${fnGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a></div>` : ''}
+            <div class="fn-cr-bot">
+              <span class="fn-cr-loc" dir="auto"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(x.loc)}${x.seq ? ` · #${x.seq}` : ''}</span>
+              <span class="fn-cr-right">
+                <span class="fn-tag ${w.tag}">${w.text}</span>
+                ${w.tag !== 'done' ? `<a class="fn-cr-gc" href="${fnGcal(x)}" target="_blank" rel="noopener" aria-label="${tr('prGcal')}" title="${tr('prGcal')}"><i class="ti ti-calendar-plus" aria-hidden="true"></i></a>` : ''}
+              </span>
+            </div>
           </div>`;
-        }).join('')}</div>`
+        }).join('')}</div>
+        <div class="fn-done-bar">
+          <button class="btn primary" data-go="home"><i class="ti ti-check" aria-hidden="true"></i>${tr('done')}</button>
+          <button class="btn" id="fnAgain">${tr('prNotMe')}</button>
+        </div>`
       : `${FINALS_DATA.seatsReady ? `<div class="fn-search-box">
           <h2>${tr('fnFindTitle')}</h2>
           <p class="fn-sh">${tr('fnFindSub')}</p>
