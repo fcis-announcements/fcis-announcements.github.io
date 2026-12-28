@@ -467,6 +467,28 @@
   .fn-foot .cd small { font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-end: 4px; }
   .fn-gc { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; text-decoration: none; }
   .fn-extra-note { font-size: 12px; color: #E5C896; margin-top: 6px; }
+  .fn-search-box { background: var(--card); border: 1px solid rgba(143,136,240,.35); border-radius: var(--radius); padding: 16px; margin-bottom: 18px; }
+  .fn-search-box h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+  .fn-search-box .fn-sh { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+  .fn-search-box .pr-row { margin-bottom: 8px; }
+  .fn-pick-wrap { margin-top: 10px; }
+  .fn-pick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .fn-pick-list { display: grid; gap: 6px; max-height: 310px; overflow-y: auto; padding: 2px; border-radius: 12px; }
+  .fn-cand { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; color: var(--text); text-align: start; cursor: pointer; }
+  .fn-cand:hover, .fn-cand:active { border-color: var(--accent); background: rgba(143,136,240,.10); }
+  .fn-cand .nm { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .fn-cand .meta { font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; text-align: end; }
+  .fn-me-card { background: linear-gradient(135deg, rgba(143,136,240,.14), rgba(143,136,240,.04)); border: 1px solid rgba(143,136,240,.35); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .fn-me-hi { font-size: 20px; font-weight: 800; color: #E4E1FF; margin: 0 0 6px; line-height: 1.35; }
+  .fn-me-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .fn-me-pill { background: var(--card); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .fn-me-acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .fn-hall-box { margin-top: 10px; background: var(--bg); border: 1px solid rgba(143,136,240,.30); border-radius: 12px; padding: 10px 12px; }
+  .fn-hall-loc { font-size: 14px; font-weight: 700; color: #D8D4FF; line-height: 1.45; }
+  .fn-hall-sub { font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .row-seat { font-size: 12px; color: #C9C4FF; margin-top: 4px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; line-height: 1.35; }
+  .row-seat .ti { font-size: 13px; flex-shrink: 0; }
+  .hero-seat { font-size: 13px; opacity: .95; margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; background: rgba(0,0,0,.22); padding: 4px 10px; border-radius: 10px; line-height: 1.35; }
   /* Reminders */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .opt { padding: 8px 13px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--muted); }
@@ -1050,6 +1072,25 @@ const STR = {
     fnExamWord: 'Final Exam (Proposed)',
     fnExamWordOff: 'Final Exam',
     fnDeptTag: d => `${d} only`,
+    fnFindTitle: 'Find your final exam seats & halls',
+    fnFindSub: 'Type at least 2 names in Arabic (first + father\'s), or type your seat number (رقم الجلوس).',
+    fnFindPh: 'Type 2+ names in Arabic, or seat number…',
+    fnFindBtn: 'Find',
+    fnFinding: 'Searching…',
+    fnNeedTwo: 'Type at least <b>2 names</b> (e.g. أحمد محمد) or your seat number.',
+    fnNoMatch: 'No match found. Check spelling of the first two names, or try your seat number (رقم الجلوس).',
+    fnMatchesCount: n => `${n} matches — scroll and tap your name (or type a 3rd name to narrow down)`,
+    fnSeatNum: s => `Seat: ${s}`,
+    fnSheetSeq: (sh, sq) => `${sh ? `Sheet ${sh} · ` : ''}#${sq} in list`,
+    fnExamsCount: n => `${n} ${n === 1 ? 'exam' : 'exams'}`,
+    fnPostNext: 'Your next final exam',
+    fnPostToday: 'Today: your final exam',
+    fnBannerSubSeats: 'Type 2+ names or your seat number to see every exam\'s hall, floor & committee',
+    fnPrivacy: 'Your name stays on this phone. No readable names or IDs are stored in the site.',
+    fnGeneralHeading: 'General timetable for your year',
+    fnPopTitle: 'Write your name to see your exam timetable & seat',
+    fnPopSub: 'Type at least 2 names in Arabic (first + father\'s), or your seat number, to see every exam\'s date, time, hall, floor & committee.',
+    fnHallKv: 'Hall', fnSeatKv: 'Seat',
     remindCardTitle: 'Get reminders on your phone', remindCardSub: 'Before quizzes, assignments and exams. You choose when.', hide: 'Hide',
     installCardTitle: 'Install the FCIS app', installCardSub: 'Get better notifications and always stay on track.',
     installTitle: 'Install the FCIS app', installSub: 'Free · takes a few seconds',
@@ -1227,6 +1268,25 @@ const STR = {
     fnExamWord: 'امتحان فاينال (مقترح)',
     fnExamWordOff: 'امتحان فاينال',
     fnDeptTag: d => `قسم ${d} فقط`,
+    fnFindTitle: 'اعرف لجانك وأرقام جلوسك في الفاينال',
+    fnFindSub: 'اكتب اسمين على الأقل بالعربي (اسمك واسم والدك)، أو اكتب رقم جلوسك.',
+    fnFindPh: 'اكتب اسمين على الأقل بالعربي، أو رقم الجلوس…',
+    fnFindBtn: 'دوّر',
+    fnFinding: 'بندوّر…',
+    fnNeedTwo: 'اكتب <b>اسمين</b> على الأقل (مثلاً أحمد محمد) أو رقم جلوسك.',
+    fnNoMatch: 'مفيش نتيجة. راجع كتابة أول اسمين، أو جرّب رقم جلوسك.',
+    fnMatchesCount: n => `فيه ${n} طالب — اسكرول واختار اسمك (أو زوّد اسم تالت)`,
+    fnSeatNum: s => `رقم الجلوس: ${s}`,
+    fnSheetSeq: (sh, sq) => `${sh ? `كشف ${sh} · ` : ''}رقمك في الكشف: ${sq}`,
+    fnExamsCount: n => `${n} ${n === 1 ? 'امتحان' : n <= 10 ? 'امتحانات' : 'امتحان'}`,
+    fnPostNext: 'امتحانك الفاينال الجاي',
+    fnPostToday: 'النهارده امتحانك الفاينال',
+    fnBannerSubSeats: 'اكتب اسمين أو رقم جلوسك عشان تعرف مكان ولجنة كل امتحان',
+    fnPrivacy: 'اسمك بيفضل على الموبايل ده. الموقع مفيهوش أي قايمة أسامي أو أرقام جلوس مقروءة.',
+    fnGeneralHeading: 'الجدول العام لسنتك',
+    fnPopTitle: 'اكتب اسمك عشان تشوف جدول امتحاناتك ومكان لجنتك',
+    fnPopSub: 'اكتب اسمين على الأقل بالعربي (اسمك واسم والدك) أو رقم جلوسك عشان تشوف معاد وقاعة ولجنة كل امتحان.',
+    fnHallKv: 'اللجنة', fnSeatKv: 'الجلوس',
     remindCardTitle: 'فعّل التذكيرات على موبايلك', remindCardSub: 'قبل الكويزات والأسايمنتات والامتحانات، في الوقت الذي تختاره.', hide: 'إخفاء',
     installCardTitle: 'ثبّت تطبيق FCIS', installCardSub: 'إشعارات أفضل عشان ما تفوتش حاجة',
     installTitle: 'ثبّت تطبيق FCIS', installSub: 'مجاني · يستغرق ثوانٍ',
@@ -1748,12 +1808,14 @@ function openViewer(url) {
 function eventRow(e, showSubject = true, featured = false) {
   const s = subj(e.subjectId), c = col(s), past = endOf(e) < Date.now(), live = isLiveNow(e), done = isDone(e);
   const hot = !past && !live && !done && (new Date(e.due) - Date.now()) < 86400000 * 2;
+  const seat = fnMatchEvent(e);
   return `<div class="row click ${past ? 'past' : ''} ${done ? 'done' : ''} ${featured ? 'featured' : ''}" data-event="${e.id}" role="button" tabindex="0"
       ${featured ? `style="background:${c}1F;--c:${c}"` : ''}>
     <div class="badge" style="background:${c}26;color:${c}"><bdi>${esc(s.code)}</bdi></div>
     <div class="body">
       <div class="t">${groupTag(e)}${done ? `<span class="up-tag done-tag"><i class="ti ti-check" aria-hidden="true"></i>${tr('submittedTag')}</span>` : live ? `<span class="up-tag live-tag">${tr('liveTag')}</span>` : featured ? `<span class="up-tag" style="background:${c}">${tr('upNext')}</span>` : ''}<span class="tt" dir="auto">${esc(e.title)}</span>${rowFilesTag(e)}</div>
       <div class="m"><span class="type-tag" style="color:${e.type === 'exam' ? 'var(--danger)' : c}">${TYPES[e.type]}</span>${showSubject ? ' · <bdi>' + esc(s.name) + '</bdi>' : ''} · <span class="when">${whenLine(e)}</span></div>
+      ${seat ? `<div class="row-seat" dir="auto"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${esc(seat.loc)}${seat.seat ? ` · ${tr('fnSeatNum', seat.seat)}` : ''}</span></div>` : ''}
     </div>
     <div class="left ${hot ? 'hot' : ''} ${live ? 'live' : ''}">${live ? `<b>${Math.max(1, Math.ceil((endOf(e) - Date.now()) / 60000))}</b><span>${tr('minLeft')}</span>` : leftBox(e.due)}</div>
     ${canSubject(e.subjectId) ? '<i class="ti ti-pencil edit-ico" aria-hidden="true"></i>' : ''}
@@ -2013,6 +2075,7 @@ function setupClick(t) {
     state.setup = null; state.tab = 'home'; state.subjectId = null; scrollTo(0, 0); render();
     toast(tr('savedDevice'), 'ok');
     prMaybeOpen();
+    fnMaybeOpen();
     return true;
   }
   return false;
@@ -2059,6 +2122,7 @@ function heroHTML(i) {
       <div class="ttl" dir="auto">${esc(e.title)}</div>
       <div class="cd" data-due="${cdTarget(e)}">${countdownHTML(cdTarget(e))}</div>
       <div class="sub">${live ? tr('endsAt', fmtTime(cdTarget(e))) : e.type === 'assignment' ? tr('submitBy', whenShort(e.due)) : whenLine(e)}</div>
+      ${(() => { const seat = fnMatchEvent(e); return seat ? `<div class="hero-seat" dir="auto"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${esc(seat.loc)}${seat.seat ? ` · ${tr('fnSeatNum', seat.seat)}` : ''}</span></div>` : ''; })()}
       ${heroMore(e)}</div></div>`;
 }
 function heroGo(step) {
@@ -2122,9 +2186,9 @@ function viewHome() {
       <h2>${tr('emptyYearTitle', yearLabel(profile.year))}</h2>
       <p>${tr('emptyYearBody')}</p></div>` + feedbackButton();
   }
-  return header() + profileBar() + prPost() + hero + liveCards + `
+  return header() + profileBar() + prPost() + fnPost() + hero + liveCards + `
     <div class="pills">${mySubjects().map(s => `<button class="pill" data-subject="${s.id}"><i class="d" style="background:${col(s)}"></i><bdi>${esc(s.code)}</bdi></button>`).join('')}</div>
-    ${finalsOn() || finals.length ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${finalsOn() ? (FINALS_DATA.official ? tr('fnTeaserTitleOff') : tr('fnTeaserTitle')) : tr('finalsUp')}</b><span dir="auto">${finalsOn() ? (FINALS_DATA.official ? tr('fnTeaserSubOff') : tr('fnTeaserSub')) : esc(importantList()[0].title)}</span></span>${finalsOn() ? `<span class="new-pill">${FINALS_DATA.official ? tr('fnBadgeOff') : tr('fnBadgeProp')}</span>` : ''}<i class="ti ti-chevron-right"></i></button>` : ''}
+    ${!FINALS_DATA.seatsReady && (finalsOn() || finals.length) ? `<button class="finals-teaser" data-go="finals" style="margin-top:16px"><span class="ic"><i class="ti ti-school"></i></span><span class="tx"><b>${finalsOn() ? (FINALS_DATA.official ? tr('fnTeaserTitleOff') : tr('fnTeaserTitle')) : tr('finalsUp')}</b><span dir="auto">${finalsOn() ? (FINALS_DATA.official ? tr('fnTeaserSubOff') : tr('fnTeaserSub')) : esc(importantList()[0].title)}</span></span>${finalsOn() ? `<span class="new-pill">${FINALS_DATA.official ? tr('fnBadgeOff') : tr('fnBadgeProp')}</span>` : ''}<i class="ti ti-chevron-right"></i></button>` : ''}
     ${showInstallCard() ? `<button class="remind-card install-card" id="installCard">
         <span class="ic"><i class="ti ti-download"></i></span>
         <span><b>${tr('installCardTitle')}</b><span class="s">${tr('installCardSub')}</span></span>
@@ -2199,7 +2263,7 @@ const importantList = () => [...finals].sort((a, b) => new Date(b.posted) - new 
    Flip official:true when the official timetable drops, and seatsReady:true once per-student seat lists are added. */
 const FINALS_DATA = {
   official: true,
-  seatsReady: false,
+  seatsReady: true,
   end: Date.UTC(2027, 0, 21, 16, 0), // 21 Jan 2027, 6:00 PM Cairo
   places: {
     uni:    { en: 'University Exam Building (مبنى امتحانات الجامعة)', ar: 'مبنى امتحانات الجامعة' },
@@ -2311,51 +2375,250 @@ function fnMyExams() {
 }
 function fnGcal(x) {
   const ew = FINALS_DATA.official ? tr('fnExamWordOff') : tr('fnExamWord');
+  const loc = x.loc ? `${x.loc}, FCIS Ain Shams` : `${fnPlace(x.p)}, FCIS Ain Shams`;
+  const det = x.loc
+    ? `${x.c}${x.seat ? ` · ${tr('fnSeatNum', x.seat)}` : ''} · ${tr('fnSheetSeq', x.sheet, x.seq)}`
+    : `${x.c} · ${FINALS_DATA.official ? tr('fnSeatLine') : `${tr('fnWarnTitle')} · ${tr('fnSeatLine')}`}`;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`${x.name} · ${ew}`) +
-    '&dates=' + prIcsTime(x.start) + '/' + prIcsTime(x.end) + '&location=' + encodeURIComponent(fnPlace(x.p) + ', FCIS Ain Shams') +
-    '&details=' + encodeURIComponent(`${x.c} · ${FINALS_DATA.official ? tr('fnSeatLine') : `${tr('fnWarnTitle')} · ${tr('fnSeatLine')}`}`);
+    '&dates=' + prIcsTime(x.start) + '/' + prIcsTime(x.end) + '&location=' + encodeURIComponent(loc) +
+    '&details=' + encodeURIComponent(det);
 }
 function fnIcsFile() {
   const ew = FINALS_DATA.official ? tr('fnExamWordOff') : tr('fnExamWord');
+  const me = fnMe();
+  const src = me ? fnPersonalExams(me) : fnMyExams().filter(x => !x.dimmed);
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FCIS Announcements//Finals//EN', 'CALSCALE:GREGORIAN'];
-  fnMyExams().filter(x => !x.dimmed && Date.now() < new Date(x.end)).forEach(x => L.push('BEGIN:VEVENT',
-    `UID:fcis-final-${x.c.replace(/\s+/g, '')}-${x.date}@fcis-announcements.github.io`, 'DTSTAMP:' + prIcsTime(Date.now()),
-    'DTSTART:' + prIcsTime(x.start), 'DTEND:' + prIcsTime(x.end), `SUMMARY:${x.name} · ${ew}`,
-    `LOCATION:${fnPlace(x.p).replace(/,/g, '\\,')}\\, FCIS Ain Shams`,
-    `DESCRIPTION:${x.c} · ${FINALS_DATA.official ? tr('fnSeatLine') : `${tr('fnWarnTitle')} · ${tr('fnSeatLine')}`}`,
-    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + x.name, 'END:VALARM', 'END:VEVENT'));
+  src.filter(x => Date.now() < new Date(x.end)).forEach(x => {
+    const loc = (x.loc || fnPlace(x.p)).replace(/,/g, '\\,');
+    const desc = x.loc
+      ? `${x.c}${x.seat ? ` · ${tr('fnSeatNum', x.seat)}` : ''} · ${tr('fnSheetSeq', x.sheet, x.seq)}`
+      : `${x.c} · ${FINALS_DATA.official ? tr('fnSeatLine') : `${tr('fnWarnTitle')} · ${tr('fnSeatLine')}`}`;
+    L.push('BEGIN:VEVENT',
+      `UID:fcis-final-${x.c.replace(/\s+/g, '')}-${x.date}@fcis-announcements.github.io`, 'DTSTAMP:' + prIcsTime(Date.now()),
+      'DTSTART:' + prIcsTime(x.start), 'DTEND:' + prIcsTime(x.end), `SUMMARY:${x.name} · ${ew}`,
+      `LOCATION:${loc}\\, FCIS Ain Shams`, `DESCRIPTION:${desc}`,
+      'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + x.name, 'END:VALARM', 'END:VEVENT');
+  });
   L.push('END:VCALENDAR');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' }));
   a.download = FINALS_DATA.official ? 'fcis-final-exams.ics' : 'fcis-proposed-finals.ics'; document.body.appendChild(a); a.click(); a.remove();
 }
+/* ---------- Encrypted Final Exam Seats Lookup (2+ names or Seat ID) ---------- */
+let fnSeatsP = null;
+function fnLoadSeats() {
+  if (window.FINALS_SEATS) return Promise.resolve();
+  return fnSeatsP || (fnSeatsP = new Promise((ok, bad) => {
+    const s = document.createElement('script'); s.src = 'finals-seats-data.js'; s.onload = ok; s.onerror = () => { fnSeatsP = null; bad(); };
+    document.head.appendChild(s);
+  }));
+}
+const fnMe = () => store.load('v2_finals_me', null);
+const fnSaveMe = v => store.save('v2_finals_me', v);
+let fnUI = { typed: '', msg: '', err: 0, list: null, busy: false };
+
+async function fnDecryptKey(key) {
+  if (!window.crypto?.subtle) return null;
+  await fnLoadSeats();
+  const D = window.FINALS_SEATS; if (!D) return null;
+  const enc = new TextEncoder(), b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', enc.encode(key), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(D.salt), iterations: D.iter }, base, 384));
+  const row = D.rows[Array.from(bits.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('')];
+  if (!row) return [];
+  const k = await crypto.subtle.importKey('raw', bits.slice(16, 48), 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(row[0]) }, k, b64(row[1]));
+  return JSON.parse(new TextDecoder().decode(plain)).map(r => ({
+    name: r[0], seat: r[1], level: r[2], dept: r[3],
+    exams: r[4].map(e => {
+      const c = D.courses[e[0]];
+      return { c: c[0], name: c[1], date: c[2], sh: c[3], sm: c[4], eh: c[5], em: c[6], loc: D.locs[e[1]] || '', sheet: e[2], seq: e[3] };
+    }),
+  }));
+}
+function fnPersonalExams(me) {
+  return (me?.exams || []).map(x => ({
+    ...x, seat: me.seat,
+    start: fnISO(x.date, x.sh, x.sm),
+    end: fnISO(x.date, x.eh, x.em),
+  })).sort((a, b) => a.start.localeCompare(b.start));
+}
+function fnMatchEvent(e) {
+  if (!e || e.type !== 'exam' || !FINALS_DATA.seatsReady) return null;
+  const me = fnMe(); if (!me?.exams?.length) return null;
+  const dueMs = Date.parse(e.due); if (!dueMs) return null;
+  const s = subj(e.subjectId);
+  const normC = x => String(x || '').replace(/[\s-]+/g, '').toUpperCase();
+  const mappedCodes = s ? FINALS_DATA.exams.filter(x => x.sc === s.code && x.sy === s.year && x.st === s.term).map(x => normC(x.c)) : [];
+  const personal = fnPersonalExams(me);
+  if (mappedCodes.length) {
+    const m = personal.find(x => mappedCodes.includes(normC(x.c)) && Math.abs(Date.parse(x.start) - dueMs) < 7200000);
+    if (m) return m;
+  }
+  const byTime = personal.filter(x => Math.abs(Date.parse(x.start) - dueMs) < 3600000);
+  return byTime.length === 1 ? byTime[0] : null;
+}
+async function fnSearch() {
+  const typed = (document.getElementById('fnSearchIn')?.value || '').trim();
+  const digits = typed.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/\s+/g, '');
+  const isId = /^\d{8,12}$/.test(digits);
+  const words = normWords(typed);
+  fnUI = { typed, msg: '', err: 0, list: null, busy: true };
+  if (!isId && words.length < 2) {
+    fnUI = { typed, msg: tr('fnNeedTwo'), err: 1, list: null, busy: false };
+    return render();
+  }
+  render();
+  let found = null;
+  try {
+    found = await fnDecryptKey(isId ? ('id:' + digits) : (words[0] + ' ' + words[1]));
+  } catch (e) { console.warn(e); found = null; }
+  fnUI.busy = false;
+  if (found === null) { fnUI.msg = tr('prNoCrypto'); fnUI.err = 1; return render(); }
+  if (!isId && words.length > 2) {
+    const f = found.filter(r => {
+      const nw = normWords(r.name);
+      return words.every((w, i) => nw[i] && (nw[i] === w || nw[i].startsWith(w)));
+    });
+    if (f.length) found = f;
+  }
+  if (!found.length) { fnUI.msg = tr('fnNoMatch'); fnUI.err = 1; return render(); }
+  if (found.length === 1) {
+    fnSaveMe(found[0]);
+    fnUI = { typed: '', msg: '', err: 0, list: null, busy: false };
+    if (state.fnPop) { state.fnPop = false; state.tab = 'finals'; state.subjectId = null; }
+    scrollTo(0, 0); return render();
+  }
+  fnUI.list = found;
+  return render();
+}
+function fnMaybeOpen() {
+  if (!finalsOn() || !FINALS_DATA.seatsReady || state.setup || state.prac || state.fnPop || fnMe()) return;
+  if (sessionStorage.getItem('v2_fn_skip') === '1') return;
+  state.fnPop = true; scrollTo(0, 0); render();
+}
+function fnClosePop(skip) {
+  if (skip) try { sessionStorage.setItem('v2_fn_skip', '1'); } catch {}
+  state.fnPop = false; scrollTo(0, 0); render();
+}
+function viewFinalsPopup() {
+  return `<div class="setup prac">
+    <div class="setup-top"><button class="btn" id="fnPopSkip">${tr('prSkip')}</button><span class="pr-kick">${tr('fnTeaserTitleOff')}</span></div>
+    <h1 class="setup-h">${tr('fnPopTitle')}</h1>
+    <p class="setup-sub">${tr('fnPopSub')}</p>
+    <form class="pr-row" id="fnSearchF" autocomplete="off">
+      <input class="field" id="fnSearchIn" dir="auto" placeholder="${tr('fnFindPh')}" value="${esc(fnUI.typed)}">
+      <button class="btn primary" id="fnSearchBtn" ${fnUI.busy ? 'disabled' : ''}>${fnUI.busy ? tr('fnFinding') : tr('fnFindBtn')}</button>
+    </form>
+    ${fnUI.msg ? `<p class="pr-msg ${fnUI.err ? 'bad' : ''}" aria-live="polite">${fnUI.msg}</p>` : ''}
+    ${fnUI.list ? `<div class="fn-pick-wrap">
+      <div class="fn-pick-head"><span>${tr('fnMatchesCount', fnUI.list.length)}</span></div>
+      <div class="fn-pick-list">${fnUI.list.map((r, i) => `<button class="fn-cand" data-fn-pick="${i}">
+        <span class="nm" dir="rtl">${esc(r.name)}</span>
+        <span class="meta">${yearLabel(r.level)}${r.dept ? ' · ' + r.dept : ''}${r.seat ? `<br>${tr('prIdEnds', r.seat.slice(-4))}` : ''}</span>
+      </button>`).join('')}</div>
+    </div>` : ''}
+    <p class="pr-note">${tr('fnPrivacy')}</p>
+  </div>`;
+}
+function fnPost() {
+  if (!finalsOn() || !FINALS_DATA.seatsReady) return '';
+  const me = fnMe();
+  if (!me) {
+    return `<button class="pr-post" data-go="finals">
+      <span class="ic"><i class="ti ti-school" aria-hidden="true"></i></span>
+      <span class="tx"><span class="k">${tr('fnTeaserTitleOff')}</span>
+        <b>${tr('fnFindTitle')}</b>
+        <span class="s">${tr('fnBannerSubSeats')}</span></span>
+      <span class="pr-when"><i class="ti ti-chevron-right" style="font-size:18px;opacity:.7" aria-hidden="true"></i></span>
+    </button>`;
+  }
+  const sl = fnPersonalExams(me).filter(x => Date.now() < new Date(x.end));
+  if (!sl.length) return '';
+  const x = sl[0], w = prWhen(x), live = Date.now() >= new Date(x.start);
+  return `<button class="pr-post ${w.tag === 'today' ? 'today' : ''}" data-go="finals">
+    <span class="ic"><i class="ti ti-school" aria-hidden="true"></i></span>
+    <span class="tx"><span class="k">${w.tag === 'today' ? tr('fnPostToday') : tr('fnPostNext')}</span>
+      <b>${esc(x.name)} · ${fmtDate(x.start)}</b>
+      <span class="s">${fmtTime(x.start)} – ${fmtTime(x.end)} · <bdi>${esc(x.loc)}</bdi></span>
+      ${me.seat ? `<span class="s">${tr('fnSeatNum', me.seat)} · ${tr('fnSheetSeq', x.sheet, x.seq)}</span>` : ''}</span>
+    <span class="pr-when">${live ? `<b>${tr('liveTag')}</b>` : `<span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>`}</span>
+  </button>`;
+}
 function viewFinals() {
   const list = importantList();
   const exams = upcoming().filter(e => e.type === 'exam');
+  const me = FINALS_DATA.seatsReady ? fnMe() : null;
+  const myPersonal = me ? fnPersonalExams(me) : [];
   const myFn = finalsOn() ? fnMyExams() : [];
   const yrLabel = profile ? `${yearLabel(profile.year)}${profile.dept ? ' · ' + profile.dept : ''}` : yearLabel(1);
-  const hasCal = myFn.some(x => !x.dimmed && Date.now() < new Date(x.end));
+  const hasCal = me
+    ? myPersonal.some(x => Date.now() < new Date(x.end))
+    : myFn.some(x => !x.dimmed && Date.now() < new Date(x.end));
   return `<div class="fn-top"><button class="btn" data-go="home"><i class="ti ti-arrow-left"></i>${tr('back')}</button>
       ${hasCal ? `<button class="btn" id="fnIcs"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('fnAddCal')}</button>` : ''}</div>
     <h1 class="page">${finalsOn() ? (FINALS_DATA.official ? tr('fnPageTitleOff') : tr('fnPageTitle')) : tr('finalsTitle')}</h1>
-    ${finalsOn() ? `<p class="fn-sub">${tr('fnPageSub', yrLabel)}</p>
+    ${finalsOn() ? `<p class="fn-sub">${tr('fnPageSub', me ? `${yearLabel(me.level)}${me.dept ? ' · ' + me.dept : ''}` : yrLabel)}</p>
       ${!FINALS_DATA.official ? `<div class="fn-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i><div><b>${tr('fnWarnTitle')}</b><span>${tr('fnWarnBody')}</span></div></div>` : ''}
-      ${!FINALS_DATA.seatsReady ? `<div class="fn-seat-bar"><i class="ti ti-armchair" aria-hidden="true"></i><span>${tr('fnSeatBar')}</span></div>` : ''}
-      <div class="fn-list">${myFn.map(x => {
-        const w = prWhen(x);
-        const cls = ['fn-card', x.dimmed ? 'extra' : w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
-        const tag = x.dimmed ? `<span class="fn-tag extra">${tr('fnExtraTag')}</span>` : `<span class="fn-tag ${w.tag}">${w.text}</span>`;
-        return `<div class="${cls}">
-          <div class="fn-ct"><span class="fn-code"><bdi>${esc(x.c)}</bdi></span>${tag}</div>
-          <div class="fn-name" dir="auto">${esc(x.name)}</div>
-          <div class="fn-day">${fullDate(x.start)}</div>
-          <div class="fn-meta">${fmtTime(x.start)} – ${fmtTime(x.end)} · <bdi>${esc(fnPlace(x.p))}</bdi></div>
-          ${x.dimmed ? `<div class="fn-extra-note">${tr('fnExtraNote')}</div>`
-            : !FINALS_DATA.seatsReady && w.tag !== 'done' ? `<div class="fn-seat"><i class="ti ti-armchair" aria-hidden="true"></i>${tr('fnSeatLine')}</div>` : ''}
-          ${w.tag !== 'done' ? `<div class="fn-foot"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>
-            <a class="link fn-gc" href="${fnGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a></div>` : ''}
-        </div>`;
-      }).join('')}</div>` : ''}
+      ${FINALS_DATA.seatsReady && me ? `
+        <div class="fn-me-card">
+          <p class="fn-me-hi" dir="rtl">أهلاً ${esc(me.name)}</p>
+          <div class="fn-me-meta">
+            ${me.seat ? `<span class="fn-me-pill">${tr('fnSeatNum', me.seat)}</span>` : ''}
+            <span>${yearLabel(me.level)}${me.dept ? ' · ' + me.dept : ''}</span>
+            <span>· ${tr('fnExamsCount', myPersonal.length)}</span>
+          </div>
+          <div class="fn-me-acts"><button class="btn" id="fnAgain">${tr('prNotMe')}</button></div>
+        </div>
+        <div class="fn-list">${myPersonal.map(x => {
+          const w = prWhen(x);
+          const cls = ['fn-card', w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
+          return `<div class="${cls}">
+            <div class="fn-ct"><span class="fn-code"><bdi>${esc(x.c)}</bdi></span><span class="fn-tag ${w.tag}">${w.text}</span></div>
+            <div class="fn-name" dir="auto">${esc(x.name)}</div>
+            <div class="fn-day">${fullDate(x.start)}</div>
+            <div class="fn-meta">${fmtTime(x.start)} – ${fmtTime(x.end)}</div>
+            <div class="fn-hall-box">
+              <div class="fn-hall-loc" dir="auto"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(x.loc)}</div>
+              <div class="fn-hall-sub">${me.seat ? `${tr('fnSeatNum', me.seat)} · ` : ''}${tr('fnSheetSeq', x.sheet, x.seq)}</div>
+            </div>
+            ${w.tag !== 'done' ? `<div class="fn-foot"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>
+              <a class="link fn-gc" href="${fnGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a></div>` : ''}
+          </div>`;
+        }).join('')}</div>`
+      : `${FINALS_DATA.seatsReady ? `<div class="fn-search-box">
+          <h2>${tr('fnFindTitle')}</h2>
+          <p class="fn-sh">${tr('fnFindSub')}</p>
+          <form class="pr-row" id="fnSearchF" autocomplete="off">
+            <input class="field" id="fnSearchIn" dir="auto" placeholder="${tr('fnFindPh')}" value="${esc(fnUI.typed)}">
+            <button class="btn primary" id="fnSearchBtn" ${fnUI.busy ? 'disabled' : ''}>${fnUI.busy ? tr('fnFinding') : tr('fnFindBtn')}</button>
+          </form>
+          ${fnUI.msg ? `<p class="pr-msg ${fnUI.err ? 'bad' : ''}" aria-live="polite">${fnUI.msg}</p>` : ''}
+          ${fnUI.list ? `<div class="fn-pick-wrap">
+            <div class="fn-pick-head"><span>${tr('fnMatchesCount', fnUI.list.length)}</span></div>
+            <div class="fn-pick-list">${fnUI.list.map((r, i) => `<button class="fn-cand" data-fn-pick="${i}">
+              <span class="nm" dir="rtl">${esc(r.name)}</span>
+              <span class="meta">${yearLabel(r.level)}${r.dept ? ' · ' + r.dept : ''}${r.seat ? `<br>${tr('prIdEnds', r.seat.slice(-4))}` : ''}</span>
+            </button>`).join('')}</div>
+          </div>` : ''}
+          <p class="pr-note" style="margin:8px 0 0">${tr('fnPrivacy')}</p>
+        </div>` : `<div class="fn-seat-bar"><i class="ti ti-armchair" aria-hidden="true"></i><span>${tr('fnSeatBar')}</span></div>`}
+        <div class="section">${tr('fnGeneralHeading')}</div>
+        <div class="fn-list">${myFn.map(x => {
+          const w = prWhen(x);
+          const cls = ['fn-card', x.dimmed ? 'extra' : w.tag === 'today' ? 'today' : w.tag === 'done' ? 'done' : ''].filter(Boolean).join(' ');
+          const tag = x.dimmed ? `<span class="fn-tag extra">${tr('fnExtraTag')}</span>` : `<span class="fn-tag ${w.tag}">${w.text}</span>`;
+          return `<div class="${cls}">
+            <div class="fn-ct"><span class="fn-code"><bdi>${esc(x.c)}</bdi></span>${tag}</div>
+            <div class="fn-name" dir="auto">${esc(x.name)}</div>
+            <div class="fn-day">${fullDate(x.start)}</div>
+            <div class="fn-meta">${fmtTime(x.start)} – ${fmtTime(x.end)} · <bdi>${esc(fnPlace(x.p))}</bdi></div>
+            ${x.dimmed ? `<div class="fn-extra-note">${tr('fnExtraNote')}</div>`
+              : !FINALS_DATA.seatsReady && w.tag !== 'done' ? `<div class="fn-seat"><i class="ti ti-armchair" aria-hidden="true"></i>${tr('fnSeatLine')}</div>` : ''}
+            ${w.tag !== 'done' ? `<div class="fn-foot"><span class="cd" data-due="${x.start}">${countdownHTML(x.start)}</span>
+              <a class="link fn-gc" href="${fnGcal(x)}" target="_blank" rel="noopener"><i class="ti ti-calendar-plus" aria-hidden="true"></i>${tr('prGcal')}</a></div>` : ''}
+          </div>`;
+        }).join('')}</div>`}` : ''}
     ${canGeneral() ? `<button class="btn primary" id="newFinal" style="margin-bottom:16px"><i class="ti ti-upload"></i>${tr('uploadTimetable')}</button>` : ''}
     ${list.length ? list.map(f => `<div class="final">
         ${canGeneral() ? `<button class="edit-btn" data-final="${f.id}" aria-label="${tr('edit')}"><i class="ti ti-pencil"></i></button>` : ''}
@@ -2430,6 +2693,13 @@ function render() {
   // Practical-exam finder: full screen, like setup
   if (state.prac) {
     app.innerHTML = viewPrac();
+    document.getElementById('tabs').innerHTML = '';
+    document.getElementById('fab')?.remove();
+    return;
+  }
+  // Final-exam seat finder popup: full screen on visit until the student picks their name
+  if (state.fnPop) {
+    app.innerHTML = viewFinalsPopup();
     document.getElementById('tabs').innerHTML = '';
     document.getElementById('fab')?.remove();
     return;
@@ -3208,6 +3478,8 @@ function openFromLink() {
 /* ---------- Student detail view ---------- */
 function openDetail(e) {
   const s = subj(e.subjectId), past = endOf(e) < Date.now(), live = isLiveNow(e);
+  const seat = fnMatchEvent(e);
+  const cleanDetails = seat && e.details ? e.details.replace(/\s*·\s*Seat & hall: Not announced yet/gi, '').trim() : e.details;
   const root = showModal(`
     <div class="detail-top" style="background:${col(s)}">
       <div class="k">${isRTL() ? TYPES[e.type] : TYPES[e.type].toUpperCase()} · <bdi>${isRTL() ? esc(s.name) : esc(s.name).toUpperCase()}</bdi></div>
@@ -3218,8 +3490,10 @@ function openDetail(e) {
     ${e.type === 'assignment' && e.opensAt ? `<div class="kv"><span>${tr('starts')}</span><span>${fullDate(e.opensAt)}${notOpenYet(e) ? '' : tr('openNow')}</span></div>` : ''}
     <div class="kv"><span>${e.type === 'assignment' ? tr('due') : tr('when')}</span><span>${tr('dateAt', fullDate(e.due), fmtTime(e.due))}</span></div>
     <div class="kv"><span>${tr('subject')}</span><span><bdi>${esc(s.name)}</bdi></span></div>
+    ${seat ? `<div class="kv"><span>${tr('fnHallKv')}</span><span dir="auto"><b>${esc(seat.loc)}</b></span></div>
+      <div class="kv"><span>${tr('fnSeatKv')}</span><span>${seat.seat ? `${esc(seat.seat)} · ` : ''}${tr('fnSheetSeq', seat.sheet, seat.seq)}</span></div>` : ''}
     ${e.groups?.length ? `<div class="kv"><span>${tr('groupsKv')}</span><span>${e.groups.slice().sort((a, b) => a - b).map(g => tr('groupN', g)).join(', ')}</span></div>` : ''}
-    ${e.details ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(e.details)}</div></div>` : ''}
+    ${cleanDetails ? `<div class="kv"><span>${tr('details')}</span><div class="rich">${richText(cleanDetails)}</div></div>` : ''}
     ${e.photos?.length ? `<div class="kv"><span>${tr('files')}</span><div>${photosHTML(e.photos)}</div></div>` : ''}
     ${e.type === 'assignment' && !past ? `<button class="btn tick-btn ${isDone(e) ? 'on' : ''}" id="tickIt" style="margin-top:14px;width:100%"><i class="ti ti-${isDone(e) ? 'circle-check' : 'square'}" aria-hidden="true"></i>${isDone(e) ? tr('submittedTag') + ' · ' + tr('unmarkSubmitted') : tr('markSubmitted')}</button>` : ''}
     <div class="actions" style="margin-top:18px"><button class="btn share-go" id="shareIt"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${tr('share')}</button><span class="sp"></span><button class="btn primary" id="cancel">${tr('close')}</button></div>`);
@@ -3268,6 +3542,15 @@ document.addEventListener('click', e => {
   if (t.closest('#remindBtn') || t.closest('#remindCard')) return openReminders();
   if (t.closest('#fab')) return state.tab === 'finals' && !state.subjectId && canGeneral() ? openFinalsComposer() : openComposer(state.tab === 'notices' ? 'notice' : 'quiz', null, state.subjectId);
   if (t.closest('#fnIcs')) return fnIcsFile();
+  if (t.closest('#fnPopSkip')) return fnClosePop(true);
+  if (t.closest('#fnAgain')) { fnSaveMe(null); fnUI = { typed: '', msg: '', err: 0, list: null, busy: false }; scrollTo(0, 0); return render(); }
+  const fp = t.closest('[data-fn-pick]');
+  if (fp && fnUI.list) {
+    fnSaveMe(fnUI.list[+fp.dataset.fnPick]);
+    fnUI = { typed: '', msg: '', err: 0, list: null, busy: false };
+    if (state.fnPop) { state.fnPop = false; state.tab = 'finals'; state.subjectId = null; }
+    scrollTo(0, 0); return render();
+  }
   if (t.closest('#newFinal') && canGeneral()) return openFinalsComposer();
   const fe = t.closest('[data-final]'); if (fe && canGeneral()) return openFinalsComposer(finals.find(f => f.id === fe.dataset.final));
   const cp = t.closest('[data-compose]'); if (cp && canPostAny()) return openComposer(cp.dataset.compose, null, cp.dataset.for || null);
@@ -3583,6 +3866,7 @@ function prClick(t) {
 document.addEventListener('submit', e => {
   if (e.target.id === 'prNameF') { e.preventDefault(); prSearch(); }
   if (e.target.id === 'prNumF') { e.preventDefault(); prNumbers(); }
+  if (e.target.id === 'fnSearchF') { e.preventDefault(); fnSearch(); }
 });
 
 /* ---------- Start ---------- */
@@ -3596,6 +3880,7 @@ document.addEventListener('submit', e => {
   render();
   openFromLink();
   prMaybeOpen();
+  fnMaybeOpen();
   // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
   if (pushSupported && remindPrefs.on && Notification.permission === 'granted' && LIVE && sb && CFG.vapidPublicKey) {
     pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
