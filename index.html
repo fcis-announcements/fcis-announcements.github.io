@@ -2282,6 +2282,7 @@ const importantList = () => [...finals].sort((a, b) => new Date(b.posted) - new 
 const FINALS_DATA = {
   official: true,
   seatsReady: true,
+  seatsVer: 2,
   end: Date.UTC(2027, 0, 21, 16, 0), // 21 Jan 2027, 6:00 PM Cairo
   places: {
     uni:    { en: 'University Exam Building (مبنى امتحانات الجامعة)', ar: 'مبنى امتحانات الجامعة' },
@@ -2427,12 +2428,34 @@ let fnSeatsP = null;
 function fnLoadSeats() {
   if (window.FINALS_SEATS) return Promise.resolve();
   return fnSeatsP || (fnSeatsP = new Promise((ok, bad) => {
-    const s = document.createElement('script'); s.src = 'finals-seats-data.js'; s.onload = ok; s.onerror = () => { fnSeatsP = null; bad(); };
+    const s = document.createElement('script'); s.src = `finals-seats-data.js?v=${FINALS_DATA.seatsVer}`; s.onload = ok; s.onerror = () => { fnSeatsP = null; bad(); };
     document.head.appendChild(s);
   }));
 }
 const fnMe = () => store.load('v2_finals_me', null);
-const fnSaveMe = v => store.save('v2_finals_me', v);
+const fnSaveMe = v => store.save('v2_finals_me', v ? { ...v, v: FINALS_DATA.seatsVer } : null);
+async function fnRefreshSaved() {
+  if (!finalsOn() || !FINALS_DATA.seatsReady) return;
+  const me = fnMe();
+  if (!me || (me.v || 1) >= FINALS_DATA.seatsVer) return;
+  try {
+    let found = me.seat ? await fnDecryptKey('id:' + me.seat) : [];
+    if (!found?.length && me.name) {
+      const nw = normWords(me.name);
+      if (nw.length >= 2) {
+        const list = await fnDecryptKey(nw[0] + ' ' + nw[1]);
+        found = (list || []).filter(r => normWords(r.name).join(' ') === nw.join(' '));
+      }
+    }
+    if (found?.length) {
+      fnSaveMe(found[0]);
+      render();
+    } else {
+      fnSaveMe(null);
+      fnMaybeOpen();
+    }
+  } catch (e) { console.warn('Finals seat refresh failed', e); }
+}
 let fnUI = { typed: '', msg: '', err: 0, list: null, busy: false };
 
 async function fnDecryptKey(key) {
@@ -3907,6 +3930,7 @@ document.addEventListener('submit', e => {
   openFromLink();
   prMaybeOpen();
   fnMaybeOpen();
+  fnRefreshSaved();
   // Keep this phone's reminder registration fresh (phones sometimes renew their push address).
   if (pushSupported && remindPrefs.on && Notification.permission === 'granted' && LIVE && sb && CFG.vapidPublicKey) {
     pushSubscribe().then(sub => savePrefsToServer(sub, remindPrefs)).catch(e => console.warn('Reminder sync failed', e));
